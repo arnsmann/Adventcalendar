@@ -548,7 +548,7 @@ body.zoomed-on .pl-btn,body.peek .pl-btn{opacity:0;pointer-events:none}
 .eier-btn.neu{animation:eierHuepf .6s ease 3}
 @keyframes eierHuepf{50%{transform:translateY(-4px) scale(1.06)}}
 body.zoomed-on .eier-btn,body.peek .eier-btn{opacity:0;pointer-events:none}
-.eier{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:max(22px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:rgba(20,12,8,.5);opacity:0;pointer-events:none;transition:opacity .3s}
+.eier{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 60px) 16px calc(env(safe-area-inset-bottom,0px) + 18px);background:rgba(20,12,8,.5);opacity:0;pointer-events:none;transition:opacity .3s}
 .eier.on{opacity:1;pointer-events:auto}
 /* Die Liste sieht aus wie ein alter Wunschzettel: vergilbtes Papier, Linien, Klebeband und Stechpalme */
 .eier .pl-karte{width:min(460px,100%);border-radius:6px;transform:rotate(-.6deg);overflow:visible;color:#3d2a1c;
@@ -564,7 +564,7 @@ body.zoomed-on .eier-btn,body.peek .eier-btn{opacity:0;pointer-events:none}
 .eier .pl-kopf h3{color:#9b1f26;font-size:1.9rem}
 .eier .pl-kopf small{color:#7a5a3a}
 .eier .pl-zu{color:#7a5a3a;left:4px;right:auto;top:2px;z-index:3;width:44px;height:44px;font-size:1.3rem}
-.eier .pl-karte{max-height:calc(100vh - 56px);max-height:calc(100dvh - 56px)}
+.eier .pl-karte{max-height:100%}
 .eier .ei-fuyu{flex:none}
 @media (max-height:640px){.eier .ei-fuyu img{width:44px}.eier .ei-blase{font-size:.95rem;padding:7px 10px}.eier .pl-kopf h3{font-size:1.5rem}}
 .eier .ei-liste{padding:0 18px 0 0;margin-left:18px;border-left:2px solid rgba(178,40,48,.35);border-top:1px solid rgba(80,110,160,.22)}
