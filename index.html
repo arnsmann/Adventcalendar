@@ -1047,6 +1047,8 @@ function setBg(url){
     bgIdx = 1 - bgIdx;
     setTint(img); setTitleTone(img);
     setGlobe(url);
+    // Fenster gleich wieder auf ihre eigenen Ausblicke setzen (sonst zeigen sie das Bild mit der Kugel bzw. das alte Bild)
+    try{ alignViews(); }catch(e){} setTimeout(()=>{ try{ alignViews(); }catch(e){} }, 400);
   };
   img.src = shown;
 }
