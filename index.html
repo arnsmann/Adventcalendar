@@ -156,6 +156,7 @@ html.raum-hoch .spot.schluessel,html.raum-hoch .spot.haustuer{display:none}
 /* Spieleschrank unter der Treppe: Tür auf und zu (eigenes Bild für den breiten und den hohen Raum) */
 .schrank-auf{position:absolute;z-index:2;pointer-events:none;display:none}
 .globe.schrank-offen .schrank-auf{display:block}
+html.raum-hoch .schrank-blatt{display:none!important}
 .spot.schachknopf{display:none}
 .globe.schrank-offen .spot.schachknopf,.globe.schrank-offen .spot.catanknopf,.globe.schrank-offen .spot.monoknopf{display:block}
 .spot.monoknopf{display:none}
@@ -760,9 +761,10 @@ footer{font-size:1rem;margin-top:-6px}
     <div class="kal-flug" data-s="kal" aria-hidden="true"><img src="bilder/kal-blatt-8d7e432a.webp" alt=""><svg viewBox="293 944 153 159"><text class="km" x="366.5" y="995"></text><text class="kt" x="367.5" y="1060"></text></svg></div>
     <svg class="uhr" data-s="uhr" viewBox="-60 -60 120 120" aria-hidden="true"><line class="std" x1="0" y1="6" x2="0" y2="-27"/><line class="min" x1="0" y1="8" x2="0" y2="-43"/><circle r="3.6"/></svg>
     <img class="stiefel" data-s="stiefel" src="" alt="" aria-hidden="true" draggable="false">
+    <img class="schrank-auf" data-s="schrank" src="" alt="" aria-hidden="true" draggable="false">
     <img class="kranz" data-s="kranz" src="" alt="" aria-hidden="true" draggable="false">
     <i class="glut" data-s="k1" data-k="1"></i><i class="glut" data-s="k2" data-k="2"></i><i class="glut" data-s="k3" data-k="3"></i><i class="glut" data-s="k4" data-k="4"></i>
-    <img class="schrank-auf" data-s="schrank" src="" alt="" aria-hidden="true" draggable="false">
+    <img class="schrank-auf schrank-blatt" data-s="schrank" src="" alt="" aria-hidden="true" draggable="false"><!-- Schranktür liegt vor dem Adventskranz -->
     <div class="lichter" aria-hidden="true"></div>
     <div class="nacht" aria-hidden="true"></div>
     <div id="grid"></div>
@@ -1331,6 +1333,7 @@ document.querySelector(".spot.schrankknopf").addEventListener("click", e=>{
   e.stopPropagation();
   const g = document.getElementById("globe"), img = document.querySelector(".schrank-auf");
   img.src = raumArt === "hoch" ? "bilder/schrank-auf-h-dfe6af69.webp" : "bilder/schrank-auf-52e549b4.webp";
+  { const bl = document.querySelector(".schrank-blatt"); if(bl && !bl.getAttribute("src")) bl.src = "bilder/schrank-blatt-68a5a31d.webp"; }
   const auf = !g.classList.contains("schrank-offen");
   TON(auf ? "schrank-auf" : "schrank-zu", .85);
   g.classList.toggle("schrank-offen");
