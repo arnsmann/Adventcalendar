@@ -186,13 +186,13 @@ html.raum-hoch .spot.schluessel,html.raum-hoch .spot.haustuer{display:none}
 .mo-karte .vorne{background:#fffaf0;border:2px solid #3a2418;padding:.6em .8em;text-align:center;font-size:clamp(.8rem,2.3vw,1.05rem);line-height:1.25;box-shadow:0 4px 10px rgba(0,0,0,.2)}
 .mo-karte .vorne b{display:block;font-family:var(--f-titel);font-weight:400;font-size:1.3em;color:#8e2a2a;-webkit-text-stroke:0;margin-bottom:.15em}
 .mo-karte .hinten{position:absolute;inset:0;transform:rotateY(180deg);background:center/contain no-repeat}
-.mo-pola{--dreh:-2deg;border:0;cursor:zoom-in;display:block;width:min(58%,190px);background:#fdfbf5;padding:5% 5% 3%;box-shadow:0 8px 18px rgba(0,0,0,.35);transform:rotate(var(--dreh));transition:transform .35s ease,width .35s ease;font-family:var(--f-hand);color:#3d2a1c}
+.mo-pola{--dreh:-2deg;border:0;cursor:zoom-in;display:block;width:min(58%,190px);background:#fdfbf5;padding:4.5% 4.5% 0;box-shadow:0 8px 18px rgba(0,0,0,.35);transform:rotate(var(--dreh));transition:transform .35s ease,width .35s ease;font-family:var(--f-hand);color:#3d2a1c}
 .mo-pola img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#e9e1d0}
-.mo-pola span{display:block;min-height:1.4em;padding-top:.25em;font-size:clamp(.8rem,2.4vw,1.1rem);text-align:center}
+.mo-pola span{display:flex;align-items:center;justify-content:center;aspect-ratio:91/22;font-family:var(--f-hand);font-size:clamp(.95rem,2.8vw,1.3rem);line-height:1;text-align:center;color:#2f2a4a}
 .mo-pola.neu{animation:moPola .5s cubic-bezier(.2,1.3,.4,1)}
 @keyframes moPola{from{transform:rotate(calc(var(--dreh) - 12deg)) scale(.4);opacity:0}}
 .mo-pola.gross{position:fixed;left:50%;top:50%;width:min(86vw,74vh,560px);z-index:95;cursor:zoom-out;transform:translate(-50%,-50%) rotate(var(--dreh));box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.mo-pola.gross span{font-size:1.4rem}
+.mo-pola.gross span{font-size:clamp(1.4rem,4.4vw,2.3rem)}
 .mo-stand{font-size:clamp(.75rem,2vw,.95rem);color:#6b4c30;text-align:center}
 .spot.catanknopf{display:none}
 body:has(.schach.on) :is(.globe-back,.motion-btn,.eier-btn,.pl-btn,.hilfe-btn,.ueb-btn,.peek-btn),body:has(.eier.on) .globe-back{opacity:0;pointer-events:none}
@@ -2751,7 +2751,7 @@ window.Mono = (function(){
   function standZeigen(){ o.querySelectorAll(".mo-feld").forEach(f => f.classList.toggle("besucht", st.besucht.includes(+f.dataset.i) && FELD[+f.dataset.i].typ !== "foto"));
     stand.textContent = `${new Set(st.fotos).size} von ${FOTOS.length} Erinnerungen gesammelt`; }
   function zeigeFoto(i){ const f = FOTOS[i]; karte.hidden = true; pola.hidden = false; pola.classList.remove("gross");
-    pola.querySelector("img").src = "bilder/mono/" + f.bild + ".webp"; pola.querySelector("span").textContent = f.text || "";
+    pola.querySelector("img").src = "bilder/mono/" + f.bild + ".webp"; pola.querySelector("span").textContent = f.text || "good times";
     pola.style.setProperty("--dreh", (Math.random() * 6 - 3).toFixed(1) + "deg"); pola.classList.remove("neu"); void pola.offsetWidth; pola.classList.add("neu"); }
   pola.addEventListener("click", ()=>pola.classList.toggle("gross"));
   function zeigeKarte(titel, text, rueckseite){ karte.hidden = false; pola.hidden = true;
