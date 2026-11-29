@@ -839,7 +839,7 @@ const JAHR = 2026;
 const START_BILD = "bilder/start-e7869cbb.jpg";
 const TUERCHEN = {
   1:  { video: "", song: "t01-3b94657d", titel: "Lily's Theme", notiz: "weil in der Weihnachtszeit Harry Potter nicht fehlen darf!", bild: "bilder/b01-b0a27244.jpg", aus: {mitte: [1620, 160, 2120, 890]}, hochkant: { bild: "bilder/b01h-affe8960.jpg", kugel: [905, 1710, 249, 270] }, quer: { bild: "bilder/b01q-505e3ecc.jpg", kugel: [1302.0, 524.9, 350.7, 362.9], kugelbild: "bilder/kugel-hpsockel-4873e147.webp", textlinks: true }, wetter: "magie", kugel: "bilder/kugel-hp-f9b0b214.webp", clip: "https://youtu.be/BWp-MmUmhbA", text: "" },
-  2:  { video: "", song: "t02-3147c97f", titel: "Those Eyes", notiz: "weil das einfach ein Banger ist :D", bild: "bilder/b02-014cea09.jpg", hochkant: { bild: "bilder/b02h-8f8b8be3.jpg", kugel: [737.0, 2327.0, 102.0, 102.0], kugelbild: "bilder/kugel-rankenh-cab23102.webp", zoom: 2.0 }, quer: { bild: "bilder/b02q-1e74c29b.jpg", kugel: [1307.5, 1130.0, 123.5, 122.5], kugelbild: "bilder/kugel-ranken-14c15e81.webp" }, wetter: "gluehwuermchen", kugel: "bilder/kugel-mond-4b3af2f3.webp", clip: "https://youtu.be/memUamSICTc", text: "" },
+  2:  { video: "", song: "t02-3147c97f", titel: "Those Eyes", notiz: "weil das einfach ein Banger ist :D", bild: "bilder/b02-014cea09.jpg", hochkant: { bild: "bilder/b02h-8f8b8be3.jpg", kugel: [737.0, 2327.0, 102.0, 102.0], kugelbild: "bilder/kugel-rankenh-cab23102.webp", zoom: 2.0 }, quer: { bild: "bilder/b02q-1e74c29b.jpg", kugel: [1307.5, 1130.0, 123.5, 122.5], kugelbild: "bilder/kugel-ranken-14c15e81.webp" }, wetter: "gluehwuermchen", kugel: "bilder/kugel-mond-4b3af2f3.webp", clip: "https://youtu.be/vZvZ_jYekLs", clipAb: 150, text: "" },
   3:  { video: "", song: "t08-014d8a98", intro: { video: "videos/i03-62c6d7e5.mp4", song: "t03i-c9f06966", laenge: 9.25 }, titel: "Tommi", notiz: "Tommi, ich glaub ich hab Heimweh.", widmung: "Wir denken an dich, mach's gut Tom ♡", aus: {links: [0, 300, 500, 1180], mitte: [640, 400, 1010, 940], tuer: [1680, 420, 1830, 950]}, bild: "bilder/b08-868a325d.jpg", wetter: "sonnenstrahlen", bildposhoch: "30% 50%", hochkant: { bild: "bilder/b08h-e700b001.jpg", kugel: [830.4, 1952.8, 171.4, 186.4], kugelbild: "bilder/kugel-koeln-h-a84c112e.webp", zoom: 2.1 }, quer: { bild: "bilder/b08q-1adf5fce.jpg", kugel: [1315.9, 687.6, 278.3, 303.0], kugelbild: "bilder/kugel-koeln-q-edad00bc.webp" }, clip: "https://youtu.be/znEIdOO6Ze0", cliphoch: true, text: "" },
   4:  { video: "", song: "t04-42593136", clip: "https://youtu.be/memUamSICTc", titel: "Creep", notiz: "weil das einfach schön auf dem Klavier ist.", bild: "bilder/b04-af7d115d.jpg", hochkant: { bild: "bilder/b04h-f0ce736a.jpg", kugel: [793.5, 2380.0, 68.0, 75.0], kugelbild: "bilder/kugel-regenh-e734dc06.webp", zoom: 2.3 }, quer: { bild: "bilder/b04q-d36811ec.jpg", kugel: [1415.0, 1131.0, 115.0, 115.0], kugelbild: "bilder/kugel-regenstand-a214a286.webp" }, wetter: "regen", kugel: "bilder/kugel-regen-b47fee09.webp", text: "" },
   5:  { video: "", song: "t05-ebefd28c", titel: "Memories", notiz: "um an deine Shawn Mendes Phase zu erinnern", aus: {mitte: [1800, 40, 2420, 940]}, kugel: "bilder/kugel-wald-58817d5f.webp", kugelrand: [200,80], kugelversatz: "17vw", bildpos: "100% 50%", bild: "bilder/b05-6134d4dd.jpg", hochkant: { bild: "bilder/b05h-d60dd0dc.jpg", kugel: [726.0, 2297.0, 135.0, 135.0], kugelbild: "bilder/kugel-wurzelh-84cc5492.webp", zoom: 1.7 }, quer: { bild: "bilder/b05q-f967d529.jpg", kugel: [1304.2, 731.4, 127.0, 127.0], kugelbild: "bilder/kugel-wurzel-a0580b16.webp" }, wetter: "pusteblume", text: "" },
@@ -1489,7 +1489,7 @@ function showCard(n){
     if(song){
       html += `<div class="song">
         <div class="song-head"><span class="ico cover-art" aria-hidden="true"></span><span><b>${item.titel ? esc(item.titel) : "Der Song von heute"}</b><small>gespielt von Arne ♡${item.notiz ? (/^[A-ZÄÖÜ]/.test(item.notiz) ? `<span class="notiz-zeile">${esc(item.notiz)}</span>` : " " + esc(item.notiz)) : " zum Korrigieren und Vorbereiten am Schreibtisch"}</small></span></div>
-        ${clipId ? `<div class="video clip"><div class="yt" data-clip="${clipId}"></div>${item.intro ? `<div class="intro" aria-hidden="true"><video class="ib" src="${esc(item.intro.video)}" muted playsinline preload="auto"></video><video class="iv" src="${esc(item.intro.video)}" muted playsinline preload="auto"></video></div>` : ""}<div class="vinyl-wrap cover" aria-hidden="true"><div class="vinyl"><div class="label"><span>${n}</span></div></div></div>${item.widmung ? `<span class="widmung">${esc(item.widmung)}</span>` : ""}</div>` : ""}
+        ${clipId ? `<div class="video clip"><div class="yt" data-clip="${clipId}" data-ab="${+item.clipAb || 0}"></div>${item.intro ? `<div class="intro" aria-hidden="true"><video class="ib" src="${esc(item.intro.video)}" muted playsinline preload="auto"></video><video class="iv" src="${esc(item.intro.video)}" muted playsinline preload="auto"></video></div>` : ""}<div class="vinyl-wrap cover" aria-hidden="true"><div class="vinyl"><div class="label"><span>${n}</span></div></div></div>${item.widmung ? `<span class="widmung">${esc(item.widmung)}</span>` : ""}</div>` : ""}
         ${!id && !clipId ? `<div class="vinyl-wrap"><div class="vinyl" aria-hidden="true"><div class="label"><span>${n}</span></div></div></div>` : ""}
         <audio controls preload="none" src="songs/${item.intro && clipId ? esc(item.intro.song) : song}.mp3"></audio>
         <div class="song-actions"><button type="button" class="big-btn" aria-pressed="false">⤢ Großbild</button><a class="save" href="songs/${song}.mp3" download="${item.titel ? esc(item.titel) : "Tuerchen " + n}.mp3">↓ Song speichern</a></div>
@@ -1522,8 +1522,8 @@ function showCard(n){
         try{
           if(t < L - 4.5){ ytVor = ytAn = ytLaeuft = false; clearInterval(ytPruef); if(clipPlayer.getPlayerState() === 1) clipPlayer.pauseVideo(); return; }
           if(au.paused) return;
-          if(!ytVor){ ytVor = true; clipPlayer.mute(); clipPlayer.seekTo(0, true); clipPlayer.playVideo(); }
-          if(t >= L - .5 && !ytAn){ ytAn = true; clipPlayer.seekTo(0, true); clipPlayer.playVideo(); clearTimeout(clipShowT); box.classList.add("clip-on");
+          if(!ytVor){ ytVor = true; clipPlayer.mute(); clipPlayer.seekTo(clipAb, true); clipPlayer.playVideo(); }
+          if(t >= L - .5 && !ytAn){ ytAn = true; clipPlayer.seekTo(clipAb, true); clipPlayer.playVideo(); clearTimeout(clipShowT); box.classList.add("clip-on");
             const seit = Date.now(); clearInterval(ytPruef);
             ytPruef = setInterval(()=>{ let ok = false; try{ ok = clipPlayer.getPlayerState() === 1 && clipPlayer.getCurrentTime() > .35; }catch(e){}
               if(ok || Date.now() - seit > 3500){ clearInterval(ytPruef); ytLaeuft = true; sync(); } }, 80); }
@@ -1603,13 +1603,13 @@ scrim.addEventListener("click", e=>{ if(e.target === scrim) closeCard(); });
 document.addEventListener("keydown", e=>{ if(e.key === "Escape" && !scrim.hidden) closeCard(); });
 
 /* Clip (YouTube Player, stumm im Hintergrund) */
-let clipPlayer = null, clipReady = false, ytApi = null, clipShowT = null;
+let clipPlayer = null, clipReady = false, ytApi = null, clipShowT = null, clipAb = 0; // clipAb: Startsekunde des Clips (z.B. 150 = ab 2:30)
 /* kurz vor Ende zurückspringen, damit YouTube kein Endbild und keinen Titel zeigt */
 setInterval(()=>{
   try{
     if(!clipPlayer || !clipReady || clipPlayer.getPlayerState() !== 1) return;
     const d = clipPlayer.getDuration(), t = clipPlayer.getCurrentTime();
-    if(d > 2 && d - t < 1.2) clipPlayer.seekTo(0, true);
+    if(d > 2 && d - t < 1.2) clipPlayer.seekTo(clipAb, true);
   }catch(e){}
 }, 250);
 function loadYtApi(){
@@ -1624,13 +1624,13 @@ function loadYtApi(){
 }
 function initClip(el){
   const vid = el.dataset.clip, box = el.closest(".song");
-  clipPlayer = null; clipReady = false;
+  clipPlayer = null; clipReady = false; clipAb = +el.dataset.ab || 0;
   loadYtApi().then(YT=>{
     if(!document.body.contains(el)) return;
     clipPlayer = new YT.Player(el, {
       host: "https://www.youtube-nocookie.com",
       videoId: vid,
-      playerVars: { mute:1, controls:0, loop:1, playlist:vid, playsinline:1, rel:0, iv_load_policy:3, disablekb:1, fs:0, modestbranding:1 },
+      playerVars: { mute:1, controls:0, loop:1, playlist:vid, start: clipAb, playsinline:1, rel:0, iv_load_policy:3, disablekb:1, fs:0, modestbranding:1 },
       events: {
         onReady: e=>{
           clipReady = true; e.target.mute();
@@ -1642,7 +1642,7 @@ function initClip(el){
         onStateChange: e=>{
           clearTimeout(clipShowT);
           if(e.data === 1 && box.dataset.warm === "an" && !box.classList.contains("playing")){
-            clipShowT = setTimeout(()=>{ try{ if(!box.classList.contains("playing")){ e.target.pauseVideo(); e.target.seekTo(0, true); } }catch(er){} box.dataset.warm = "ja"; }, 3800);
+            clipShowT = setTimeout(()=>{ try{ if(!box.classList.contains("playing")){ e.target.pauseVideo(); e.target.seekTo(clipAb, true); } }catch(er){} box.dataset.warm = "ja"; }, 3800);
             return; }
           if(e.data === 1 && box.classList.contains("playing")){
             const warm = box.dataset.warm === "ja";
