@@ -1124,7 +1124,7 @@ const Ansicht = (function(){
   const A = { tag: echterTag() };
   A.geht = d => (A.tag > 0 || PREVIEW) && d >= 1 && d <= maxTag();
   A.text = d => { if(d > 0) return ["DECEMBER", String(d)]; const t = berlinNow(); return [MONATE[t.month - 1], String(t.day)]; };
-  A.zeichnen = () => { const [m, n] = A.text(A.tag); const k = document.querySelector(".kal"); if(!k) return; k.querySelector(".km").textContent = m; k.querySelector(".kt").textContent = n; };
+  A.zeichnen = () => { if(window.kranzSetzen) kranzSetzen(); const [m, n] = A.text(A.tag); const k = document.querySelector(".kal"); if(!k) return; k.querySelector(".km").textContent = m; k.querySelector(".kt").textContent = n; };
   A.setzen = d => { A.tag = d; bgPicked = true; setBg(bildFuer(d)); A.zeichnen(); setTimeout(()=>{ try{ alignViews(); }catch(er){} }, 700); };
   A.folgen = d => { A.tag = d; A.zeichnen(); };          // wenn sie ein Türchen öffnet: Kalender zeigt diesen Tag
   A.neuerTag = () => { if(!bgPicked){ A.tag = echterTag(); } A.zeichnen(); }; // um Mitternacht
@@ -1152,11 +1152,13 @@ Ansicht.zeichnen();
 (function(){
   const BILD = {1: "bilder/kranz1-da0951dd.webp", 2: "bilder/kranz2-178b62c9.webp", 3: "bilder/kranz3-caacb760.webp", 4: "bilder/kranz4-8298fb22.webp"};
   const BRENNT = {1: [1], 2: [1, 2], 3: [1, 2, 3], 4: [1, 2, 3, 4]}; // 1 hinten, 2 vorne, 3 links, 4 rechts
-  function stufe(){ const t = berlinNow(); if(t.year > JAHR) return 4; if(t.month === 12) return t.day >= 20 ? 4 : t.day >= 13 ? 3 : t.day >= 6 ? 2 : 1; return 1; }
+  // richtet sich nach dem Tag, den sie gerade ansieht (Uhr, Abreißkalender, Türchen), nicht nur nach heute
+  function stufe(){ const d = (typeof Ansicht !== "undefined" && Ansicht.tag > 0) ? Ansicht.tag : 0;
+    return d >= 20 ? 4 : d >= 13 ? 3 : d >= 6 ? 2 : 1; }
   let alt = 0;
   const setzen = () => { const n = stufe(); if(n === alt) return; alt = n; const k = document.querySelector(".kranz"); if(k) k.src = BILD[n];
     document.querySelectorAll(".glut").forEach(g => g.classList.toggle("an", BRENNT[n].includes(+g.dataset.k))); };
-  setzen(); setInterval(setzen, 60000);
+  setzen(); setInterval(setzen, 60000); window.kranzSetzen = setzen;
 })();
 function uhrWinkel(){ const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60; return {std: (d.getHours() % 12 + m / 60) * 30, min: m * 6}; }
 (function(){ const u = document.querySelector(".uhr"); if(!u) return;
