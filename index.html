@@ -137,6 +137,10 @@ html.raum-hoch .kranz,html.raum-hoch .glut{display:none!important}
 @keyframes kalWackel{30%{transform:translateY(-2%) rotate(-2deg)}60%{transform:translateY(1%) rotate(1deg)}}
 /* Zeiger der Wanduhr: zeigen die echte Uhrzeit, wie mit Tinte gezeichnet */
 .uhr{position:absolute;z-index:2;pointer-events:none;overflow:visible;filter:blur(.25px)}
+/* Auf dem Handy rechnet Safari den Weichzeichner in niedriger Auflösung, dann wirken Zeiger und Datum pixelig */
+@media (hover:none),(pointer:coarse){.kal,.uhr{filter:none}}
+/* Kein Zoom durch schnelles Doppeltippen */
+html,body{touch-action:manipulation}
 .uhr line{stroke:#3a2418;stroke-linecap:round;transform-origin:0 0}
 .uhr .std{stroke-width:5}
 .uhr .min{stroke-width:3.2}
@@ -514,12 +518,12 @@ body.zoomed-on .pl-btn,body.peek .pl-btn{opacity:0;pointer-events:none}
 @media (max-width:520px){.pl-btn span{display:none}.pl-btn{width:34px;padding:0;justify-content:center}}
 .playlist{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,12,8,.5);opacity:0;pointer-events:none;transition:opacity .3s}
 .playlist.on{opacity:1;pointer-events:auto}
-.pl-karte{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:#fff8f1;color:var(--ink);border-radius:20px;box-shadow:var(--shadow);font-family:var(--f-hand);font-size:1.15rem;-webkit-text-stroke:.03em currentColor;paint-order:stroke fill}
+.pl-karte{position:relative;width:min(440px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:#fff8f1;color:var(--ink);border-radius:20px;box-shadow:var(--shadow);font-family:var(--f-hand);font-size:1.15rem;-webkit-text-stroke:.03em currentColor;paint-order:stroke fill}
 .pl-kopf{padding:20px 22px 10px}
 .pl-kopf h3{margin:0 28px 2px 0;font-family:var(--f-titel);font-weight:400;font-size:1.7rem;color:#8e2a2a;-webkit-text-stroke:0}
 .pl-kopf small{color:var(--soft);font-size:1rem}
 .pl-zu{position:absolute;right:12px;top:12px;border:0;background:none;font-size:1.1rem;cursor:pointer;color:var(--ink);-webkit-text-stroke:0}
-.pl-liste{list-style:none;margin:0;padding:0 10px;overflow:auto;flex:1}
+.pl-liste{list-style:none;margin:0;padding:0 10px;overflow:auto;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0}
 .pl-liste li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;cursor:pointer}
 .pl-liste li:hover{background:rgba(201,86,107,.08)}
 .pl-liste li.jetzt{background:rgba(201,86,107,.16)}
@@ -544,7 +548,7 @@ body.zoomed-on .pl-btn,body.peek .pl-btn{opacity:0;pointer-events:none}
 .eier-btn.neu{animation:eierHuepf .6s ease 3}
 @keyframes eierHuepf{50%{transform:translateY(-4px) scale(1.06)}}
 body.zoomed-on .eier-btn,body.peek .eier-btn{opacity:0;pointer-events:none}
-.eier{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,12,8,.5);opacity:0;pointer-events:none;transition:opacity .3s}
+.eier{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:max(22px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:rgba(20,12,8,.5);opacity:0;pointer-events:none;transition:opacity .3s}
 .eier.on{opacity:1;pointer-events:auto}
 /* Die Liste sieht aus wie ein alter Wunschzettel: vergilbtes Papier, Linien, Klebeband und Stechpalme */
 .eier .pl-karte{width:min(460px,100%);border-radius:6px;transform:rotate(-.6deg);overflow:visible;color:#3d2a1c;
@@ -559,7 +563,10 @@ body.zoomed-on .eier-btn,body.peek .eier-btn{opacity:0;pointer-events:none}
 .eier .pl-kopf{padding:24px 26px 8px 34px}
 .eier .pl-kopf h3{color:#9b1f26;font-size:1.9rem}
 .eier .pl-kopf small{color:#7a5a3a}
-.eier .pl-zu{color:#7a5a3a;left:10px;right:auto;top:8px}
+.eier .pl-zu{color:#7a5a3a;left:4px;right:auto;top:2px;z-index:3;width:44px;height:44px;font-size:1.3rem}
+.eier .pl-karte{max-height:calc(100vh - 56px);max-height:calc(100dvh - 56px)}
+.eier .ei-fuyu{flex:none}
+@media (max-height:640px){.eier .ei-fuyu img{width:44px}.eier .ei-blase{font-size:.95rem;padding:7px 10px}.eier .pl-kopf h3{font-size:1.5rem}}
 .eier .ei-liste{padding:0 18px 0 0;margin-left:18px;border-left:2px solid rgba(178,40,48,.35);border-top:1px solid rgba(80,110,160,.22)}
 .eier .ei-liste li{border-radius:0;min-height:42px;padding:9px 6px 9px 10px;box-sizing:border-box;border-bottom:1px solid rgba(80,110,160,.22)}
 .eier .ei-liste li.frisch{background:linear-gradient(90deg,rgba(255,214,90,.5),rgba(255,214,90,.08));border-radius:0}
