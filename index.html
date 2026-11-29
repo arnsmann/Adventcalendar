@@ -2265,12 +2265,39 @@ renderStatus(); refreshDoors(); setBg(homeBg());
       }catch(e){ return hall; }
     }
     function rect(el){ const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }
+    // Die eigenen Ausblicke der Fenster schon während des Zooms zeigen (sonst sieht man kurz das Hintergrundbild durch die Fenster)
+    async function mitFenstern(hall){
+      try{
+        const art = document.documentElement.classList.contains("raum-hoch") ? "hoch" : "quer", R = RAUM[art];
+        let t = null; for(const d in TUERCHEN){ if(TUERCHEN[d].bild && TUERCHEN[d].bild === bgCurrent){ t = TUERCHEN[d]; break; } }
+        if(!t) return hall;
+        const W = hall.naturalWidth || hall.width, H = hall.naturalHeight || hall.height, k = W / R.w;
+        const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); let gemalt = false;
+        for(const f in R.fenster){ if(f === "offen") continue;
+          let cut = null, ab = t.ausbild || null;
+          if(art === "hoch" && !t.aushoch && t.aus){ cut = t.aus[{oben: "links", links: "links", mitte: "mitte", spiegel: "tuer"}[f]] || null;
+            if(cut && !ab){ const src = t.quer ? t.quer.bild : t.bild, g = fensterGroesse(src); ab = g ? [src, g[0], g[1]] : null; } }
+          else { cut = ((art === "hoch" ? t.aushoch : t.aus) || {})[f] || null; }
+          if(cut && !ab){ const l = document.querySelector(".view:not(.fen) .layer.on"), m = l && (l.style.backgroundImage || "").match(/url\("?(.*?)"?\)/);
+            if(m && window._shownWH) ab = [m[1], window._shownWH[0], window._shownWH[1]]; }
+          if(!cut || !ab) continue;
+          const im = await bild(ab[0]); if(!im) continue;
+          const [b0, b1, b2, b3] = R.fenster[f].map(v => v * k), bw = b2 - b0, bh = b3 - b1;
+          const [x0, y0, x1, y1] = cut, sc = Math.max(bw / (x1 - x0), bh / (y1 - y0));
+          const ox = (bw - (x1 - x0) * sc) / 2, oy = (bh - (y1 - y0) * sc) / 2;
+          x.save(); x.beginPath(); x.rect(b0, b1, bw, bh); x.clip();
+          x.drawImage(im, b0 + ox - x0 * sc, b1 + oy - y0 * sc, ab[1] * sc, ab[2] * sc); x.restore(); gemalt = true; }
+        if(!gemalt) return hall;
+        x.drawImage(hall, 0, 0, W, H); c.naturalWidth = W; c.naturalHeight = H; return c;
+      }catch(e){ return hall; }
+    }
     async function vorbereiten(zoomed){
       const B = await bgRect(); if(!B) return false;
       const flur = document.querySelector(".globe .flur"); let hall = await bild(flur.currentSrc || flur.src); if(!hall) return false;
       const istDunkel = document.getElementById("globe").classList.contains("licht-aus");
       if(istDunkel) hall = await dunkel(hall);
       hall = mitZeigern(hall, istDunkel);
+      hall = await mitFenstern(hall);
       const gi = document.querySelector(".globe-img"), fr = await bild(gi.currentSrc || gi.src);
       const d = Math.min(2, devicePixelRatio || 1);
       cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); gl.viewport(0, 0, cv.width, cv.height);
