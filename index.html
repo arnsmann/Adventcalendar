@@ -159,7 +159,6 @@ html.raum-hoch .spot.schluessel,html.raum-hoch .spot.haustuer{display:none}
 /* Spieleschrank unter der Treppe: Tür auf und zu (eigenes Bild für den breiten und den hohen Raum) */
 .schrank-auf{position:absolute;z-index:2;pointer-events:none;display:none}
 .globe.schrank-offen .schrank-auf{display:block}
-html.raum-hoch .schrank-blatt{display:none!important}
 .spot.schachknopf{display:none}
 .globe.schrank-offen .spot.schachknopf,.globe.schrank-offen .spot.catanknopf,.globe.schrank-offen .spot.monoknopf{display:block}
 .spot.monoknopf{display:none}
@@ -1106,6 +1105,7 @@ function setzeRaum(){
   const art = matchMedia("(max-aspect-ratio: 4/5)").matches ? "hoch" : "quer";
   if(art === raumArt) return; raumArt = art;
   { const si = document.querySelector(".schrank-auf"); if(si && si.getAttribute("src")) si.src = art === "hoch" ? "bilder/schrank-auf-h-dfe6af69.webp" : "bilder/schrank-auf-52e549b4.webp"; }
+  { const bl = document.querySelector(".schrank-blatt"); if(bl && bl.getAttribute("src")) bl.src = art === "hoch" ? "bilder/schrank-blatt-h-456c31af.webp" : "bilder/schrank-blatt-68a5a31d.webp"; }
   const R = RAUM[art];
   document.documentElement.classList.toggle("raum-hoch", art === "hoch");
   document.documentElement.style.setProperty("--ra", R.w + "/" + R.h);
@@ -1341,7 +1341,7 @@ document.querySelector(".spot.schrankknopf").addEventListener("click", e=>{
   e.stopPropagation();
   const g = document.getElementById("globe"), img = document.querySelector(".schrank-auf");
   img.src = raumArt === "hoch" ? "bilder/schrank-auf-h-dfe6af69.webp" : "bilder/schrank-auf-52e549b4.webp";
-  { const bl = document.querySelector(".schrank-blatt"); if(bl && !bl.getAttribute("src")) bl.src = "bilder/schrank-blatt-68a5a31d.webp"; }
+  { const bl = document.querySelector(".schrank-blatt"); if(bl) bl.src = raumArt === "hoch" ? "bilder/schrank-blatt-h-456c31af.webp" : "bilder/schrank-blatt-68a5a31d.webp"; }
   const auf = !g.classList.contains("schrank-offen");
   TON(auf ? "schrank-auf" : "schrank-zu", .85);
   g.classList.toggle("schrank-offen");
