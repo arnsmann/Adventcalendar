@@ -2469,7 +2469,17 @@ function alignViews(){
           return;
         }
       }
-      if(zoomedIn && cut && wh){
+      // Kleine Kugel auf dem Sockel: hinter der Kugel ist im Bild die gemalte Glaskugel. Durch die Fenster soll man aber die Welt sehen.
+      if(!zoomedIn && ank){
+        let td = null; for(const d in TUERCHEN){ if(TUERCHEN[d].bild && TUERCHEN[d].bild === bgCurrent){ td = TUERCHEN[d]; break; } }
+        if(td && raumArt === "quer" && td.quer && td.bild){
+          v.style.visibility = "";
+          v.querySelectorAll(".layer").forEach((l,i)=>{ if(!l.style.backgroundImage.includes(td.bild)) l.style.backgroundImage = `url("${td.bild}")`; l.classList.toggle("on", i === 0);
+            l.style.backgroundSize = ank[0]; l.style.backgroundPosition = ank[1]; l.style.inset = "auto"; l.style.left = (L - r.left) + "px"; l.style.top = (T - r.top) + "px"; l.style.width = W + "px"; l.style.height = H + "px"; });
+          return;
+        }
+      }
+      if((zoomedIn || ank) && cut && wh){
         const [x0,y0,x1,y1] = cut, sc = Math.max(r.width / (x1 - x0), r.height / (y1 - y0));
         const ox = (r.width - (x1 - x0) * sc) / 2, oy = (r.height - (y1 - y0) * sc) / 2;
         v.style.visibility = "";
