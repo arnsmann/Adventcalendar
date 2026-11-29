@@ -1088,7 +1088,7 @@ const grid = document.getElementById("grid");
 // Klickbare Stellen im Raum [x0,y0,x1,y1] in Bildpixeln
 const SPOTS = {
   quer: {kranz: [1017, 751, 1213, 1014], k1: [1088.6, 831.0, 1116.6, 859.0], k2: [1110.2, 854.6, 1138.2, 882.6], k3: [1062.5, 844.2, 1090.5, 872.2], k4: [1131.9, 837.9, 1159.9, 865.9], monoknopf: [840, 995, 1015, 1036], catanknopf: [840, 1228, 1018, 1282], schachknopf: [855, 935, 1000, 992], schrank: [784, 853, 1169, 1389], schrankknopf: [880, 885, 1125, 1345], uhr: [1746.5, 390, 1866.5, 510], kal: [1788, 584, 1840, 638], kalknopf: [1768, 547, 1853, 661], schalter: [1735, 670, 1815, 770], laterne: [1600, 190, 1700, 340], baum: [690, 330, 1010, 800], sitz: [1790, 1186, 2063, 1364], sitz2: [778, 724, 996, 866], schlaf: [814, 757, 961, 853], stiefel: [1967, 1117, 2181, 1363], tuerauf: [2189, 252, 2388, 1341], schluessel: [2310, 1075, 2445, 1165], nikolaus: [395, 920, 545, 1175], haustuer: [2200, 290, 2385, 1060], kerl: [596, 1080, 2240, 1418]},
-  hoch: {kranz: [682.6, 1844.7, 883.8, 2114.7], k1: [756.1, 1926.8, 784.8, 1955.6], k2: [778.3, 1951.1, 807.0, 1979.8], k3: [729.3, 1940.4, 758.0, 1969.1], k4: [800.5, 1933.9, 829.3, 1962.7], monoknopf: [500, 2100, 690, 2158], catanknopf: [500, 2356, 690, 2416], schachknopf: [515, 2025, 685, 2098], schrank: [457, 1976, 811, 2574], schrankknopf: [470, 1980, 800, 2490], uhr: [1434, 1422, 1546, 1534], kal: [1472.8, 1602.9, 1521.1, 1653.2], kalknopf: [1454, 1568, 1533, 1675], schalter: [1420, 1750, 1500, 1860], laterne: [1280, 1230, 1370, 1370], baum: [360, 1420, 650, 1880], sitz: [560, 2296, 860, 2492], sitz2: [357, 1809, 597, 1966], schlaf: [396, 1846, 558, 1951], stiefel: [1385, 2146, 1548, 2334], tuerauf: [0, 0, 0, 0], schluessel: [0, 0, 0, 0], nikolaus: [0, 2010, 190, 2290], haustuer: [0, 0, 0, 0], kerl: [236, 2305, 1923, 2545]}
+  hoch: {kranz: [682.6, 1844.7, 883.8, 2114.7], k1: [756.1, 1926.8, 784.8, 1955.6], k2: [778.3, 1951.1, 807.0, 1979.8], k3: [729.3, 1940.4, 758.0, 1969.1], k4: [800.5, 1933.9, 829.3, 1962.7], monoknopf: [470, 2160, 672, 2202], catanknopf: [505, 2280, 672, 2374], schachknopf: [480, 2088, 668, 2158], schrank: [457, 1976, 811, 2574], schrankknopf: [470, 1980, 800, 2490], uhr: [1434, 1422, 1546, 1534], kal: [1472.8, 1602.9, 1521.1, 1653.2], kalknopf: [1454, 1568, 1533, 1675], schalter: [1420, 1750, 1500, 1860], laterne: [1280, 1230, 1370, 1370], baum: [360, 1420, 650, 1880], sitz: [560, 2296, 860, 2492], sitz2: [357, 1809, 597, 1966], schlaf: [396, 1846, 558, 1951], stiefel: [1385, 2146, 1548, 2334], tuerauf: [0, 0, 0, 0], schluessel: [0, 0, 0, 0], nikolaus: [0, 2010, 190, 2290], haustuer: [0, 0, 0, 0], kerl: [236, 2305, 1923, 2545]}
 };
 const RAUM = { quer: {lichter: "bilder/flurb-licht-7c37f5a9.webp", fenster: {links: [0, 140, 410, 862], mitte: [1460, 410, 1666, 710], tuer: [2222, 325, 2352, 785], offen: [2189, 252, 2388, 1341]}, bild: "bilder/flurb-5d118dcd.webp", hot: HOT, w: 2576, h: 1438, mitte: .555},
                // fenster: wo die Fenster im Raumbild liegen (in Pixeln), damit jedes pro Tür einen eigenen Ausschnitt zeigen kann
@@ -1104,8 +1104,8 @@ let raumArt = "";
 function setzeRaum(){
   const art = matchMedia("(max-aspect-ratio: 4/5)").matches ? "hoch" : "quer";
   if(art === raumArt) return; raumArt = art;
-  { const si = document.querySelector(".schrank-auf"); if(si && si.getAttribute("src")) si.src = art === "hoch" ? "bilder/schrank-auf-h-dfe6af69.webp" : "bilder/schrank-auf-52e549b4.webp"; }
-  { const bl = document.querySelector(".schrank-blatt"); if(bl && bl.getAttribute("src")) bl.src = art === "hoch" ? "bilder/schrank-blatt-h-456c31af.webp" : "bilder/schrank-blatt-68a5a31d.webp"; }
+  { const si = document.querySelector(".schrank-auf"); if(si && si.getAttribute("src")) si.src = art === "hoch" ? "bilder/schrank-auf-h-deccc19f.webp" : "bilder/schrank-auf-52e549b4.webp"; }
+  { const bl = document.querySelector(".schrank-blatt"); if(bl && bl.getAttribute("src")) bl.src = art === "hoch" ? "bilder/schrank-blatt-h-af2e290c.webp" : "bilder/schrank-blatt-68a5a31d.webp"; }
   const R = RAUM[art];
   document.documentElement.classList.toggle("raum-hoch", art === "hoch");
   document.documentElement.style.setProperty("--ra", R.w + "/" + R.h);
@@ -1340,8 +1340,8 @@ document.querySelectorAll(".spot.schluessel,.spot.haustuer").forEach(b=>b.addEve
 document.querySelector(".spot.schrankknopf").addEventListener("click", e=>{
   e.stopPropagation();
   const g = document.getElementById("globe"), img = document.querySelector(".schrank-auf");
-  img.src = raumArt === "hoch" ? "bilder/schrank-auf-h-dfe6af69.webp" : "bilder/schrank-auf-52e549b4.webp";
-  { const bl = document.querySelector(".schrank-blatt"); if(bl) bl.src = raumArt === "hoch" ? "bilder/schrank-blatt-h-456c31af.webp" : "bilder/schrank-blatt-68a5a31d.webp"; }
+  img.src = raumArt === "hoch" ? "bilder/schrank-auf-h-deccc19f.webp" : "bilder/schrank-auf-52e549b4.webp";
+  { const bl = document.querySelector(".schrank-blatt"); if(bl) bl.src = raumArt === "hoch" ? "bilder/schrank-blatt-h-af2e290c.webp" : "bilder/schrank-blatt-68a5a31d.webp"; }
   const auf = !g.classList.contains("schrank-offen");
   TON(auf ? "schrank-auf" : "schrank-zu", .85);
   g.classList.toggle("schrank-offen");
