@@ -1368,7 +1368,7 @@ document.querySelectorAll(".spot.licht").forEach(b=>b.addEventListener("click", 
   schl.addEventListener("click", e=>{ e.stopPropagation(); window.Eier && Eier.fund("schlaf"); schl.classList.add("sagt"); clearTimeout(schl._t); schl._t = setTimeout(()=>schl.classList.remove("sagt"), 1600); });
   function plan(ms){ clearTimeout(t); t = setTimeout(()=> istNacht() ? plan(60000) : (Math.random() < .4 ? sitzen() : rennen()), ms); }
   // ab und zu: er erscheint, sitzt eine Weile, verschwindet wieder
-  const sz = document.querySelector(".sitzer"), szImg = sz.querySelector("img"), KOMMT = "bilder/fuyu-sitzt.webp", GEHT = "bilder/fuyu-geht.webp";
+  const sz = document.querySelector(".sitzer"), szImg = sz.querySelector("img"), KOMMT = "bilder/fuyu-sitzt-ec6ecde8.webp", GEHT = "bilder/fuyu-geht-66f06fd3.webp";
   let sitzt = false, szT = null;
   function sitzen(){
     if(!drin() || anim || sitzt){ plan(4000); return; }
