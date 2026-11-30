@@ -535,6 +535,17 @@ body.zoomed-on .pl-btn,body.peek .pl-btn{opacity:0;pointer-events:none}
 .pl-laut{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 22px 18px;font-size:1rem;-webkit-text-stroke:0}
 .pl-laut input{width:min(220px,60%);accent-color:#8e2a2a;cursor:pointer}
 @media (hover:none){.pl-laut{display:none}}
+.pl-liste .pl-dl{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:999px;color:#8e2a2a;text-decoration:none;font-size:1rem;opacity:.55;transition:opacity .2s,background .2s}
+.pl-liste .pl-dl:hover,.pl-liste li.jetzt .pl-dl{opacity:1;background:rgba(142,42,42,.1)}
+.pl-spotify{margin:0 16px 16px;border-radius:16px;background:linear-gradient(180deg,#fdeee6,#f9e3e6);border:1px dashed rgba(142,42,42,.28);font-size:.92rem;-webkit-text-stroke:0;flex:none}
+.pl-spotify summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;font-family:var(--f-display);color:#8e2a2a}
+.pl-spotify summary::-webkit-details-marker{display:none}
+.pl-spotify .ps-ico{width:26px;height:26px;display:grid;place-items:center;border-radius:999px;background:#1db954;color:#fff;font-size:.85rem;flex:none}
+.pl-spotify summary span:nth-child(2){flex:1}
+.pl-spotify .ps-pfeil{font-size:1.3rem;line-height:1;transition:transform .25s}
+.pl-spotify[open] .ps-pfeil{transform:rotate(90deg)}
+.pl-spotify ol{margin:0;padding:0 16px 14px 34px;display:flex;flex-direction:column;gap:7px;color:var(--ink);line-height:1.35}
+.pl-spotify .once{color:var(--soft)}
 .pl-zeit{height:4px;margin:0 22px;border-radius:2px;background:rgba(142,42,42,.15);overflow:hidden}
 .pl-zeit i{display:block;height:100%;width:0;background:#8e2a2a}
 /* Hinweis unter der Kugel (antippen, schütteln) ausgeblendet: das ist jetzt Teil der Easter Eggs */
@@ -2876,8 +2887,20 @@ window.Playlist = (function(){
   o.innerHTML = `<div class="pl-karte"><button type="button" class="pl-zu" aria-label="Schließen">✕</button>
     <div class="pl-kopf"><h3>Deine Playlist</h3><small></small></div><ol class="pl-liste"></ol><div class="pl-zeit"><i></i></div>
     <div class="pl-steuer"><button type="button" class="pl-zurueck" aria-label="Vorheriger Song">⏮</button><button type="button" class="pl-play" aria-label="Abspielen">▶</button><button type="button" class="pl-vor" aria-label="Nächster Song">⏭</button></div>
-    <label class="pl-laut"><span aria-hidden="true">🔈</span><input type="range" min="0" max="1" step="0.05" value="0.9" aria-label="Lautstärke"><span aria-hidden="true">🔊</span></label></div>`;
+    <label class="pl-laut"><span aria-hidden="true">🔈</span><input type="range" min="0" max="1" step="0.05" value="0.9" aria-label="Lautstärke"><span aria-hidden="true">🔊</span></label>
+    <details class="pl-spotify"><summary><span class="ps-ico" aria-hidden="true">♫</span><span>Songs in dein Spotify holen</span><span class="ps-pfeil" aria-hidden="true">›</span></summary><div class="ps-inhalt"></div></details></div>`;
   document.body.appendChild(btn); document.body.appendChild(o);
+  { const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    o.querySelector(".ps-inhalt").innerHTML = ios ? `<ol>
+        <li class="once">Nur beim ersten Mal: In Spotify auf dein Profilbild tippen, dann Einstellungen und Datenschutz › Apps und Geräte › „Lokale Audiodateien“ einschalten.</li>
+        <li>Hier in der Playlist beim Song auf <b>↓</b> tippen und mit „Laden“ bestätigen.</li>
+        <li>Die App Dateien öffnen und im Ordner Downloads den Song gedrückt halten › Bewegen.</li>
+        <li>„Auf meinem iPhone“ › Ordner „Spotify“ wählen und auf Bewegen tippen.</li>
+        <li>In Spotify unter Bibliothek › Lokale Dateien ist er jetzt da und läuft auch ohne Internet. ♡</li></ol>`
+      : `<ol>
+        <li>Hier in der Playlist beim Song auf <b>↓</b> klicken. Er landet in deinem Ordner Downloads.</li>
+        <li class="once">Nur beim ersten Mal: In Spotify oben rechts auf dein Profilbild › Einstellungen, bei „Lokale Dateien“ den Schalter einschalten und den Ordner Downloads hinzufügen.</li>
+        <li>In Spotify unter Bibliothek › Lokale Dateien sind deine Songs jetzt da. ♡</li></ol>`; }
   const liste = o.querySelector(".pl-liste"), play = o.querySelector(".pl-play"), balken = o.querySelector(".pl-zeit i");
   const a = new Audio(); a.preload = "auto"; const naechster = new Audio(); naechster.preload = "auto";
   // Lautstärke (am Computer; iPhone und iPad regeln das nur über die Tasten am Gerät)
@@ -2901,7 +2924,8 @@ window.Playlist = (function(){
     titel = songs();
     btn.classList.toggle("da", titel.length > 0);
     o.querySelector(".pl-kopf small").textContent = titel.length === 1 ? "1 Song, gespielt von Arne ♡" : titel.length + " Songs, gespielt von Arne ♡";
-    liste.innerHTML = titel.map((x, i)=>`<li data-i="${i}"><span class="nr">${x.n}</span><span class="t"></span><span class="eq">♫</span></li>`).join("");
+    liste.innerHTML = titel.map((x, i)=>`<li data-i="${i}"><span class="nr">${x.n}</span><span class="t"></span><span class="eq">♫</span><a class="pl-dl" href="${x.src}" download aria-label="Song speichern" title="Song speichern">↓</a></li>`).join("");
+    liste.querySelectorAll(".pl-dl").forEach((dl, i)=>{ dl.setAttribute("download", (titel[i].titel || "Song").replace(/[\\/:*?"<>|]/g, "") + ".mp3"); dl.addEventListener("click", e=>e.stopPropagation()); });
     liste.querySelectorAll(".t").forEach((e, i)=>{ e.textContent = titel[i].titel; });
     markieren();
   }
