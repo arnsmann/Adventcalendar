@@ -2155,6 +2155,18 @@ renderStatus(); refreshDoors(); setBg(homeBg());
         return c;}
       vec2 rot(vec2 d,float t){float s=sin(t),c=cos(t);return vec2(c*d.x-s*d.y,s*d.x+c*d.y);}
       vec4 h4(vec2 c){ vec4 q=fract(vec4(c.xyxy)*vec4(.1031,.103,.0973,.1099)); q+=dot(q,q.wzxy+33.33); return fract((q.xxyz+q.yzzw)*q.zywx); }
+      // ein Schneekristall: sechs Arme mit kleinen Seitenzweigen, Mitte als Stern. o in Einheiten des Radius, px = Radius in Pixeln
+      float kristall(vec2 o,float px){
+        float r=length(o); if(r>1.05) return 0.;
+        float w=max(.05,1.4/px);
+        float an=atan(o.y,o.x); an=mod(an+.5236,1.0472)-.5236;
+        vec2 k=vec2(cos(an),sin(an))*r;
+        float arm=(1.-smoothstep(w*.6,w*1.4,abs(k.y)))*(1.-smoothstep(.88,1.,k.x));
+        float z1=(1.-smoothstep(w*.5,w*1.3,abs(abs(k.y)-(k.x-.42)*1.05)))*step(.42,k.x)*(1.-smoothstep(.66,.72,k.x));
+        float z2=(1.-smoothstep(w*.5,w*1.3,abs(abs(k.y)-(k.x-.68)*1.05)))*step(.68,k.x)*(1.-smoothstep(.84,.88,k.x));
+        float mitte=1.-smoothstep(.14,.2,r);
+        float glanz=exp(-r*r*4.)*.35;
+        return clamp(max(max(arm,max(z1,z2)),mitte)+glanz,0.,1.); }
       // Schneeflocken in mehreren Ebenen, vorne groß und weich, hinten klein. Ein paar leuchten golden wie Lichterketten.
       vec3 flocken(vec2 p,float amt,vec3 c){
         vec2 q=p/res.y;
@@ -2165,8 +2177,11 @@ renderStatus(); refreshDoors(); setBg(homeBg());
           vec2 id=floor(uv), f=fract(uv); vec4 h=h4(id+L*31.);
           if(h.z<amt*(.55+L*.08)){
             float sz=mix(.07,.2,h.w)*(1.2-L*.12);
-            float d=length(f-(.2+h.xy*.6));
+            vec2 o=f-(.2+h.xy*.6);
+            float d=length(o);
             float m=smoothstep(sz,sz*.25,d)*(.65+.35*h.w);
+            // vorne viele echte Schneekristalle mit sechs Armen, die sich langsam drehen
+            if(L<3.5 && h.w>.3){ float ks=sz*(1.6-L*.15); m=kristall(rot(o,tm*(h.y-.5)*1.6+h.x*6.28)/ks, ks*res.y/sc)*(.8+.2*h.w); d=d*.6; }
             vec3 fc=h.x>.9 ? vec3(1.,.82,.45) : vec3(1.,1.,1.);
             c=mix(c,fc,m*.9);
             if(h.x>.9) c+=vec3(1.,.75,.35)*exp(-d*d/(sz*sz)*.6)*.25*amt;
