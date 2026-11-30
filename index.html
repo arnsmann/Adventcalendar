@@ -838,7 +838,7 @@ footer{font-size:1rem;margin-top:-6px}
    bild:  Foto für diesen Tag (siehe oben)
    bildposhoch: optional, dasselbe nur fürs Handy im Hochformat (z.B. "30% 50%", damit der Dom zu sehen ist)
    bildpos: optional, welcher Teil des Bildes im Hintergrund zu sehen ist (z.B. "100% 50%" = rechter Rand, damit Personen links neben der Kugel stehen)
-   wetter: was sich in der Kugel bewegt: "schnee" (Standard), "regen", "magie", "elben", "gluehwuermchen", "pusteblume", "zauberschnee", "rosaschnee" (Tür 6), "stadtlichter", "sonnenstrahlen" oder "blueten"
+   wetter: was sich in der Kugel bewegt: "schnee" (Standard), "regen", "magie", "elben", "gluehwuermchen", "pusteblume", "zauberschnee", "rosaschnee" (Tür 6), "dickschnee" (Tür 10), "stadtlichter", "sonnenstrahlen" oder "blueten"
    fenster: optional, was die Fenster im Treppenhaus zeigen: [Größe, Ausschnitt], z.B. ["240%", "92% 42%"] für den Wald weiter hinten
    kugelversatz: optional, schiebt die Kugel am Computer nach rechts (z.B. "12vw"), damit Personen im Bild frei stehen
    hochkant: optional, eigenes Hochformat Bild fürs Handy, in dem schon ein Sockel steht. kugel: [x, y, Radius breit, Radius hoch] der Kugel im Bild (Pixel). Die Glaskugel wird dann genau dort auf den Sockel gesetzt. kugelbild: optional anderes Glas (z.B. ohne Rand, wenn das Bild schon einen Rand hat). zoom: wie stark das Bild höchstens vergrößert wird, damit die Kugel größer wird (Standard 1.3)
@@ -865,7 +865,7 @@ const TUERCHEN = {
   7:  { video: "", song: "t07-8fa6a0cd", titel: "Spirit", notiz: "Ich glaube einer der wenigen Filme wo ich geweint habe. Good old times", aus: {links: [180, 420, 680, 1300], mitte: [2300, 560, 2576, 960], tuer: [41, 177, 202, 748], offen: [0, 86, 247, 1438]}, bild: "bilder/b07-d11fcc98.jpg", hochkant: { bild: "bilder/b07h-fc35be74.jpg", kugel: [958.5, 1780.0, 321.5, 343.0], kugelbild: "bilder/kugel-pferdesockelh-31c66257.webp", zoom: 1 }, quer: { bild: "bilder/b07q-646b2048.jpg", kugel: [1286.0, 496.5, 401.0, 404.5], kugelbild: "bilder/kugel-pferdesockel-62d92258.webp", textlinks: true }, wetter: "pusteblume", kugel: "bilder/kugel-spirit-9a287ea7.webp", kugelrand: [60,0], kugelversatz: "-18vw", clip: "https://youtu.be/q9ikblV9Cyg", text: "" },
   8:  { video: "", song: "t03-861fdead", titel: "Hobbit", notiz: "weil ICH in der Weihnachtszeit immer Herr der Ringe schaue!", bild: "bilder/b03-68ad1bf5.jpg", hochkant: { bild: "bilder/b03h-196a7ec4.jpg", kugel: [537.5, 2355.0, 68.0, 68.0], kugelbild: "bilder/kugel-bruchtalh-328f019b.webp", zoom: 2.3 }, quer: { bild: "bilder/b03q-99e6b039.jpg", kugel: [979.5, 1259.0, 114.5, 114.5], kugelbild: "bilder/kugel-bruchtal-080b08c7.webp" }, wetter: "elben", kugel: "bilder/kugel-elben-913df12a.webp", clip: "https://youtu.be/chxX9uucndY", text: "" },
   9:  { video: "", song: "t09-6193381b", clip: "https://youtu.be/C1Bof-u-qbQ", titel: "The Story", notiz: "Eine Erinnerung an die Grey's Anatomy Zeit", bild: "bilder/b09-91f46d39.jpg", hochkant: { bild: "bilder/b09h-fd2c4bfa.jpg", kugel: [893.4, 1855.8, 169.6, 169.6], zoom: 1.6 }, quer: { bild: "bilder/b09q-397d78c9.jpg", kugel: [1500.6, 919.8, 241.8, 241.8] }, wetter: "regen", text: "" },
-  10: { video: "", song: "t10-e14dd249", clip: "https://youtu.be/YVVTZgwYwVo", titel: "Let It Go", notiz: "Weißt du noch als wir Frozen im Gries geschaut haben?", bild: "bilder/b10-f3c92e24.jpg", wetter: "zauberschnee", ausbild: ["bilder/b10-f3c92e24.jpg", 2576, 1438], aus: {links: [322, 386, 1005, 1198], mitte: [1507, 52, 2267, 837], tuer: [523, 177, 684, 748], offen: [482, 86, 729, 1438]}, hochkant: { bild: "bilder/b10h-74264a61.jpg", kugel: [823, 1650, 302, 302], zoom: 1.7 }, quer: { bild: "bilder/b10q-f3e82c11.jpg", kugel: [1423, 1236, 428, 422] }, text: "" },
+  10: { video: "", song: "t10-e14dd249", clip: "https://youtu.be/YVVTZgwYwVo", titel: "Let It Go", notiz: "Weißt du noch als wir Frozen im Gries geschaut haben?", bild: "bilder/b10-f3c92e24.jpg", wetter: "dickschnee", ausbild: ["bilder/b10-f3c92e24.jpg", 2576, 1438], aus: {links: [322, 386, 1005, 1198], mitte: [1507, 52, 2267, 837], tuer: [523, 177, 684, 748], offen: [482, 86, 729, 1438]}, hochkant: { bild: "bilder/b10h-74264a61.jpg", kugel: [823, 1650, 302, 302], zoom: 1.7 }, quer: { bild: "bilder/b10q-f3e82c11.jpg", kugel: [1423, 1236, 428, 422] }, text: "" },
   11: { video: "", song: "t11-ad59d1a8", clip: "https://youtu.be/IopNT9APp3k", titel: "Ahsoka's Theme", notiz: "Möge die Macht mit dir sein", ausbild: ["bilder/b11-6cf8ab1f.jpg", 2576, 1438], aus: {links: [250, 160, 750, 1040], mitte: [1560, 200, 1900, 690], tuer: [1942, 177, 2104, 748], offen: [1901, 86, 2149, 1438]}, bild: "bilder/b11-6cf8ab1f.jpg", hochkant: { bild: "bilder/b11h-06791583.jpg", kugel: [996, 2004, 213, 213], kugelbild: "bilder/kugel-coruscanth-b3226b69.webp", zoom: 1.6 }, quer: { bild: "bilder/b11q-f2b20028.jpg", kugel: [1584, 850, 242, 242], kugelbild: "bilder/kugel-coruscantq-1d011818.webp" }, wetter: "magie", text: "" },
   12: { video: "", song: "t12-45fc0d47", clip: "https://youtu.be/qXrsuV_wB8c", titel: "Stääne", ausbild: ["bilder/b12-e0948b72.jpg", 2576, 1449], aus: {links: [150, 550, 650, 1430], mitte: [1115, 1000, 1366, 1366], tuer: [2087, 178, 2249, 754], offen: [2046, 87, 2294, 1449]}, bild: "bilder/b12-e0948b72.jpg", hochkant: { bild: "bilder/b12h-d377e9a0.jpg", kugel: [994, 1972, 232, 232], kugelbild: "bilder/kugel-stadionh-e21b2b5f.webp", zoom: 1.5 }, quer: { bild: "bilder/b12q-2da172ba.jpg", kugel: [1584, 1062, 168, 168], kugelbild: "bilder/kugel-stadionq-bce9667c.webp" }, wetter: "stadtlichter", text: "" },
   13: { video: "", song: "t13-83a24c31", clip: "https://youtu.be/memUamSICTc", titel: "All of the Stars", text: "" },
@@ -1930,6 +1930,7 @@ renderStatus(); refreshDoors(); setBg(homeBg());
     wrap.classList.remove("shaking"); void wrap.offsetWidth; wrap.classList.add("shaking");
   }
   let ROSA = false; // Tür 6: Flocken und Lichter in Rosa und Weiß
+  let GROSS = false; // Tür 10: dicke, weiche Schneeflocken
   function drawSnow(t, dim){
     ctx.fillStyle = "#fff";
     for(const f of flakes){
@@ -1942,6 +1943,9 @@ renderStatus(); refreshDoors(); setBg(homeBg());
       if(!inside(f.x,f.y)) continue;
       ctx.globalAlpha = (.55 + f.r*.15) * ex(f) * (dim || 1);
       if(ROSA) ctx.fillStyle = (f.o % 1) < .45 ? "#ff9cc2" : "#fff";
+      if(GROSS){ const R = (2.2 + f.r * 2) * (W/460), X = f.x*W, Y = f.y*W, g = ctx.createRadialGradient(X,Y,0,X,Y,R);
+        g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.55, "rgba(255,255,255,.85)"); g.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = g; ctx.globalAlpha = (.7 + f.r*.1) * ex(f); ctx.beginPath(); ctx.arc(X, Y, R, 0, 6.283); ctx.fill(); continue; }
       ctx.beginPath(); ctx.arc(f.x*W, f.y*W, f.r, 0, 6.283); ctx.fill();
     }
   }
@@ -2046,6 +2050,7 @@ renderStatus(); refreshDoors(); setBg(homeBg());
     else if(m === "gluehwuermchen") drawFlies(t);
     else if(m === "pusteblume") drawSeeds(t);
     else if(m === "zauberschnee"){ drawSnow(t); ctx.globalAlpha = 1; drawMagic(t); }
+    else if(m === "dickschnee"){ GROSS = true; drawSnow(t); GROSS = false; }
     else if(m === "rosaschnee"){ ROSA = true; drawSnow(t); ctx.globalAlpha = 1; drawMagic(t); ROSA = false; }
     else if(m === "stadtlichter"){ drawSnow(t, .35); drawLights(t); }
     else if(m === "sonnenstrahlen") drawRays(t);
