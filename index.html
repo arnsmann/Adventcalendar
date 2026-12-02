@@ -2564,6 +2564,17 @@ function alignViews(){
             l.style.backgroundSize = ank[0]; l.style.backgroundPosition = ank[1]; l.style.inset = "auto"; l.style.left = (L - r.left) + "px"; l.style.top = (T - r.top) + "px"; l.style.width = W + "px"; l.style.height = H + "px"; });
           return;
         }
+        // Handy: das breite Bild ohne Kugel so dahinterlegen, dass seine Kugelstelle genau hinter der kleinen Kugel liegt
+        const gi = document.querySelector(".globe-img"), g = td && td.quer && td.bild ? fensterGroesse(td.bild) : null;
+        if(td && raumArt === "hoch" && g && gi){
+          const gr = gi.getBoundingClientRect(), kr = gr.width * 466 / 956, kx = gr.left + gr.width * 478 / 956, ky = gr.top + gr.height * 480 / 960;
+          const [qx, qy, qr] = td.quer.kugel, sk = kr / qr;
+          v.style.visibility = "";
+          v.querySelectorAll(".layer").forEach((l,i)=>{ if(!l.style.backgroundImage.includes(td.bild)) l.style.backgroundImage = `url("${td.bild}")`; l.classList.toggle("on", i === 0);
+            l.style.inset = "auto"; l.style.left = (-r.left) + "px"; l.style.top = (-r.top) + "px"; l.style.width = innerWidth + "px"; l.style.height = innerHeight + "px";
+            l.style.backgroundSize = `${g[0] * sk}px ${g[1] * sk}px`; l.style.backgroundPosition = `${kx - qx * sk}px ${ky - qy * sk}px`; });
+          return;
+        }
       }
       if((zoomedIn || ank) && cut && wh){
         const [x0,y0,x1,y1] = cut, sc = Math.max(r.width / (x1 - x0), r.height / (y1 - y0));
