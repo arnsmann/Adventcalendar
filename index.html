@@ -1654,6 +1654,8 @@ function loadYtApi(){
   });
   return ytApi;
 }
+// Untertitel aus: YouTube blendet sie sonst ein, wenn sie im Konto oder in den Bedienungshilfen des Geräts an sind
+function ohneUntertitel(pl){ try{ pl.unloadModule("captions"); }catch(e){} try{ pl.unloadModule("cc"); }catch(e){} try{ pl.setOption("captions", "track", {}); }catch(e){} }
 function initClip(el){
   const vid = el.dataset.clip, box = el.closest(".song");
   clipPlayer = null; clipReady = false; clipAb = +el.dataset.ab || 0;
@@ -1662,16 +1664,17 @@ function initClip(el){
     clipPlayer = new YT.Player(el, {
       host: "https://www.youtube-nocookie.com",
       videoId: vid,
-      playerVars: { mute:1, controls:0, loop:1, playlist:vid, start: clipAb, playsinline:1, rel:0, iv_load_policy:3, disablekb:1, fs:0, modestbranding:1 },
+      playerVars: { mute:1, controls:0, loop:1, playlist:vid, start: clipAb, playsinline:1, rel:0, iv_load_policy:3, disablekb:1, fs:0, modestbranding:1, cc_load_policy:0 },
       events: {
         onReady: e=>{
-          clipReady = true; e.target.mute();
+          clipReady = true; e.target.mute(); ohneUntertitel(e.target);
           if(box.classList.contains("playing") && !box.dataset.vorspann) e.target.playVideo();
           // Vorwärmen: Clip läuft schon unsichtbar an, bis YouTubes Titel und Logo weg sind, und wartet dann am Anfang.
           // Drückt sie danach auf Play, kann der Clip fast sofort erscheinen.
           else if(!box.dataset.vorspann){ box.dataset.warm = "an"; e.target.playVideo(); }
         },
         onStateChange: e=>{
+          if(e.data === 1) ohneUntertitel(e.target);
           clearTimeout(clipShowT);
           if(e.data === 1 && box.dataset.warm === "an" && !box.classList.contains("playing")){
             clipShowT = setTimeout(()=>{ try{ if(!box.classList.contains("playing")){ e.target.pauseVideo(); e.target.seekTo(clipAb, true); } }catch(er){} box.dataset.warm = "ja"; }, 3800);
