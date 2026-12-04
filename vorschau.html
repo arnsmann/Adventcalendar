@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vorschau</title>
+<link rel="manifest" href="manifest-vorschau.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vorschau">
+<meta name="theme-color" content="#2b211d">
+<style>html,body{margin:0;height:100%;background:#2b211d}</style>
+</head>
+<body>
+<script>
+// Startseite für die Vorschau App: geht sofort in den Kalender mit #vorschau.
+// Beim Hinzufügen zum Home Bildschirm dauert das Weiterleiten etwas, damit Safari diese Seite (mit dem Vorschau Namen) speichert.
+const app = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+setTimeout(()=>location.replace("index.html#vorschau"), app ? 0 : 2500);
+</script>
+<p style="color:#f3e6d6;font-family:sans-serif;text-align:center;margin-top:40vh">Vorschau wird geöffnet …<br><small>Zum Hinzufügen jetzt auf Teilen › Zum Home Bildschirm tippen</small></p>
+</body>
+</html>
