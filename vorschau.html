@@ -14,11 +14,13 @@
 </head>
 <body>
 <script>
-// Startseite für die Vorschau App: geht sofort in den Kalender mit #vorschau.
-// Beim Hinzufügen zum Home Bildschirm dauert das Weiterleiten etwas, damit Safari diese Seite (mit dem Vorschau Namen) speichert.
-const app = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
-setTimeout(()=>location.replace("index.html#vorschau"), app ? 0 : 2500);
+// Startseite für die Vorschau App: als App öffnet sie sofort den Kalender mit #vorschau.
+// Im Browser bleibt sie stehen, damit man sie in Ruhe zum Home Bildschirm hinzufügen kann.
+if(navigator.standalone || matchMedia("(display-mode: standalone)").matches) location.replace("index.html#vorschau");
 </script>
-<p style="color:#f3e6d6;font-family:sans-serif;text-align:center;margin-top:40vh">Vorschau wird geöffnet …<br><small>Zum Hinzufügen jetzt auf Teilen › Zum Home Bildschirm tippen</small></p>
+<div style="color:#f3e6d6;font-family:sans-serif;text-align:center;margin-top:35vh;padding:0 24px;line-height:1.5">
+<p>Teilen › <b>Zum Home Bildschirm</b> tippen.<br>Die App heißt dann „Vorschau“ und öffnet immer die Vorschau.</p>
+<p><a href="index.html#vorschau" style="color:#ffd98a">Vorschau jetzt im Browser öffnen</a></p>
+</div>
 </body>
 </html>
