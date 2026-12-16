@@ -3001,6 +3001,7 @@ window.Mono = (function(){
     if(rueckseite){ hinten.style.backgroundImage = `url("bilder/mono/${rueckseite}.webp")`; karte.classList.add("zu"); void karte.offsetWidth; setTimeout(()=>karte.classList.remove("zu"), 350); }
     else karte.classList.remove("zu"); }
   const warte = ms => new Promise(r => setTimeout(r, ms));
+  const doppelt = z => { const i = st.feldFoto[z]; return i != null && Object.keys(st.feldFoto).some(k => +k !== z && st.feldFoto[k] === i); };
   async function laufen(schritte){ const r = schritte < 0 ? -1 : 1;
     for(let k = 0; k < Math.abs(schritte); k++){ st.pos = (st.pos + r + 32) % 32;
       setzeFuyu(st.pos); fuyu.classList.remove("hopp"); void fuyu.offsetWidth; fuyu.classList.add("hopp"); try{ TON("schachzug", .5, .22); }catch(e){} await warte(400); } } // gemütlich von Feld zu Feld
@@ -3008,7 +3009,13 @@ window.Mono = (function(){
   async function landen(){ const f = FELD[st.pos]; if(!st.besucht.includes(st.pos)) st.besucht.push(st.pos);
     if(f.typ === "foto"){ // jedes Feld behält sein Foto; ein neues Feld bekommt die nächste noch nicht gesehene Erinnerung
       let i = st.feldFoto[st.pos];
-      if(i == null || !FOTOS[i]){ const neu = FOTOS.map((_, k) => k).filter(k => !st.fotos.includes(k)); i = neu.length ? neu[0] : Math.floor(Math.random() * FOTOS.length); st.feldFoto[st.pos] = i; }
+      const neu = FOTOS.map((_, k) => k).filter(k => !st.fotos.includes(k));
+      // Solange es noch ungesehene Erinnerungen gibt, bekommt ein leeres Feld oder ein Feld mit doppeltem Foto immer eine neue
+      if(neu.length){
+        // Feld hat schon ein eigenes Foto: das wandert auf ein leeres oder doppeltes Feld, damit es auf dem Brett bleibt
+        if(i != null && FOTOS[i] && !doppelt(st.pos)){ const frei = FELD.findIndex((f, z) => f.typ === "foto" && z !== st.pos && (st.feldFoto[z] == null || !FOTOS[st.feldFoto[z]] || doppelt(z))); if(frei >= 0) st.feldFoto[frei] = i; }
+        i = neu[0]; st.feldFoto[st.pos] = i; }
+      else if(i == null || !FOTOS[i]){ i = Math.floor(Math.random() * FOTOS.length); st.feldFoto[st.pos] = i; }
       if(!st.fotos.includes(i)) st.fotos.push(i); zeigeFoto(i); setTimeout(fotosAufBrett, 450); return; }
     if(f.typ === "ecke"){ zeigeKarte(f.t[0], f.t[1]);
       if(st.pos === 24){ await warte(1600); st.pos = 8; setzeFuyu(8); try{ TON("schachzug", .7); }catch(e){} if(!st.besucht.includes(8)) st.besucht.push(8); } return; }
@@ -3025,7 +3032,10 @@ window.Mono = (function(){
     // das noch kein Bild hat. So gibt es bei jedem Wurf direkt ein neues Polaroid.
     const offen = FOTOS.some((_, i) => !st.fotos.includes(i));
     const ziele = [];
-    for(let n = 2; n <= 12; n++){ const z = (st.pos + n) % 32; if(FELD[z].typ === "foto" && (!offen || st.feldFoto[z] == null)) ziele.push(n); }
+    // erst leere Fotofelder, sonst Felder mit doppeltem Foto (alter Spielstand), sonst irgendein Fotofeld
+    for(const passt of [z => st.feldFoto[z] == null || !FOTOS[st.feldFoto[z]], z => doppelt(z), z => true]){
+      for(let n = 2; n <= 12; n++){ const z = (st.pos + n) % 32; if(FELD[z].typ === "foto" && passt(z)) ziele.push(n); }
+      if(ziele.length || !offen) break; }
     if(ziele.length){ const n = ziele[Math.floor(Math.random() * ziele.length)];
       const moeglich = []; for(let x = 1; x <= 6; x++){ const y = n - x; if(y >= 1 && y <= 6) moeglich.push([x, y]); }
       [a, b] = moeglich[Math.floor(Math.random() * moeglich.length)]; zeigeWuerfel(wue[0], a); zeigeWuerfel(wue[1], b); }
