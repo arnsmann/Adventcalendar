@@ -2976,9 +2976,10 @@ window.Quiz = (function(){
     ["Welcher Jahrgang ist mein entfernter Bekannter Raphael?", ["2006", "2004", "2005", "2007"]],
     ["Was ist mein Lieblings Zeichentrickfilm?", ["Das wandelnde Schloss", "Let It Go", "König der Löwen", "Shrek"]],
     ["Welches Videospiel zocke ich am meisten?", ["Rocket League", "FIFA", "Minecraft", "Fortnite"]],
+    ["Wo war ich noch nie?", ["Polen", "Frankreich", "Spanien", "Schweiz"]],
     ["Wer ist dein Lieblingsbruder?", ["Arne", "Arne", "Arne", "Fuyu"], "alle"]
   ];
-  const NOETIG = 7;
+  const NOETIG = 8;
   const JA = ["Richtig!", "Na also.", "Stimmt!", "Du kennst mich ja doch.", "Korrekt.", "Ganz genau."];
   const NEIN = ["Autsch.", "Echt jetzt?", "Ich bin enttäuscht.", "Nope.", "Das merk ich mir.", "Knapp daneben ist auch vorbei."];
   const misch = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
