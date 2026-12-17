@@ -2974,13 +2974,11 @@ window.Quiz = (function(){
     ["Was war mein höchstes DTB Ranking (im Jahrgang)?", ["21", "26", "30", "31"]],
     ["Was spiele ich für einen Schläger?", ["Head Radical", "Head Speed", "Wilson Blade", "Yonex Ezone"]],
     ["Welcher Jahrgang ist mein entfernter Bekannter Raphael?", ["2006", "2004", "2005", "2007"]],
-    ["Wie viele Jahre hab ich in den USA gelebt?", ["4", "2", "6", "Gefühlt immer noch"]],
-    ["Wie viele Punkte hatte ich im TOEFL? (von 120)", ["117", "98", "109", "120, logisch"]],
     ["Was ist mein Lieblings Zeichentrickfilm?", ["Das wandelnde Schloss", "Chihiros Reise", "König der Löwen", "Cars"]],
     ["Welches Videospiel zocke ich am meisten?", ["Rocket League", "FIFA", "Minecraft", "Fortnite"]],
     ["Wer ist dein Lieblingsbruder?", ["Arne", "Arne", "Arne", "Fuyu"], "alle"]
   ];
-  const NOETIG = 8;
+  const NOETIG = 7;
   const JA = ["Richtig!", "Na also.", "Stimmt!", "Du kennst mich ja doch.", "Korrekt.", "Ganz genau."];
   const NEIN = ["Autsch.", "Echt jetzt?", "Ich bin enttäuscht.", "Nope.", "Das merk ich mir.", "Knapp daneben ist auch vorbei."];
   const misch = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
