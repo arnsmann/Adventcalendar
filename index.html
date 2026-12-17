@@ -413,6 +413,29 @@ footer{font-family:var(--f-hand);font-size:1.1rem;color:#fff8f1;text-shadow:0 1p
 .soon{aspect-ratio:16/9;width:100%;border-radius:18px;border:3px dashed var(--door-edge);display:grid;place-items:center;text-align:center;padding:16px;
   font-family:var(--f-hand);font-size:1.4rem;color:var(--soft)}
 
+
+/* Tür 24: Quiz über Arne, am Ende der Streich */
+.quiz{display:flex;flex-direction:column;gap:12px;font-family:var(--f-body)}
+.quiz .q-kopf{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-display);font-size:1.1rem;opacity:.85}
+.quiz .q-balken{height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.quiz .q-balken i{display:block;height:100%;background:var(--honey);transition:width .4s}
+.quiz h3{margin:4px 0 2px;font-family:var(--f-display);font-weight:500;font-size:clamp(1.35rem,4.6vw,1.9rem);line-height:1.2}
+.quiz .q-ant{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.quiz .q-ant{grid-template-columns:1fr}}
+.quiz .q-ant button{font:inherit;font-size:1.05rem;padding:13px 14px;border-radius:14px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:inherit;cursor:pointer;text-align:left;transition:transform .15s,background .2s,border-color .2s}
+.card:not(.has-pic) .quiz .q-ant button{border-color:var(--door-edge);background:var(--board)}
+.quiz .q-ant button:hover:not(:disabled){transform:translateY(-2px)}
+.quiz .q-ant button.richtig{background:#3f6f57;border-color:#7fcf9f;color:#fff}
+.quiz .q-ant button.falsch{background:#8e2a3a;border-color:#e58a9a;color:#fff;animation:qWackel .35s}
+.quiz .q-ant button:disabled{cursor:default}
+@keyframes qWackel{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.quiz .q-kommentar{min-height:1.6em;font-family:var(--f-hand);font-size:1.35rem;text-align:center}
+.quiz .q-weiter,.quiz .q-start{align-self:center;font-family:var(--f-display);font-size:1.2rem;padding:10px 26px;border-radius:999px;border:0;background:var(--honey);color:#3a2418;cursor:pointer}
+.quiz .q-gross{font-family:var(--f-titel);font-size:clamp(1.8rem,7vw,3rem);text-align:center;line-height:1.15;margin:6px 0}
+.quiz .q-text{font-family:var(--f-hand);font-size:1.4rem;text-align:center;line-height:1.35}
+.quiz .q-trommel{font-size:3rem;text-align:center;animation:qTrommel .18s infinite alternate}
+@keyframes qTrommel{to{transform:translateY(-6px) rotate(-6deg)}}
+.q-konfetti{position:fixed;inset:0;pointer-events:none;z-index:9999}
 /* Karte im Look des Tagesbilds */
 .card.has-pic{background:linear-gradient(rgba(25,15,12,.6),rgba(25,15,12,.82)),var(--pic) center/cover;border-color:rgba(255,255,255,.18);color:#fff8f1}
 .card.has-pic h2,.card.has-pic .note,.card.has-pic .song-head b{color:#fff8f1}
@@ -889,7 +912,7 @@ const TUERCHEN = {
   21: { video: "", song: "t19-25fbab10", clip: "https://youtu.be/2Vv-BfVoq4g", titel: "Lego House", notiz: "Ein kleiner Reminder an unsere Liftfahrten", ausbild: ["bilder/b19-46420d15.jpg", 2576, 1437], aus: {links: [0, 120, 600, 900], mitte: [1010, 760, 1470, 1360], tuer: [1568, 177, 1729, 747], offen: [1527, 86, 1773, 1437]}, bild: "bilder/b19-46420d15.jpg", hochkant: { bild: "bilder/b19h-cb2ee72b.jpg", kugel: [737, 2096, 233, 233], kugelbild: "bilder/kugel-lift-h-14c18c09.webp", zoom: 1.6 }, quer: { bild: "bilder/b19q-a29d14dc.jpg", kugel: [2157, 1087, 221, 221], kugelbild: "bilder/kugel-lift-q-0957f69f.webp" }, text: "" },
   22: { video: "", titel: "A Window to the Past", ausbild: ["bilder/b22-2ef65d00.jpg", 2576, 1449], aus: {links: [0, 120, 480, 1000], mitte: [1100, 560, 1700, 1000], tuer: [1317, 178, 1479, 754], offen: [1276, 87, 1524, 1449]}, bild: "bilder/b22-2ef65d00.jpg", hochkant: { bild: "bilder/b22h-c0f0ec07.jpg", kugel: [727, 2028, 240, 240], kugelbild: "bilder/kugel-bruecke-h-6d5942b2.webp", zoom: 1.6 }, quer: { bild: "bilder/b22q-64eb9e28.jpg", kugel: [2077, 1090, 165, 165], kugelbild: "bilder/kugel-brueckeq-48dffee7.webp" }, text: "" },
   23: { video: "", text: "" },
-  24: { video: "", text: "" },
+  24: { video: "", titel: "Das letzte Türchen", quiz: true, text: "" },
 };
 
 /* ===== ab hier nichts ändern ===== */
@@ -1511,7 +1534,8 @@ function showCard(n){
   const sp = (item.spotify || "").trim();
   const song = (item.song || "").replace(/[^A-Za-z0-9_-]/g,"");
   const clipId = CAN_EMBED ? ytId(item.clip) : "";
-  if(!id && !sp && !song){
+  if(item.quiz && window.Quiz){ Quiz.zeige(media); }
+  else if(!id && !sp && !song){
     media.innerHTML = '<div class="soon">Hier versteckt sich bald eine Überraschung ✿</div>';
   } else {
     let html = "";
@@ -2941,6 +2965,82 @@ window.Catan = (function(){
   return { auf: i => laden().then(()=>{ aufbauen(i || 0); o.classList.add("on"); }) };
 })();
 
+/* Tür 24: Quiz über Arne. Wer genug richtig hat, erfährt: das letzte Türchen gibt's heute Abend zusammen am Fernseher. */
+window.Quiz = (function(){
+  const FRAGEN = [
+    ["Was war mein echter Kindheitstraumberuf? (Während der Schulzeit)", ["Astronaut", "Tennisprofi", "Fußballprofi", "Stripper"]],
+    ["Was ist mein Lieblingsessen?", ["Bohnen mit Speck", "Pizza", "Nudeln Bolognese", "Linsensuppe"]],
+    ["Welches Lied aus dem Kalender ist mein Favorit?", ["Schindler's List", "Harry Potter", "Lego House", "Let It Go"]],
+    ["Was war mein höchstes DTB Ranking (im Jahrgang)?", ["21", "26", "30", "31"]],
+    ["Was spiele ich für einen Schläger?", ["Head Radical", "Head Speed", "Wilson Blade", "Yonex Ezone"]],
+    ["Welcher Jahrgang ist mein entfernter Bekannter Raphael?", ["2006", "2004", "2005", "2007"]],
+    ["Wie viele Jahre hab ich in den USA gelebt?", ["4", "2", "6", "Gefühlt immer noch"]],
+    ["Wie viele Punkte hatte ich im TOEFL? (von 120)", ["117", "98", "109", "120, logisch"]],
+    ["Was ist mein Lieblings Zeichentrickfilm?", ["Das wandelnde Schloss", "Chihiros Reise", "König der Löwen", "Cars"]],
+    ["Welches Videospiel zocke ich am meisten?", ["Rocket League", "FIFA", "Minecraft", "Fortnite"]],
+    ["Wer ist dein Lieblingsbruder?", ["Arne", "Arne", "Arne", "Fuyu"], "alle"]
+  ];
+  const NOETIG = 8;
+  const JA = ["Richtig!", "Na also.", "Stimmt!", "Du kennst mich ja doch.", "Korrekt.", "Ganz genau."];
+  const NEIN = ["Autsch.", "Echt jetzt?", "Ich bin enttäuscht.", "Nope.", "Das merk ich mir.", "Knapp daneben ist auch vorbei."];
+  const misch = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const zuf = a => a[Math.floor(Math.random() * a.length)];
+  const geschafft = () => { try{ return localStorage.getItem("advent-quiz") === "ja"; }catch(e){ return false; } };
+  let box, nr, punkte;
+  function start(){ nr = 0; punkte = 0; frage(); }
+  function frage(){
+    const [f, ant, art] = FRAGEN[nr];
+    const reihe = art === "alle" ? ant : misch(ant);
+    box.innerHTML = `<div class="q-kopf"><span>Frage ${nr + 1} von ${FRAGEN.length}</span><span>${punkte} richtig</span></div>
+      <div class="q-balken"><i style="width:${nr / FRAGEN.length * 100}%"></i></div>
+      <h3>${esc(f)}</h3><div class="q-ant">${reihe.map(a => `<button type="button">${esc(a)}</button>`).join("")}</div>
+      <div class="q-kommentar"></div>`;
+    const knoepfe = [...box.querySelectorAll(".q-ant button")];
+    knoepfe.forEach((b, k) => b.addEventListener("click", () => {
+      const ok = art === "alle" || reihe[k] === ant[0];
+      knoepfe.forEach(x => x.disabled = true);
+      if(art === "alle") knoepfe.forEach(x => x.classList.add("richtig"));
+      else { b.classList.add(ok ? "richtig" : "falsch"); }
+      if(ok) punkte++;
+      box.querySelector(".q-kommentar").textContent = art === "alle" ? "Gute Antwort. Jede wäre richtig gewesen." : (ok ? zuf(JA) : zuf(NEIN));
+      setTimeout(() => { nr++; nr < FRAGEN.length ? frage() : ende(); }, 1500);
+    }));
+  }
+  function ende(){
+    if(punkte < NOETIG){
+      box.innerHTML = `<div class="q-gross">${punkte} von ${FRAGEN.length}</div>
+        <div class="q-text">Das reicht nicht. ${NOETIG} musst du schon schaffen.<br>Kennst du deinen Bruder etwa nicht?</div>
+        <button type="button" class="q-weiter">Nochmal versuchen</button>`;
+      box.querySelector(".q-weiter").onclick = start; return;
+    }
+    box.innerHTML = `<div class="q-gross">${punkte} von ${FRAGEN.length}</div><div class="q-text">Bestanden! Und jetzt das letzte Türchen ...</div><div class="q-trommel">🥁</div>`;
+    try{ localStorage.setItem("advent-quiz", "ja"); }catch(e){}
+    setTimeout(aufloesung, 2600);
+  }
+  function aufloesung(){
+    box.innerHTML = `<div class="q-gross">Reingelegt! 🎄</div>
+      <div class="q-text">Das letzte Türchen gibt's nicht hier.<br>Wir schauen es heute Abend zusammen auf dem Fernseher.</div>
+      <div class="q-text" style="font-size:1.15rem;opacity:.8">Bis dahin: Frohe Weihnachten, Anna ♡</div>`;
+    konfetti();
+  }
+  function konfetti(){
+    const c = document.createElement("canvas"); c.className = "q-konfetti"; document.body.appendChild(c);
+    const x = c.getContext("2d"), W = c.width = innerWidth, H = c.height = innerHeight;
+    const F = ["#c9566b","#d9a441","#3f6f57","#f6c3cc","#fff8f1","#7aa7d9"];
+    const t = [...Array(160)].map(() => ({x: Math.random() * W, y: -20 - Math.random() * H * .6, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3, r: Math.random() * 6.3, vr: (Math.random() - .5) * .3, w: 6 + Math.random() * 6, c: zuf(F)}));
+    let n = 0; (function lauf(){ x.clearRect(0, 0, W, H);
+      for(const p of t){ p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2); x.restore(); }
+      if(++n < 260) requestAnimationFrame(lauf); else c.remove(); })();
+  }
+  return { zeige(media){
+    media.innerHTML = `<div class="quiz"></div>`; box = media.querySelector(".quiz");
+    if(geschafft()){ aufloesung(); return; }
+    box.innerHTML = `<div class="q-gross">Moment mal.</div>
+      <div class="q-text">Das letzte Türchen gibt's nicht einfach so.<br>Erst musst du beweisen, dass du mich kennst.<br>${FRAGEN.length} Fragen, ${NOETIG} musst du richtig haben.</div>
+      <button type="button" class="q-start">Los geht's</button>`;
+    box.querySelector(".q-start").onclick = start;
+  } };
+})();
 /* Monopoly im Spieleschrank: kein Rätsel, einfach würfeln und entdecken.
    32 Felder (4 Ecken, je Seite 7), Fuyu ist die Spielfigur. Rote Ereigniskarten und grüne Weihnachtskarten.
    Stand (Position, besuchte Felder, Runden) wird auf ihrem Gerät gespeichert. */
