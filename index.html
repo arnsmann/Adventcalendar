@@ -889,7 +889,7 @@ const TUERCHEN = {
   20: { video: "", song: "t20-1f9f3afc", titel: "Howl's Moving Castle", notiz: "Mein lieblings Zeichentrick und feel good Film.", aus: {mitte: [220, 560, 640, 1170]}, bild: "bilder/b20-a15ceb45.jpg", hochkant: { bild: "bilder/b20h-1bb13213.jpg", kugel: [723.7, 2251.6, 114.2, 119.8], kugelbild: "bilder/kugel-howlh-953dc366.webp", zoom: 2.2 }, quer: { bild: "bilder/b20k-87d1c460.jpg", kugel: [1295.7, 992.7, 169.5, 169.5], kugelbild: "bilder/kugel-howl-f99e8d4e.webp" }, wetter: "blueten", clip: "https://youtu.be/QGNXRuiVrik", text: "" },
   21: { video: "", song: "t19-25fbab10", clip: "https://youtu.be/2Vv-BfVoq4g", titel: "Lego House", notiz: "Ein kleiner Reminder an unsere Liftfahrten", ausbild: ["bilder/b19-46420d15.jpg", 2576, 1437], aus: {links: [0, 120, 600, 900], mitte: [1010, 760, 1470, 1360], tuer: [1568, 177, 1729, 747], offen: [1527, 86, 1773, 1437]}, bild: "bilder/b19-46420d15.jpg", hochkant: { bild: "bilder/b19h-cb2ee72b.jpg", kugel: [737, 2096, 233, 233], kugelbild: "bilder/kugel-lift-h-14c18c09.webp", zoom: 1.6 }, quer: { bild: "bilder/b19q-a29d14dc.jpg", kugel: [2157, 1087, 221, 221], kugelbild: "bilder/kugel-lift-q-0957f69f.webp" }, text: "" },
   22: { video: "", song: "t22-8abaa23f", clip: "https://youtu.be/xT5OYU5xgAs", titel: "Marry Me x Across the Stars", ausbild: ["bilder/b22-d193abaf.jpg", 2576, 1449], aus: {links: [0, 500, 640, 1380], mitte: [1300, 480, 2100, 1280], tuer: [2200, 520, 2362, 1096], offen: [2159, 429, 2407, 1449]}, bild: "bilder/b22-d193abaf.jpg", hochkant: { bild: "bilder/b22h-1e410b26.jpg", kugel: [597.5, 1677.5, 156.5, 156.5], kugelbild: "bilder/kugel-comoh-2b2e2cf5.webp", zoom: 1.5 }, quer: { bild: "bilder/b22q-dc3b7675.jpg", kugel: [1403.5, 944.5, 88.5, 88.5], kugelbild: "bilder/kugel-comoq-2e4d2713.webp" }, wetter: "rosen", text: "" },
-  23: { video: "", song: "t23-ca1f0831", clip: "https://youtu.be/nL2OPCnGUOM", clipAb: 40, titel: "Latino Mix", text: "" },
+  23: { video: "", song: "t23-ca1f0831", clip: "https://youtu.be/nL2OPCnGUOM", clipAb: 40, titel: "Latino Mix", ausbild: ["bilder/b23-fdeb15e1.jpg", 2576, 1449], aus: {links: [0, 250, 460, 880], mitte: [700, 200, 1500, 1000], tuer: [2250, 600, 2412, 1176], offen: [2209, 509, 2457, 1449]}, bild: "bilder/b23-fdeb15e1.jpg", hochkant: { bild: "bilder/b23h-558aeda4.jpg", kugel: [681.5, 2022.5, 197.5, 197.5], kugelbild: "bilder/kugel-latinoh-4e1348a2.webp", zoom: 1.5 }, quer: { bild: "bilder/b23q-ae357c75.jpg", kugel: [1337.5, 1140, 112.5, 112.5], kugelbild: "bilder/kugel-latinoq-2b6fb4b9.webp" }, wetter: "abendlicht", text: "" },
   24: { video: "", song: "t24-850e7813", titel: "A Window to the Past", ausbild: ["bilder/b22-2ef65d00.jpg", 2576, 1449], aus: {links: [0, 120, 480, 1000], mitte: [1100, 560, 1700, 1000], tuer: [1317, 178, 1479, 754], offen: [1276, 87, 1524, 1449]}, bild: "bilder/b22-2ef65d00.jpg", hochkant: { bild: "bilder/b22h-c0f0ec07.jpg", kugel: [727, 2028, 240, 240], kugelbild: "bilder/kugel-bruecke-h-6d5942b2.webp", zoom: 1.6 }, quer: { bild: "bilder/b22q-64eb9e28.jpg", kugel: [2077, 1090, 165, 165], kugelbild: "bilder/kugel-brueckeq-48dffee7.webp" }, text: "" },
 };
 
@@ -1939,6 +1939,7 @@ renderStatus(); refreshDoors(); setBg(homeBg());
     else if(m === "sonnenstrahlen"){ flare = 1;
       for(let i=0;i<70;i++){ const d = newDust(); d.x = .3 + Math.random()*.4; d.y = .55 + Math.random()*.35; const a = Math.random()*6.28, v = .003 + Math.random()*.007; d.bx = Math.cos(a)*v; d.by = Math.sin(a)*v - .003; d.ex = until(); dust.push(d); }
     }
+    else if(m === "abendlicht"){ for(let i=0;i<40;i++){ const l = newLicht(); l.x = .5 + (Math.random()-.5)*.3; l.y = .7 + Math.random()*.1; const an = Math.random()*6.28, v = .002 + Math.random()*.005; l.vx = Math.cos(an)*v; l.vy = Math.sin(an)*v - .003; l.max = 120 + Math.random()*120; l.ex = until(); lichter.push(l); } }
     else if(m === "rosen"){ for(let i=0;i<40;i++){ const b = newBlatt(); b.x = .5 + (Math.random()-.5)*.3; b.y = .65 + Math.random()*.15; const an = Math.random()*6.28, v = .002 + Math.random()*.006; b.vx = Math.cos(an)*v; b.vy = Math.sin(an)*v - .004; b.ex = until(); blaetter.push(b); } }
     else if(m === "stadion"){ for(let i=0;i<4;i++) feuerwerk(.3 + Math.random()*.4, .2 + Math.random()*.25, 40); }
     else if(m === "buehne"){ for(let i=0;i<90;i++){ const g = newGlitzer(); g.x = .5 + (Math.random()-.5)*.3; g.y = .7 + Math.random()*.15; const an = Math.random()*6.28, v = .003 + Math.random()*.009; g.vx = Math.cos(an)*v; g.vy = Math.sin(an)*v - .005; g.ex = until(); glitzer.push(g); } }
@@ -2087,6 +2088,25 @@ renderStatus(); refreshDoors(); setBg(homeBg());
       ctx.fillStyle = `rgba(${b.c},${a})`; ctx.beginPath(); ctx.moveTo(0,-R); ctx.bezierCurveTo(R*1.1,-R*.8,R*.9,R*.7,0,R); ctx.bezierCurveTo(-R*.9,R*.7,-R*1.1,-R*.8,0,-R); ctx.fill(); ctx.restore();
     }
   }
+  // Tür 23 "abendlicht": warme Glühwürmchen schweben und kleine Lichter steigen in den Abendhimmel
+  const lichter = [];
+  function newLicht(){ return {x:.28+Math.random()*.44, y:.45+Math.random()*.45, vx:(Math.random()-.5)*.0008, vy:-(.0002+Math.random()*.0006), o:Math.random()*6.28, r:.8+Math.random()*1.2, life:0, max:300+Math.random()*400, c:Math.random()<.7?"255,210,120":"255,170,90"}; }
+  for(let i=0;i<34;i++){ const l = newLicht(); l.life = Math.random()*l.max; lichter.push(l); }
+  function drawAbendlicht(t){
+    const k = W/460;
+    ctx.globalCompositeOperation = "lighter";
+    for(const l of lichter){
+      l.life++; l.x += l.vx + Math.sin(t/1100 + l.o*3)*.0005; l.y += l.vy + Math.cos(t/900 + l.o*2)*.0003;
+      if(l.life > l.max || !inside(l.x,l.y,.245)){ if(l.ex){ l.ex = 1; continue; } Object.assign(l, newLicht()); continue; }
+      const p = l.life/l.max, puls = .5 + .5*Math.sin(t/260 + l.o*6);
+      const a = Math.min(1, l.life/40) * (1 - p*p) * (.35 + .65*puls) * ex(l);
+      const X = l.x*W, Y = l.y*W, R = l.r*k*3.5;
+      const g = ctx.createRadialGradient(X,Y,0,X,Y,R);
+      g.addColorStop(0, `rgba(255,250,215,${a})`); g.addColorStop(.25, `rgba(${l.c},${a*.6})`); g.addColorStop(1, `rgba(${l.c},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X,Y,R,0,6.283); ctx.fill();
+    }
+    ctx.globalCompositeOperation = "source-over";
+  }
   function shake(){
     flakes.forEach(f=>{ f.vy = -(.004 + Math.random()*.012); f.vx = (Math.random()-.5)*.02; });
     drops.forEach(d=>{ d.wait = 0; d.vy = .004 + Math.random()*.006; });
@@ -2210,7 +2230,7 @@ renderStatus(); refreshDoors(); setBg(homeBg());
     NOW = t;
     ctx.clearRect(0,0,W,W);
     const m = window.globeMode || "schnee";
-    prune(flakes); prune(funken); prune(lights); prune(dust); prune(petals); prune(drops); prune(orbs); prune(motes); prune(leaves); prune(flies); prune(seeds); prune(specks); prune(glut); prune(glitzer); prune(blaetter);
+    prune(flakes); prune(funken); prune(lights); prune(dust); prune(petals); prune(drops); prune(orbs); prune(motes); prune(leaves); prune(flies); prune(seeds); prune(specks); prune(glut); prune(glitzer); prune(blaetter); prune(lichter);
     if(m === "regen") drawRain();
     else if(m === "magie"){ drawMagic(t); ctx.globalAlpha = .5; }
     else if(m === "elben") drawElves(t);
@@ -2222,6 +2242,7 @@ renderStatus(); refreshDoors(); setBg(homeBg());
     else if(m === "buehne") drawBuehne(t);
     else if(m === "stadion") drawStadion(t);
     else if(m === "rosen") drawRosen(t);
+    else if(m === "abendlicht") drawAbendlicht(t);
     else if(m === "dickschnee"){ GROSS = true; drawSnow(t); GROSS = false; }
     else if(m === "rosaschnee"){ ROSA = true; drawSnow(t); ctx.globalAlpha = 1; drawMagic(t); ROSA = false; }
     else if(m === "stadtlichter"){ drawSnow(t, .35); drawLights(t); }
