@@ -555,6 +555,8 @@ body.zoomed-on .pl-btn,body.peek .pl-btn{opacity:0;pointer-events:none}
 .pl-spotify[open] .ps-pfeil{transform:rotate(90deg)}
 .pl-spotify ol{margin:0;padding:0 16px 14px 34px;display:flex;flex-direction:column;gap:7px;color:var(--ink);line-height:1.35}
 .pl-spotify .once{color:var(--soft)}
+.pl-spotify .ps-alle{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 16px 12px;padding:10px 14px;width:calc(100% - 32px);border:0;border-radius:999px;background:#8e2a2a;color:#fff8f1;font-family:var(--f-display);font-size:1rem;cursor:pointer}
+.pl-spotify .ps-alle:disabled{opacity:.6;cursor:default}
 .pl-zeit{height:4px;margin:0 22px;border-radius:2px;background:rgba(142,42,42,.15);overflow:hidden}
 .pl-zeit i{display:block;height:100%;width:0;background:#8e2a2a}
 /* Hinweis unter der Kugel (antippen, schütteln) ausgeblendet: das ist jetzt Teil der Easter Eggs */
@@ -3137,14 +3139,15 @@ window.Playlist = (function(){
   { const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     o.querySelector(".ps-inhalt").innerHTML = ios ? `<ol>
         <li class="once">Nur beim ersten Mal: In Spotify auf dein Profilbild tippen, dann Einstellungen und Datenschutz › Apps und Geräte › „Lokale Audiodateien“ einschalten.</li>
-        <li>Hier in der Playlist beim Song auf <b>↓</b> tippen und mit „Laden“ bestätigen.</li>
-        <li>Die App Dateien öffnen und im Ordner Downloads den Song gedrückt halten › Bewegen.</li>
-        <li>„Auf meinem iPhone“ › Ordner „Spotify“ wählen und auf Bewegen tippen.</li>
+        <li>Oben auf <b>Alle Songs laden</b> tippen (oder beim einzelnen Song auf <b>↓</b>) und mit „Laden“ bestätigen.</li>
+        <li>Die App Dateien öffnen, im Ordner Downloads einmal auf die ZIP Datei tippen, dann entsteht ein Ordner mit allen Songs.</li>
+        <li>In dem Ordner oben rechts auf ⋯ › Auswählen › Alle auswählen › Bewegen, dann „Auf meinem iPhone“ › Ordner „Spotify“ wählen und auf Bewegen tippen.</li>
         <li>In Spotify unter Bibliothek › Lokale Dateien ist er jetzt da und läuft auch ohne Internet. ♡</li></ol>`
       : `<ol>
-        <li>Hier in der Playlist beim Song auf <b>↓</b> klicken. Er landet in deinem Ordner Downloads.</li>
+        <li>Oben auf <b>Alle Songs laden</b> klicken (oder beim einzelnen Song auf <b>↓</b>). Die ZIP Datei landet in Downloads, einmal doppelt anklicken und alle Songs liegen in einem Ordner.</li>
         <li class="once">Nur beim ersten Mal: In Spotify oben rechts auf dein Profilbild › Einstellungen, bei „Lokale Dateien“ den Schalter einschalten und den Ordner Downloads hinzufügen.</li>
         <li>In Spotify unter Bibliothek › Lokale Dateien sind deine Songs jetzt da. ♡</li></ol>`; }
+  o.querySelector(".ps-inhalt").insertAdjacentHTML("afterbegin", `<button type="button" class="ps-alle">↓ Alle Songs laden</button>`);
   const liste = o.querySelector(".pl-liste"), play = o.querySelector(".pl-play"), balken = o.querySelector(".pl-zeit i");
   const a = new Audio(); a.preload = "auto"; const naechster = new Audio(); naechster.preload = "auto";
   // Lautstärke (am Computer; iPhone und iPad regeln das nur über die Tasten am Gerät)
@@ -3152,6 +3155,46 @@ window.Playlist = (function(){
   try{ const v = parseFloat(localStorage.getItem("advent-lautstaerke")); if(v >= 0 && v <= 1) regler.value = v; }catch(e){}
   a.volume = +regler.value;
   regler.addEventListener("input", ()=>{ a.volume = +regler.value; try{ localStorage.setItem("advent-lautstaerke", regler.value); }catch(e){} });
+  // Songs mit Titel, "Arne" und Albumname versehen, damit sie in Spotify schön als Album erscheinen
+  function id3(bytes, t, nr, anzahl){
+    const frame = (id, txt) => { const b = [0xFF, 0xFE]; for(const ch of txt){ const c = ch.charCodeAt(0); b.push(c & 255, c >> 8); }
+      const len = b.length + 1, f = new Uint8Array(10 + len); f.set([...id].map(c=>c.charCodeAt(0)), 0);
+      f[4] = len >>> 24; f[5] = (len >>> 16) & 255; f[6] = (len >>> 8) & 255; f[7] = len & 255; f[10] = 1; f.set(b, 11); return f; };
+    const frames = [frame("TIT2", t), frame("TPE1", "Arne"), frame("TALB", "Dein Adventskalender 2026"), frame("TRCK", nr + "/" + anzahl)];
+    const size = frames.reduce((x, f) => x + f.length, 0), kopf = new Uint8Array(10);
+    kopf.set([73, 68, 51, 3, 0, 0, (size >> 21) & 127, (size >> 14) & 127, (size >> 7) & 127, size & 127]);
+    const out = new Uint8Array(10 + size + bytes.length); out.set(kopf, 0); let p = 10;
+    for(const f of frames){ out.set(f, p); p += f.length; } out.set(bytes, p); return out;
+  }
+  const CRC = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = d => { let c = 0xFFFFFFFF; for(let i = 0; i < d.length; i++) c = CRC[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function zip(dateien){ // ohne Kompression, MP3s sind schon komprimiert
+    const teile = [], zentral = []; let off = 0; const enc = new TextEncoder();
+    for(const {name, daten} of dateien){
+      const n = enc.encode(name), c = crc32(daten), l = new DataView(new ArrayBuffer(30));
+      l.setUint32(0, 0x04034b50, true); l.setUint16(4, 20, true); l.setUint16(6, 0x0800, true); l.setUint32(14, c, true);
+      l.setUint32(18, daten.length, true); l.setUint32(22, daten.length, true); l.setUint16(26, n.length, true);
+      teile.push(new Uint8Array(l.buffer), n, daten);
+      const z = new DataView(new ArrayBuffer(46)); z.setUint32(0, 0x02014b50, true); z.setUint16(4, 20, true); z.setUint16(6, 20, true); z.setUint16(8, 0x0800, true);
+      z.setUint32(16, c, true); z.setUint32(20, daten.length, true); z.setUint32(24, daten.length, true); z.setUint16(28, n.length, true); z.setUint32(42, off, true);
+      zentral.push(new Uint8Array(z.buffer), n); off += 30 + n.length + daten.length;
+    }
+    const zl = zentral.reduce((x, b) => x + b.length, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, dateien.length, true); e.setUint16(10, dateien.length, true); e.setUint32(12, zl, true); e.setUint32(16, off, true);
+    return new Blob([...teile, ...zentral, new Uint8Array(e.buffer)], {type: "application/zip"});
+  }
+  const dateiname = x => String(x.n).padStart(2, "0") + " " + (x.titel || "Song").replace(/[\\/:*?"<>|]/g, "") + ".mp3";
+  function speichern(blob, name){ const u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u), 60000); }
+  async function laden(x){ const r = await fetch(x.src); return id3(new Uint8Array(await r.arrayBuffer()), x.titel, x.n, 24); }
+  const alleKnopf = o.querySelector(".ps-alle");
+  alleKnopf.addEventListener("click", async ()=>{
+    if(!titel.length) return; alleKnopf.disabled = true; const text = alleKnopf.textContent;
+    try{ const dateien = [];
+      for(let i = 0; i < titel.length; i++){ alleKnopf.textContent = `Lade Song ${i + 1} von ${titel.length} …`; dateien.push({name: dateiname(titel[i]), daten: await laden(titel[i])}); }
+      speichern(zip(dateien), "Adventskalender Songs.zip"); alleKnopf.textContent = "Fertig ♡";
+    }catch(e){ alleKnopf.textContent = "Hat nicht geklappt, nochmal versuchen"; }
+    setTimeout(()=>{ alleKnopf.textContent = text; alleKnopf.disabled = false; }, 2500);
+  });
   let titel = [], pos = -1;
   function songs(){
     let g = []; try{ g = JSON.parse(localStorage.getItem("advent-geoeffnet") || "[]"); }catch(e){}
@@ -3169,7 +3212,9 @@ window.Playlist = (function(){
     btn.classList.toggle("da", titel.length > 0);
     o.querySelector(".pl-kopf small").textContent = titel.length === 1 ? "1 Song, gespielt von Arne ♡" : titel.length + " Songs, gespielt von Arne ♡";
     liste.innerHTML = titel.map((x, i)=>`<li data-i="${i}"><span class="nr">${x.n}</span><span class="t"></span><span class="eq">♫</span><a class="pl-dl" href="${x.src}" download aria-label="Song speichern" title="Song speichern">↓</a></li>`).join("");
-    liste.querySelectorAll(".pl-dl").forEach((dl, i)=>{ dl.setAttribute("download", (titel[i].titel || "Song").replace(/[\\/:*?"<>|]/g, "") + ".mp3"); dl.addEventListener("click", e=>e.stopPropagation()); });
+    liste.querySelectorAll(".pl-dl").forEach((dl, i)=>{ dl.setAttribute("download", dateiname(titel[i]));
+      dl.addEventListener("click", async e=>{ e.stopPropagation(); e.preventDefault(); try{ speichern(new Blob([await laden(titel[i])], {type: "audio/mpeg"}), dateiname(titel[i])); }catch(er){ location.href = titel[i].src; } }); });
+    alleKnopf.textContent = "↓ Alle " + titel.length + " Songs laden";
     liste.querySelectorAll(".t").forEach((e, i)=>{ e.textContent = titel[i].titel; });
     markieren();
   }
