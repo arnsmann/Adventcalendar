@@ -442,6 +442,9 @@ footer{font-family:var(--f-hand);font-size:1.1rem;color:#fff8f1;text-shadow:0 1p
 .rb-knoepfe button{border:0;border-radius:999px;padding:11px 22px;font-family:var(--f-display);font-size:1.1rem;cursor:pointer;background:#fff8f1;color:#8e2a2a}
 .rb-knoepfe button + button{background:rgba(255,255,255,.15);color:#fff8f1}
 .rb-tipp{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:.85rem;opacity:.55;z-index:2}
+.rb-ton{position:absolute;left:50%;bottom:calc(46px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;border:0;border-radius:999px;padding:10px 20px;background:#fff8f1;color:#8e2a2a;font-family:var(--f-display);font-size:1.05rem;cursor:pointer;display:none;animation:rbPuls 1.4s infinite}
+.rb-ton.da{display:block}
+@keyframes rbPuls{50%{transform:translateX(-50%) scale(1.06)}}
 .pl-rueckblick{display:none;margin:0 16px 12px;border:0;border-radius:999px;padding:9px 14px;background:linear-gradient(90deg,#8e2a2a,#c9566b);color:#fff8f1;font-family:var(--f-display);font-size:1rem;cursor:pointer;flex:none}
 .pl-rueckblick.da{display:block}
 /* Karte im Look des Tagesbilds */
@@ -3298,34 +3301,55 @@ window.Rueckblick = (function(){
   document.body.appendChild(o);
   const bg = o.querySelector(".rb-bg"), balken = o.querySelector(".rb-balken"), seite = o.querySelector(".rb-seite");
   let seiten = [], nr = 0, start = 0, raf = 0, pause = false;
+  // Musik: zu jeder Folie ein passendes Stück aus Arnes Songs, weich ein und ausgeblendet (Web Audio, weil das iPhone audio.volume ignoriert)
+  const MEDLEY = "songs/rb-medley-0ca5fb16.mp3";
+  const mu = new Audio(); mu.preload = "auto"; let ac = null, gain = null, muJetzt = "";
+  o.insertAdjacentHTML("beforeend", `<button type="button" class="rb-ton">🔊 Ton an</button>`);
+  const tonKnopf = o.querySelector(".rb-ton");
+  function entsperren(){
+    if(!ac){ try{ ac = new (window.AudioContext || window.webkitAudioContext)(); const q = ac.createMediaElementSource(mu); gain = ac.createGain(); gain.gain.value = 0; q.connect(gain); gain.connect(ac.destination); }catch(e){ ac = null; } }
+    if(ac && ac.state === "suspended") ac.resume().catch(()=>{});
+  }
+  function lautstaerke(ziel, zeit){ if(gain && ac){ const t = ac.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(ziel, t + zeit); } else mu.volume = ziel; }
+  function musik(p, neu){
+    if(!p) return; const src = p.medley ? MEDLEY : (p.mu && TUERCHEN[p.mu[0]] && TUERCHEN[p.mu[0]].song ? "songs/" + TUERCHEN[p.mu[0]].song + ".mp3" : ""), ab = p.medley ? 0 : (p.mu ? p.mu[1] : 0);
+    const key = src + "@" + ab + "@" + nr; if(!src || (key === muJetzt && !neu)) return; muJetzt = key;
+    lautstaerke(0, .25);
+    setTimeout(()=>{ if(muJetzt !== key) return;
+      const los = () => { try{ mu.currentTime = ab; }catch(e){} mu.play().then(()=>{ tonKnopf.classList.remove("da"); if(Math.abs(mu.currentTime - ab) > 1.5){ try{ mu.currentTime = ab; }catch(e){} } lautstaerke(p.medley ? 1 : .85, .6); }).catch(()=>tonKnopf.classList.add("da")); };
+      if(!mu.src.endsWith(src)){ mu.src = src; mu.addEventListener("loadedmetadata", los, {once: true}); mu.load(); } else los();
+    }, 260);
+  }
+  function musikAus(){ lautstaerke(0, .4); setTimeout(()=>mu.pause(), 450); muJetzt = ""; }
+  tonKnopf.addEventListener("click", e => { e.stopPropagation(); entsperren(); musik(seiten[nr], true); });
   function bauen(){
     const gesamt = SONGS.reduce((x, s) => x + s[1], 0), lang = SONGS.reduce((a, b) => b[1] > a[1] ? b : a), kurz = SONGS.reduce((a, b) => b[1] < a[1] ? b : a);
     const eier = (lies("advent-eier") || []).length, schach = (lies("advent-schach") || []).length, catan = (lies("advent-catan") || []).length;
     const mono = ((lies("advent-mono") || {}).fotos || []).length, offen = (lies("advent-geoeffnet") || []).length;
     const eierText = eier >= 16 ? "Alle! Detektivin des Jahres." : eier >= 11 ? "Respekt. Fuyu ist beeindruckt." : eier >= 6 ? "Nicht schlecht. Ein paar verstecken sich aber noch." : "Fuyu hat sich ziemlich gut versteckt, was?";
     return [
-      {bild: 24, dauer: 5000, html: `<div class="rb-klein">Das war er also.</div><div class="rb-gross">Dein Advents&shy;kalender</div><div class="rb-hand">Lass uns kurz zurückschauen ♡</div>`},
-      {bild: 1, dauer: 5500, html: `<div class="rb-zahl">24</div><div class="rb-gross">Türchen</div><div class="rb-hand">Und hinter jedem ein Song, eingespielt von deinem Bruder.</div>`},
-      {bild: 16, dauer: 6000, html: `<div class="rb-klein">Zusammen sind das</div><div class="rb-zahl">${Math.round(gesamt / 60)}</div><div class="rb-gross">Minuten Musik</div><div class="rb-hand">Genau so lang wie ein Fußballspiel. Nur ohne Verlängerung.</div>`},
-      {bild: 18, dauer: 6000, html: `<div class="rb-klein">Dahinter stecken weit über</div><div class="rb-zahl">100</div><div class="rb-gross">Stunden</div><div class="rb-hand">Üben, Aufnehmen, Fluchen, Bilder basteln, Fluchen, nochmal Aufnehmen.</div>`},
-      {bild: 21, dauer: 6500, html: `<div class="rb-klein">Am längsten gedauert hat</div><div class="rb-gross">Lego House</div><div class="rb-zahl">57</div><div class="rb-hand">Takes</div>`},
-      {bild: 16, dauer: 6000, html: `<div class="rb-klein">Und der One Take Wonder</div><div class="rb-gross">Wicked Game</div><div class="rb-zahl">1</div><div class="rb-hand">Take</div>`},
-      {bild: 2, dauer: 6000, html: `<div class="rb-zeilen"><div>Der längste Song</div><div><b>${lang[0]}</b> mit ${mmss(lang[1])}</div><div style="margin-top:14px">Der kürzeste</div><div><b>${kurz[0]}</b> mit ${mmss(kurz[1])}</div></div>`},
-      {bild: 22, dauer: 7500, html: `<div class="rb-gross">24 Welten</div><div class="rb-raster">${SONGS.map((_, i) => `<div style="background-image:url(${bild(i + 1)});animation-delay:${.6 + i * .12}s"><span>${i + 1}</span></div>`).join("")}</div><div class="rb-hand">Vom Treppenhaus bis an den Comer See.</div>`},
-      {bild: 13, dauer: 6000, html: `<div class="rb-klein">Easter Eggs gefunden</div><div class="rb-zahl">${eier}<span style="font-size:.4em;opacity:.7"> von 16</span></div><div class="rb-hand">${eierText}</div>`},
-      {bild: 20, dauer: 6500, html: `<div class="rb-gross">Im Spieleschrank</div><div class="rb-zeilen"><div><b>${mono}</b> von 20 Erinnerungen bei Monopoly</div><div><b>${schach}</b> von 10 Schachrätseln</div><div><b>${catan}</b> von 5 Catan Runden</div></div>`},
-      {bild: 6, dauer: 5500, html: `<div class="rb-klein">Geöffnete Türchen</div><div class="rb-zahl">${Math.min(offen, 24)}</div><div class="rb-hand">${offen >= 24 ? "Keins verpasst. Brave Schwester." : "Ein paar warten noch auf dich. Die laufen nicht weg."}</div>`},
-      {bild: 24, dauer: 0, ende: 1, html: `<div class="rb-gross">Frohe Weihnachten, Anna ♡</div><div class="rb-hand">Danke, dass du jeden Tag reingeschaut hast.<br>Dein Arne</div><div class="rb-knoepfe"><button type="button" class="rb-pl">♫ Zur Playlist</button><button type="button" class="rb-nochmal">Nochmal ansehen</button></div>`}
+      {bild: 24, dauer: 5000, mu: [24, 0], html: `<div class="rb-klein">Das war er also.</div><div class="rb-gross">Dein Advents&shy;kalender</div><div class="rb-hand">Lass uns kurz zurückschauen ♡</div>`},
+      {bild: 1, dauer: 5500, mu: [1, 0], html: `<div class="rb-zahl">24</div><div class="rb-gross">Türchen</div><div class="rb-hand">Und hinter jedem ein Song, eingespielt von deinem Bruder.</div>`},
+      {bild: 10, dauer: 6000, mu: [10, 55], html: `<div class="rb-klein">Zusammen sind das</div><div class="rb-zahl">${Math.round(gesamt / 60)}</div><div class="rb-gross">Minuten Musik</div><div class="rb-hand">Genau so lang wie ein Fußballspiel. Nur ohne Verlängerung.</div>`},
+      {bild: 4, dauer: 6000, mu: [4, 60], html: `<div class="rb-klein">Dahinter stecken weit über</div><div class="rb-zahl">100</div><div class="rb-gross">Stunden</div><div class="rb-hand">Üben, Aufnehmen, Fluchen, Bilder basteln, Fluchen, nochmal Aufnehmen.</div>`},
+      {bild: 21, dauer: 6500, mu: [21, 45], html: `<div class="rb-klein">Am längsten gedauert hat</div><div class="rb-gross">Lego House</div><div class="rb-zahl">57</div><div class="rb-hand">Takes</div>`},
+      {bild: 16, dauer: 6000, mu: [16, 50], html: `<div class="rb-klein">Und der One Take Wonder</div><div class="rb-gross">Wicked Game</div><div class="rb-zahl">1</div><div class="rb-hand">Take</div>`},
+      {bild: 2, dauer: 6000, mu: [2, 40], html: `<div class="rb-zeilen"><div>Der längste Song</div><div><b>${lang[0]}</b> mit ${mmss(lang[1])}</div><div style="margin-top:14px">Der kürzeste</div><div><b>${kurz[0]}</b> mit ${mmss(kurz[1])}</div></div>`},
+      {bild: 22, dauer: 15200, medley: 1, html: `<div class="rb-gross">24 Welten</div><div class="rb-raster">${SONGS.map((_, i) => `<div style="background-image:url(${bild(i + 1)});animation-delay:${.3 + i * .6}s"><span>${i + 1}</span></div>`).join("")}</div><div class="rb-hand">Vom Treppenhaus bis an den Comer See.</div>`},
+      {bild: 13, dauer: 6000, mu: [13, 60], html: `<div class="rb-klein">Easter Eggs gefunden</div><div class="rb-zahl">${eier}<span style="font-size:.4em;opacity:.7"> von 16</span></div><div class="rb-hand">${eierText}</div>`},
+      {bild: 20, dauer: 6500, mu: [20, 30], html: `<div class="rb-gross">Im Spieleschrank</div><div class="rb-zeilen"><div><b>${mono}</b> von 20 Erinnerungen bei Monopoly</div><div><b>${schach}</b> von 10 Schachrätseln</div><div><b>${catan}</b> von 5 Catan Runden</div></div>`},
+      {bild: 6, dauer: 5500, mu: [6, 20], html: `<div class="rb-klein">Geöffnete Türchen</div><div class="rb-zahl">${Math.min(offen, 24)}</div><div class="rb-hand">${offen >= 24 ? "Keins verpasst. Brave Schwester." : "Ein paar warten noch auf dich. Die laufen nicht weg."}</div>`},
+      {bild: 24, dauer: 0, ende: 1, mu: [24, 100], html: `<div class="rb-gross">Frohe Weihnachten, Anna ♡</div><div class="rb-hand">Danke, dass du jeden Tag reingeschaut hast.<br>Dein Arne</div><div class="rb-knoepfe"><button type="button" class="rb-pl">♫ Zur Playlist</button><button type="button" class="rb-nochmal">Nochmal ansehen</button></div>`}
     ];
   }
   function zeige(i){
     nr = Math.max(0, Math.min(i, seiten.length - 1)); const p = seiten[nr];
-    bg.style.backgroundImage = `url(${bild(p.bild)})`; seite.innerHTML = p.html;
+    bg.style.backgroundImage = `url(${bild(p.bild)})`; seite.innerHTML = p.html; musik(p);
     balken.querySelectorAll("b").forEach((b, k) => b.style.width = k < nr ? "100%" : "0");
     o.querySelector(".rb-tipp").style.opacity = p.ende ? 0 : "";
     start = performance.now();
     if(p.ende){ seite.querySelector(".rb-pl").onclick = e => { e.stopPropagation(); zu(); window.Playlist && document.querySelector(".pl-btn").click(); };
-      seite.querySelector(".rb-nochmal").onclick = e => { e.stopPropagation(); zeige(0); }; konfetti(); }
+      seite.querySelector(".rb-nochmal").onclick = e => { e.stopPropagation(); muJetzt = ""; zeige(0); }; konfetti(); }
   }
   function tick(t){
     const p = seiten[nr]; if(!o.classList.contains("on")) return;
@@ -3343,13 +3367,13 @@ window.Rueckblick = (function(){
   }
   function auf(){
     seiten = bauen(); balken.innerHTML = seiten.map(() => "<i><b></b></i>").join("");
-    o.classList.add("on"); document.querySelectorAll("audio").forEach(a => { if(a !== (window.Playlist && Playlist.audio)) a.pause(); });
+    o.classList.add("on"); document.querySelectorAll("audio").forEach(a => a.pause()); window.Playlist && Playlist.audio.pause(); entsperren(); muJetzt = "";
     zeige(0); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
     try{ localStorage.setItem("advent-rueckblick", "1"); }catch(e){}
     window.Playlist && Playlist.aktualisieren();
   }
-  function zu(){ o.classList.remove("on"); cancelAnimationFrame(raf); }
-  o.addEventListener("click", e => { if(e.target.closest(".rb-zu")) return zu(); if(e.target.closest("button")) return; if(seiten[nr].ende) return; zeige(e.clientX < innerWidth / 3 ? nr - 1 : nr + 1); });
+  function zu(){ o.classList.remove("on"); cancelAnimationFrame(raf); musikAus(); }
+  o.addEventListener("click", e => { entsperren(); if(mu.paused && muJetzt) { muJetzt = ""; musik(seiten[nr], true); } if(e.target.closest(".rb-zu")) return zu(); if(e.target.closest("button")) return; if(seiten[nr].ende) return; zeige(e.clientX < innerWidth / 3 ? nr - 1 : nr + 1); });
   o.addEventListener("pointerdown", () => pause = true); o.addEventListener("pointerup", () => pause = false); o.addEventListener("pointercancel", () => pause = false);
   addEventListener("keydown", e => { if(!o.classList.contains("on")) return; if(e.key === "Escape") zu(); if(e.key === "ArrowRight") zeige(nr + 1); if(e.key === "ArrowLeft") zeige(nr - 1); });
   if(location.hash === "#rueckblick") setTimeout(auf, 800);
