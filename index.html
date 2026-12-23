@@ -414,6 +414,36 @@ footer{font-family:var(--f-hand);font-size:1.1rem;color:#fff8f1;text-shadow:0 1p
   font-family:var(--f-hand);font-size:1.4rem;color:var(--soft)}
 
 
+
+/* Rückblick nach dem letzten Türchen, im Stil einer Story */
+.rb{position:fixed;inset:0;z-index:90;background:#140c08;color:#fff8f1;display:none;overflow:hidden;font-family:var(--f-body);user-select:none;-webkit-user-select:none}
+.rb.on{display:block}
+.rb-bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(18px) brightness(.45) saturate(1.15);transform:scale(1.08);transition:background-image .6s}
+.rb-balken{position:absolute;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:4px;z-index:3}
+.rb-balken i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.rb-balken i b{display:block;height:100%;width:0;background:#fff8f1}
+.rb-zu{position:absolute;right:10px;top:calc(22px + env(safe-area-inset-top));z-index:4;border:0;background:none;color:#fff8f1;font-size:1.5rem;cursor:pointer;padding:8px}
+.rb-seite{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:70px 26px 60px;text-align:center;z-index:2}
+.rb-seite > *{opacity:0;transform:translateY(16px);animation:rbRein .7s forwards}
+.rb-seite > *:nth-child(2){animation-delay:.35s}.rb-seite > *:nth-child(3){animation-delay:.8s}.rb-seite > *:nth-child(4){animation-delay:1.25s}.rb-seite > *:nth-child(5){animation-delay:1.7s}
+@keyframes rbRein{to{opacity:1;transform:none}}
+.rb-klein{font-family:var(--f-display);font-size:clamp(1.1rem,3.6vw,1.5rem);opacity:.85}
+.rb-gross{font-family:var(--f-titel);font-size:clamp(2.6rem,11vw,5.5rem);line-height:1.02}
+.rb-zahl{font-family:var(--f-titel);font-size:clamp(4.5rem,22vw,10rem);line-height:.9;color:#f6c3cc}
+.rb-hand{font-family:var(--f-hand);font-size:clamp(1.4rem,5vw,2.1rem);line-height:1.3;max-width:640px}
+.rb-raster{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:min(92vw,720px)}
+@media (max-width:600px){.rb-raster{gap:4px}.rb-raster div span{font-size:.75rem}}
+.rb-raster div{aspect-ratio:1;border-radius:8px;background-size:cover;background-position:center;position:relative;opacity:0;transform:scale(.7);animation:rbKachel .45s forwards}
+.rb-raster div span{position:absolute;left:5px;bottom:3px;font-family:var(--f-titel);font-size:.95rem;text-shadow:0 1px 4px #000}
+@keyframes rbKachel{to{opacity:1;transform:none}}
+.rb-zeilen{display:flex;flex-direction:column;gap:10px;font-family:var(--f-display);font-size:clamp(1.35rem,4.8vw,2.1rem)}
+.rb-zeilen b{color:#f6c3cc;font-family:var(--f-titel);font-weight:400;font-size:1.5em}
+.rb-knoepfe{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.rb-knoepfe button{border:0;border-radius:999px;padding:11px 22px;font-family:var(--f-display);font-size:1.1rem;cursor:pointer;background:#fff8f1;color:#8e2a2a}
+.rb-knoepfe button + button{background:rgba(255,255,255,.15);color:#fff8f1}
+.rb-tipp{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:.85rem;opacity:.55;z-index:2}
+.pl-rueckblick{display:none;margin:0 16px 12px;border:0;border-radius:999px;padding:9px 14px;background:linear-gradient(90deg,#8e2a2a,#c9566b);color:#fff8f1;font-family:var(--f-display);font-size:1rem;cursor:pointer;flex:none}
+.pl-rueckblick.da{display:block}
 /* Karte im Look des Tagesbilds */
 .card.has-pic{background:linear-gradient(rgba(25,15,12,.6),rgba(25,15,12,.82)),var(--pic) center/cover;border-color:rgba(255,255,255,.18);color:#fff8f1}
 .card.has-pic h2,.card.has-pic .note,.card.has-pic .song-head b{color:#fff8f1}
@@ -1551,6 +1581,7 @@ function showCard(n){
     // Vorspann: ein Video (z.B. ein Freund, der singt) läuft vor dem Clip. Der Ton ist schon in die Song Datei gemischt,
     // das Video läuft stumm und folgt genau der Stelle im Song (auch beim Pausieren und Zurückspulen)
     const ib = media.querySelector(".intro"), au = media.querySelector("audio");
+    if(n === 24 && au) au.addEventListener("ended", ()=>{ if(window.Rueckblick) setTimeout(()=>Rueckblick.auf(), 600); });
     if(ib && au){
       const vids = [...ib.querySelectorAll("video")], L = +item.intro.laenge || 0, box = au.closest(".song");
       box.dataset.vorspann = L;
@@ -3134,7 +3165,7 @@ window.Playlist = (function(){
     <div class="pl-kopf"><h3>Deine Playlist</h3><small></small></div><ol class="pl-liste"></ol><div class="pl-zeit"><i></i></div>
     <div class="pl-steuer"><button type="button" class="pl-zurueck" aria-label="Vorheriger Song">⏮</button><button type="button" class="pl-play" aria-label="Abspielen">▶</button><button type="button" class="pl-vor" aria-label="Nächster Song">⏭</button></div>
     <label class="pl-laut"><span aria-hidden="true">🔈</span><input type="range" min="0" max="1" step="0.05" value="0.9" aria-label="Lautstärke"><span aria-hidden="true">🔊</span></label>
-    <details class="pl-spotify"><summary><span class="ps-ico" aria-hidden="true">♫</span><span>Songs in dein Spotify holen</span><span class="ps-pfeil" aria-hidden="true">›</span></summary><div class="ps-inhalt"></div></details></div>`;
+    <button type="button" class="pl-rueckblick">✨ Rückblick ansehen</button><details class="pl-spotify"><summary><span class="ps-ico" aria-hidden="true">♫</span><span>Songs in dein Spotify holen</span><span class="ps-pfeil" aria-hidden="true">›</span></summary><div class="ps-inhalt"></div></details></div>`;
   document.body.appendChild(btn); document.body.appendChild(o);
   { const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     o.querySelector(".ps-inhalt").innerHTML = ios ? `<ol>
@@ -3222,6 +3253,7 @@ window.Playlist = (function(){
   function aktualisieren(){
     titel = songs();
     btn.classList.toggle("da", titel.length > 0);
+    o.querySelector(".pl-rueckblick").classList.toggle("da", !!(window.Rueckblick && (Rueckblick.gesehen() || (PREVIEW && titel.some(x => x.n === 24)))));
     o.querySelector(".pl-kopf small").textContent = titel.length === 1 ? "1 Song, gespielt von Arne ♡" : titel.length + " Songs, gespielt von Arne ♡";
     liste.innerHTML = titel.map((x, i)=>`<li data-i="${i}"><span class="nr">${x.n}</span><span class="t"></span><span class="eq">♫</span><a class="pl-dl" href="${x.src}" download aria-label="Song speichern" title="Song speichern">↓</a></li>`).join("");
     liste.querySelectorAll(".pl-dl").forEach((dl, i)=>{ dl.setAttribute("download", dateiname(titel[i]));
@@ -3249,11 +3281,78 @@ window.Playlist = (function(){
   o.querySelector(".pl-zurueck").addEventListener("click", ()=>{ if(a.currentTime > 3 || pos <= 0) { a.currentTime = 0; if(pos < 0) spiele(0); } else spiele(pos - 1); });
   liste.addEventListener("click", e=>{ const li = e.target.closest("li"); if(li) spiele(+li.dataset.i); });
   btn.addEventListener("click", ()=>{ aktualisieren(); o.classList.add("on"); });
+  o.querySelector(".pl-rueckblick").addEventListener("click", ()=>{ o.classList.remove("on"); a.pause(); window.Rueckblick && Rueckblick.auf(); });
   o.addEventListener("click", e=>{ if(e.target === o || e.target.closest(".pl-zu")) o.classList.remove("on"); });
   aktualisieren();
   return {aktualisieren, audio: a};
 })();
 
+/* Rückblick: startet, wenn der Song vom 24. Türchen zu Ende ist (und lässt sich danach in der Playlist nochmal ansehen) */
+window.Rueckblick = (function(){
+  const SONGS = [["Lily's Theme",150],["Those Eyes",288],["Tommi",284],["Creep",273],["Memories",240],["Drei Nüsse für Aschenbrödel",180],["Spirit",190],["Hobbit",141],["The Story",182],["Let It Go",230],["Ahsoka's Theme",200],["Stääne",252],["All of the Stars",265],["If I Ain't Got You",242],["Let Her Go",250],["Wicked Game",287],["Schindler's List Theme",236],["Flashlight",247],["Fix You",264],["Howl's Moving Castle",163],["Lego House",200],["Marry Me x Across the Stars",246],["Latino Mix",197],["A Window to the Past",173]];
+  const bild = n => `bilder/rb/rb${n}.webp`;
+  const mmss = x => Math.floor(x / 60) + ":" + String(Math.round(x % 60)).padStart(2, "0");
+  const lies = k => { try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } };
+  const o = document.createElement("div"); o.className = "rb"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Rückblick");
+  o.innerHTML = `<div class="rb-bg"></div><div class="rb-balken"></div><button type="button" class="rb-zu" aria-label="Schließen">✕</button><div class="rb-seite"></div><div class="rb-tipp">tippen für weiter</div>`;
+  document.body.appendChild(o);
+  const bg = o.querySelector(".rb-bg"), balken = o.querySelector(".rb-balken"), seite = o.querySelector(".rb-seite");
+  let seiten = [], nr = 0, start = 0, raf = 0, pause = false;
+  function bauen(){
+    const gesamt = SONGS.reduce((x, s) => x + s[1], 0), lang = SONGS.reduce((a, b) => b[1] > a[1] ? b : a), kurz = SONGS.reduce((a, b) => b[1] < a[1] ? b : a);
+    const eier = (lies("advent-eier") || []).length, schach = (lies("advent-schach") || []).length, catan = (lies("advent-catan") || []).length;
+    const mono = ((lies("advent-mono") || {}).fotos || []).length, offen = (lies("advent-geoeffnet") || []).length;
+    const eierText = eier >= 16 ? "Alle! Detektivin des Jahres." : eier >= 11 ? "Respekt. Fuyu ist beeindruckt." : eier >= 6 ? "Nicht schlecht. Ein paar verstecken sich aber noch." : "Fuyu hat sich ziemlich gut versteckt, was?";
+    return [
+      {bild: 24, dauer: 5000, html: `<div class="rb-klein">Das war er also.</div><div class="rb-gross">Dein Advents&shy;kalender</div><div class="rb-hand">Lass uns kurz zurückschauen ♡</div>`},
+      {bild: 1, dauer: 5500, html: `<div class="rb-zahl">24</div><div class="rb-gross">Türchen. Songs.</div><div class="rb-hand">Jeder einzelne von deinem Bruder eingespielt.</div>`},
+      {bild: 16, dauer: 6000, html: `<div class="rb-klein">Zusammen sind das</div><div class="rb-zahl">${Math.round(gesamt / 60)}</div><div class="rb-gross">Minuten Musik</div><div class="rb-hand">Genau so lang wie ein Fußballspiel. Nur ohne Verlängerung.</div>`},
+      {bild: 18, dauer: 6000, html: `<div class="rb-klein">Dahinter stecken ungefähr</div><div class="rb-zahl">60</div><div class="rb-gross">Stunden</div><div class="rb-hand">Üben, Aufnehmen, Fluchen, nochmal Aufnehmen.</div>`},
+      {bild: 2, dauer: 6000, html: `<div class="rb-zeilen"><div>Der längste Song</div><div><b>${lang[0]}</b> mit ${mmss(lang[1])}</div><div style="margin-top:14px">Der kürzeste</div><div><b>${kurz[0]}</b> mit ${mmss(kurz[1])}</div></div>`},
+      {bild: 22, dauer: 7500, html: `<div class="rb-gross">24 Welten</div><div class="rb-raster">${SONGS.map((_, i) => `<div style="background-image:url(${bild(i + 1)});animation-delay:${.6 + i * .12}s"><span>${i + 1}</span></div>`).join("")}</div><div class="rb-hand">Vom Treppenhaus bis an den Comer See.</div>`},
+      {bild: 13, dauer: 6000, html: `<div class="rb-klein">Easter Eggs gefunden</div><div class="rb-zahl">${eier}<span style="font-size:.4em;opacity:.7"> von 16</span></div><div class="rb-hand">${eierText}</div>`},
+      {bild: 20, dauer: 6500, html: `<div class="rb-gross">Im Spieleschrank</div><div class="rb-zeilen"><div><b>${mono}</b> von 20 Erinnerungen bei Monopoly</div><div><b>${schach}</b> von 10 Schachrätseln</div><div><b>${catan}</b> von 5 Catan Runden</div></div>`},
+      {bild: 6, dauer: 5500, html: `<div class="rb-klein">Geöffnete Türchen</div><div class="rb-zahl">${Math.min(offen, 24)}</div><div class="rb-hand">${offen >= 24 ? "Keins verpasst. Brave Schwester." : "Ein paar warten noch auf dich. Die laufen nicht weg."}</div>`},
+      {bild: 24, dauer: 0, ende: 1, html: `<div class="rb-gross">Frohe Weihnachten, Anna ♡</div><div class="rb-hand">Danke, dass du jeden Tag reingeschaut hast.<br>Dein Arne</div><div class="rb-knoepfe"><button type="button" class="rb-pl">♫ Zur Playlist</button><button type="button" class="rb-nochmal">Nochmal ansehen</button></div>`}
+    ];
+  }
+  function zeige(i){
+    nr = Math.max(0, Math.min(i, seiten.length - 1)); const p = seiten[nr];
+    bg.style.backgroundImage = `url(${bild(p.bild)})`; seite.innerHTML = p.html;
+    balken.querySelectorAll("b").forEach((b, k) => b.style.width = k < nr ? "100%" : "0");
+    o.querySelector(".rb-tipp").style.opacity = p.ende ? 0 : "";
+    start = performance.now();
+    if(p.ende){ seite.querySelector(".rb-pl").onclick = e => { e.stopPropagation(); zu(); window.Playlist && document.querySelector(".pl-btn").click(); };
+      seite.querySelector(".rb-nochmal").onclick = e => { e.stopPropagation(); zeige(0); }; konfetti(); }
+  }
+  function tick(t){
+    const p = seiten[nr]; if(!o.classList.contains("on")) return;
+    if(pause) start += 16;
+    if(p && p.dauer){ const f = Math.min(1, (t - start) / p.dauer); const b = balken.children[nr] && balken.children[nr].firstChild; if(b) b.style.width = f * 100 + "%"; if(f >= 1) zeige(nr + 1); }
+    else { const b = balken.children[nr] && balken.children[nr].firstChild; if(b) b.style.width = "100%"; }
+    raf = requestAnimationFrame(tick);
+  }
+  function konfetti(){
+    const c = document.createElement("canvas"); c.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:2"; o.appendChild(c);
+    const x = c.getContext("2d"), W = c.width = innerWidth, H = c.height = innerHeight, F = ["#c9566b","#d9a441","#3f6f57","#f6c3cc","#fff8f1","#7aa7d9"];
+    const t = [...Array(140)].map(() => ({x: Math.random() * W, y: -20 - Math.random() * H * .6, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3, r: Math.random() * 6.3, vr: (Math.random() - .5) * .3, w: 6 + Math.random() * 6, c: F[Math.floor(Math.random() * F.length)]}));
+    let n = 0; (function lauf(){ x.clearRect(0, 0, W, H); for(const p of t){ p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2); x.restore(); }
+      if(++n < 240 && o.classList.contains("on")) requestAnimationFrame(lauf); else c.remove(); })();
+  }
+  function auf(){
+    seiten = bauen(); balken.innerHTML = seiten.map(() => "<i><b></b></i>").join("");
+    o.classList.add("on"); document.querySelectorAll("audio").forEach(a => { if(a !== (window.Playlist && Playlist.audio)) a.pause(); });
+    zeige(0); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+    try{ localStorage.setItem("advent-rueckblick", "1"); }catch(e){}
+    window.Playlist && Playlist.aktualisieren();
+  }
+  function zu(){ o.classList.remove("on"); cancelAnimationFrame(raf); }
+  o.addEventListener("click", e => { if(e.target.closest(".rb-zu")) return zu(); if(e.target.closest("button")) return; if(seiten[nr].ende) return; zeige(e.clientX < innerWidth / 3 ? nr - 1 : nr + 1); });
+  o.addEventListener("pointerdown", () => pause = true); o.addEventListener("pointerup", () => pause = false); o.addEventListener("pointercancel", () => pause = false);
+  addEventListener("keydown", e => { if(!o.classList.contains("on")) return; if(e.key === "Escape") zu(); if(e.key === "ArrowRight") zeige(nr + 1); if(e.key === "ArrowLeft") zeige(nr - 1); });
+  if(location.hash === "#rueckblick") setTimeout(auf, 800);
+  return {auf, gesehen: () => { try{ return localStorage.getItem("advent-rueckblick") === "1"; }catch(e){ return false; } }};
+})();
 /* Willkommensbrief: nur beim allerersten Öffnen (oder mit #willkommen zum Testen) */
 (function(){
   const force = /willkommen/.test(location.hash);
