@@ -3139,7 +3139,7 @@ window.Playlist = (function(){
   { const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     o.querySelector(".ps-inhalt").innerHTML = ios ? `<ol>
         <li class="once">Nur beim ersten Mal: In Spotify auf dein Profilbild tippen, dann Einstellungen und Datenschutz › Apps und Geräte › „Lokale Audiodateien“ einschalten.</li>
-        <li>Oben auf <b>Alle Songs laden</b> tippen (oder beim einzelnen Song auf <b>↓</b>) und mit „Laden“ bestätigen.</li>
+        <li>Oben auf <b>Alle Songs laden</b> tippen und kurz warten. Dann nochmal auf den Knopf tippen und „In Dateien sichern“ › Downloads wählen.</li>
         <li>Die App Dateien öffnen, im Ordner Downloads einmal auf die ZIP Datei tippen, dann entsteht ein Ordner mit allen Songs.</li>
         <li>In dem Ordner oben rechts auf ⋯ › Auswählen › Alle auswählen › Bewegen, dann „Auf meinem iPhone“ › Ordner „Spotify“ wählen und auf Bewegen tippen.</li>
         <li>In Spotify unter Bibliothek › Lokale Dateien ist er jetzt da und läuft auch ohne Internet. ♡</li></ol>`
@@ -3187,11 +3187,23 @@ window.Playlist = (function(){
   function speichern(blob, name){ const u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u), 60000); }
   async function laden(x){ const r = await fetch(x.src); return id3(new Uint8Array(await r.arrayBuffer()), x.titel, x.n, 24); }
   const alleKnopf = o.querySelector(".ps-alle");
+  // iPhone/iPad: nach dem Laden ein zweiter Tipp zum Speichern (über das Teilen Menü, klappt auch in der App vom Home Bildschirm)
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let fertig = null;
+  async function sichern(blob){
+    const name = "Adventskalender Songs.zip";
+    if(ios && navigator.canShare){ const f = new File([blob], name, {type: "application/zip"});
+      if(navigator.canShare({files: [f]})){ try{ await navigator.share({files: [f]}); return; }catch(e){ if(e.name === "AbortError") return; } } }
+    speichern(blob, name);
+  }
   alleKnopf.addEventListener("click", async ()=>{
+    if(fertig){ const b = fertig; fertig = null; await sichern(b); alleKnopf.textContent = "↓ Alle " + titel.length + " Songs laden"; return; }
     if(!titel.length) return; alleKnopf.disabled = true; const text = alleKnopf.textContent;
     try{ const dateien = [];
       for(let i = 0; i < titel.length; i++){ alleKnopf.textContent = `Lade Song ${i + 1} von ${titel.length} …`; dateien.push({name: dateiname(titel[i]), daten: await laden(titel[i])}); }
-      speichern(zip(dateien), "Adventskalender Songs.zip"); alleKnopf.textContent = "Fertig ♡";
+      const blob = zip(dateien);
+      if(ios){ fertig = blob; alleKnopf.disabled = false; alleKnopf.textContent = "Fertig! Hier tippen zum Speichern"; return; }
+      speichern(blob, "Adventskalender Songs.zip"); alleKnopf.textContent = "Fertig ♡";
     }catch(e){ alleKnopf.textContent = "Hat nicht geklappt, nochmal versuchen"; }
     setTimeout(()=>{ alleKnopf.textContent = text; alleKnopf.disabled = false; }, 2500);
   });
