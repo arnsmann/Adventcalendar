@@ -1677,7 +1677,7 @@ function initClip(el){
     clipPlayer = new YT.Player(el, {
       host: "https://www.youtube-nocookie.com",
       videoId: vid,
-      playerVars: { mute:1, controls:0, loop:1, playlist:vid, start: clipAb, playsinline:1, rel:0, iv_load_policy:3, disablekb:1, fs:0, modestbranding:1, cc_load_policy:0 },
+      playerVars: { mute:1, controls:0, start: clipAb, playsinline:1, rel:0, iv_load_policy:3, disablekb:1, fs:0, modestbranding:1, cc_load_policy:0 },
       events: {
         onReady: e=>{
           clipReady = true; e.target.mute(); ohneUntertitel(e.target);
@@ -1687,6 +1687,12 @@ function initClip(el){
           else if(!box.dataset.vorspann){ box.dataset.warm = "an"; e.target.playVideo(); }
         },
         onStateChange: e=>{
+          // Kein YouTube Loop mehr: der lädt das Video am Ende neu und kann auf dem iPhone den Song stoppen.
+          // Stattdessen kurz vor Schluss selbst zum Startpunkt zurückspringen, immer stumm.
+          if(e.data === 1){ try{ e.target.mute(); }catch(er){}
+            clearInterval(box._ende); box._ende = setInterval(()=>{ try{ const d = e.target.getDuration(), t = e.target.getCurrentTime(); if(d && t > d - 1.5) e.target.seekTo(clipAb, true); }catch(er){} }, 500); }
+          else clearInterval(box._ende);
+          if(e.data === 0){ try{ e.target.seekTo(clipAb, true); e.target.playVideo(); }catch(er){} return; }
           if(e.data === 1) ohneUntertitel(e.target);
           if(e.data === 1 && box.classList.contains("clip-tipp")){ box.classList.remove("clip-tipp"); e.target.mute();
             if(box.classList.contains("playing")) box.classList.add("clip-on"); return; }
