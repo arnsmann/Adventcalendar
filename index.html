@@ -1532,9 +1532,9 @@ grid.addEventListener("click", e=>{
 
 /* Karte */
 const scrim = document.getElementById("scrim");
-let lastDoor = null;
+let lastDoor = null, offenTuer = 0;
 function showCard(n){
-  lastDoor = grid.querySelector(`.door[data-n="${n}"]`);
+  lastDoor = grid.querySelector(`.door[data-n="${n}"]`); offenTuer = n;
   const item = TUERCHEN[n] || {};
   document.getElementById("card-date").textContent = `${n}. Dezember`;
   const cardEl = scrim.querySelector(".card");
@@ -1648,6 +1648,9 @@ function closeCard(){
   clipPlayer = null; clipReady = false;
   document.getElementById("card-media").innerHTML = "";
   if(lastDoor){ lastDoor.classList.remove("open"); lastDoor.focus(); }
+  // Türchen 24 vor dem Ende des Songs geschlossen: den Rückblick gibt es trotzdem
+  if(offenTuer === 24 && window.Rueckblick && !Rueckblick.gesehen()) setTimeout(()=>Rueckblick.auf(), 500);
+  offenTuer = 0;
 }
 document.getElementById("close").addEventListener("click", closeCard);
 document.getElementById("card-media").addEventListener("click", e=>{
@@ -3256,7 +3259,7 @@ window.Playlist = (function(){
   function aktualisieren(){
     titel = songs();
     btn.classList.toggle("da", titel.length > 0);
-    o.querySelector(".pl-rueckblick").classList.toggle("da", !!(window.Rueckblick && (Rueckblick.gesehen() || (PREVIEW && titel.some(x => x.n === 24)))));
+    o.querySelector(".pl-rueckblick").classList.toggle("da", !!(window.Rueckblick && (Rueckblick.gesehen() || titel.some(x => x.n === 24))));
     o.querySelector(".pl-kopf small").textContent = titel.length === 1 ? "1 Song, gespielt von Arne ♡" : titel.length + " Songs, gespielt von Arne ♡";
     liste.innerHTML = titel.map((x, i)=>`<li data-i="${i}"><span class="nr">${x.n}</span><span class="t"></span><span class="eq">♫</span><a class="pl-dl" href="${x.src}" download aria-label="Song speichern" title="Song speichern">↓</a></li>`).join("");
     liste.querySelectorAll(".pl-dl").forEach((dl, i)=>{ dl.setAttribute("download", dateiname(titel[i]));
