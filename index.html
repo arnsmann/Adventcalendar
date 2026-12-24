@@ -3328,7 +3328,7 @@ window.Rueckblick = (function(){
   function bauen(){
     const gesamt = SONGS.reduce((x, s) => x + s[1], 0), lang = SONGS.reduce((a, b) => b[1] > a[1] ? b : a), kurz = SONGS.reduce((a, b) => b[1] < a[1] ? b : a);
     const eier = (lies("advent-eier") || []).length, schach = (lies("advent-schach") || []).length, catan = (lies("advent-catan") || []).length;
-    const mono = ((lies("advent-mono") || {}).fotos || []).length, offen = (lies("advent-geoeffnet") || []).length;
+    const mono = ((lies("advent-mono") || {}).fotos || []).length, offen = new Set([...(lies("advent-geoeffnet") || []), ...(lies("advent-seen") || [])].map(Number).filter(x => x >= 1 && x <= 24)).size;
     const eierText = eier >= 16 ? "Alle! Detektivin des Jahres." : eier >= 11 ? "Respekt. Fuyu ist beeindruckt." : eier >= 6 ? "Nicht schlecht. Ein paar verstecken sich aber noch." : "Fuyu hat sich ziemlich gut versteckt, was?";
     return [
       {bild: 24, dauer: 8000, mu: [24, 0, "a"], html: `<div class="rb-klein">Das war er also.</div><div class="rb-gross">Dein Advents&shy;kalender</div><div class="rb-hand">Lass uns kurz zurückschauen ♡</div>`},
