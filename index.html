@@ -329,10 +329,10 @@ function himmelStart(ausVideo){
   const sw = document.getElementById("schwarz"); sw.style.transition = "none"; sw.classList.remove("an"); void sw.offsetWidth; sw.style.transition = "";
   if(!ausVideo){ const t0 = performance.now(); (function auf(t){ const p = Math.min(1, (t - t0) / 1500); rand.style.setProperty("--r", (p * p * 80) + "vmax"); if(p < 1) requestAnimationFrame(auf); })(t0); }
   let gesehen = 0; try{ gesehen = +localStorage.getItem("stw-gesehen") || 0; }catch(e){}
-  const n = anzahl();
+  const n = anzahl(), nochmal = new URLSearchParams(location.search).has("nochmal"); if(nochmal) gesehen = n - 1;   // zum Testen: neuester Stern fliegt noch einmal ein
   if(n > gesehen){ const i = n - 1, s = stern(HIMMEL.order[i][1]); sternFokus(i);
     setTimeout(()=>{ sternschnuppe = {i, x0: s[0] - .35, y0: s[1] - .4, x1: s[0], y1: s[1], t0: performance.now()}; spielen("glanz", 1500 - 150); setTimeout(()=>zeigeInfo("Ein neuer Stern entdeckt!", (LIEDER[i].titel || "") + " · tipp ihn an zum Anhören"), 1700); }, 1300);
-    if(!demo) try{ localStorage.setItem("stw-gesehen", n); }catch(e){} }
+    if(!demo && !nochmal) try{ localStorage.setItem("stw-gesehen", n); }catch(e){} }
   else if(n === 0) setTimeout(()=>zeigeInfo("Noch kein Stern entdeckt", "", true), 1200);
   else setTimeout(()=>zeigeInfo(n + (n === 1 ? " Stern entdeckt" : " Sterne entdeckt"), "Tipp einen an, um sein Lied zu hören"), 1200);
   // nur beim allerersten Blick durchs Teleskop: erklären, dass weitere Sterne kommen
