@@ -321,7 +321,7 @@ function sternFokus(i){ const s = stern(HIMMEL.order[i][1]); if(!s) return; cons
 /* Teleskop: in den Himmel zoomen */
 /* Teleskop: Übergangsvideo, danach übernimmt der echte Himmel */
 function himmelStart(ausVideo){
-  himmelAn = true; himmelGroesse();
+  himmelAn = true; himmelGroesse(); musikAn();
   const rand = himmelEl.querySelector(".rand");
   // nach dem Video ist der Blick schon offen, ohne Video öffnet er sich rund von der Mitte
   rand.style.setProperty("--r", ausVideo ? "80vmax" : "0vmax");
@@ -341,15 +341,22 @@ function himmelStart(ausVideo){
     setTimeout(()=>{ if(himmelAn){ info.classList.add("lang"); zeigeInfo("Jetzt, wo der Advent vorbei ist, werden in den nächsten Wochen und Monaten ab und zu neue Sterne entdeckt.", "", false, 11000); } }, n > gesehen ? 8200 : 6000); }
 }
 function ohneVideo(){ document.getElementById("schwarz").classList.add("an"); setTimeout(()=>himmelStart(false), 750); }
+/* leise Hintergrundmusik im Himmel; wird leiser, sobald ein Lied läuft */
+let musikQ = null, musikG = null;
+function musikAn(){ if(!actx || !puffer.musik || !himmelAn) return; const t = actx.currentTime;
+  if(!musikQ){ musikQ = actx.createBufferSource(); musikG = actx.createGain(); musikQ.buffer = puffer.musik; musikQ.loop = true; musikQ.loopStart = .06; musikQ.loopEnd = puffer.musik.duration - .06;
+    musikG.gain.setValueAtTime(0, t); musikQ.connect(musikG).connect(haupt); musikQ.start(t, .06); }
+  const ziel = au && !au.paused ? 0 : TOENE.musik.laut; musikG.gain.cancelScheduledValues(t); musikG.gain.setValueAtTime(musikG.gain.value, t); musikG.gain.linearRampToValueAtTime(ziel, t + (ziel ? 3 : .8)); }
+function musikAus(){ if(!musikQ) return; const t = actx.currentTime, q = musikQ; musikG.gain.cancelScheduledValues(t); musikG.gain.setValueAtTime(musikG.gain.value, t); musikG.gain.linearRampToValueAtTime(0, t + 1.5); try{ q.stop(t + 1.6); }catch(e){} musikQ = null; }
 async function tonBereit(k){ // einzelnen Ton laden, falls er nicht schon vom Intro da ist
   if(!actx || puffer[k]) return; try{ const b = await (await fetch(TOENE[k].src)).arrayBuffer(); puffer[k] = await new Promise((ok, nein) => { const p = actx.decodeAudioData(b, ok, nein); if(p && p.then) p.then(ok, nein); }); }catch(e){} }
 function insTeleskop(){
   if(!HIMMEL){ toast("Einen Moment, die Sterne laden noch …"); return; }
-  tonFreischalten(); tonBereit("glanz");   // das Tippen aufs Teleskop schaltet den Ton frei
+  tonFreischalten(); tonBereit("glanz"); tonBereit("musik").then(musikAn);   // das Tippen aufs Teleskop schaltet den Ton frei
   document.getElementById("hinweis").classList.add("weg");
   ohneVideo();
 }
-function rausAusTeleskop(){ himmelEl.classList.remove("an"); himmelAn = false; raum.style.transform = ""; info.classList.remove("an"); }
+function rausAusTeleskop(){ musikAus(); himmelEl.classList.remove("an"); himmelAn = false; raum.style.transform = ""; info.classList.remove("an"); }
 document.getElementById("teleskop").addEventListener("click", insTeleskop);
 document.getElementById("zurueck").addEventListener("click", rausAusTeleskop);
 /* Ziehen, zoomen, Stern antippen */
@@ -383,6 +390,7 @@ const mmss = t => isFinite(t) ? Math.floor(t / 60) + ":" + String(Math.floor(t %
 function spielerZeigen(){ const d = au.duration, t = au.currentTime || 0; kFuell.style.width = (d ? t / d * 100 : 0) + "%";
   kZeit.textContent = d ? mmss(t) + " / " + mmss(d) : mmss(t); kKnopf.innerHTML = au.paused ? ICON_PLAY : ICON_PAUSE; kKnopf.setAttribute("aria-label", au.paused ? "Abspielen" : "Pause"); }
 ["timeupdate", "play", "pause", "loadedmetadata", "ended"].forEach(ev => au.addEventListener(ev, spielerZeigen));
+["play", "pause", "ended"].forEach(ev => au.addEventListener(ev, () => { if(musikQ) musikAn(); }));
 kKnopf.addEventListener("click", () => { au.paused ? au.play().catch(()=>{}) : au.pause(); });
 function springen(e){ const r = kBalken.getBoundingClientRect(), p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); if(au.duration) au.currentTime = p * au.duration; spielerZeigen(); }
 kBalken.addEventListener("pointerdown", e => { springen(e); kBalken.setPointerCapture(e.pointerId); const mv = ev => springen(ev); kBalken.addEventListener("pointermove", mv); kBalken.addEventListener("pointerup", () => kBalken.removeEventListener("pointermove", mv), {once: true}); });
@@ -472,7 +480,7 @@ const introErzwungen = new URLSearchParams(location.search).has("intro");
 let introSchon = false; try{ introSchon = !!localStorage.getItem("stw-intro"); }catch(e){}
 let I = null;
 /* Töne fürs Intro. bei: Zeitpunkt in ms ab Start, so dass der lauteste Moment zum Bild passt */
-const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .16}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .3}, aufheben: {src: "sounds/aufheben-3eea520a.mp3", laut: .85}, flug: {src: "sounds/flug-3e404fd9.mp3", laut: .8}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
+const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .16}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .3}, aufheben: {src: "sounds/aufheben-3eea520a.mp3", laut: .85}, flug: {src: "sounds/flug-3e404fd9.mp3", laut: .8}, musik: {src: "sounds/musik-c20d06d6.mp3", laut: .5}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
 let actx = null, haupt = null; const puffer = {}; const LAUTSTAERKE = .4; // Gesamtlautstärke aller Intro Töne
 function toeneLaden(){ for(const k in TOENE) fetch(TOENE[k].src).then(r => r.arrayBuffer()).then(b => { TOENE[k].roh = b; }).catch(()=>{}); }
 function spielen(k, spaeter){ if(!actx || !puffer[k]) return; const q = actx.createBufferSource(), g = actx.createGain(); g.gain.value = TOENE[k].laut; q.buffer = puffer[k]; q.connect(g).connect(haupt); q.start(actx.currentTime + (spaeter || 0) / 1000); }
