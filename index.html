@@ -259,11 +259,11 @@ function faden(seg, prog, seed, t){
 let mondBild = null; const mondFoto = new Image(); mondFoto.src = "bilder/obs/mond-e9af7431.webp";
 function mondMalen(farbe){ // gemalter Mond von Gemini, an den Himmel angepasst
   const N = 384, cv = document.createElement("canvas"); cv.width = cv.height = N; const m = cv.getContext("2d");
-  m.drawImage(mondFoto, 0, 0, N, N); const id = m.getImageData(0, 0, N, N), px = id.data;
+  m.filter = "blur(1.4px)"; m.drawImage(mondFoto, 0, 0, N, N); m.filter = "none"; const id = m.getImageData(0, 0, N, N), px = id.data;   // weicher, gemalter
   // grobe Schattenkarte: auf der Nachtseite ist Blau stärker als Rot; klein gerechnet und weich vergrößert
   const k = 40, kc = document.createElement("canvas"); kc.width = kc.height = k; const kx = kc.getContext("2d"); kx.drawImage(mondFoto, 0, 0, k, k);
   const kd = kx.getImageData(0, 0, k, k); for(let i = 0; i < kd.data.length; i += 4){ let t = (kd.data[i+2] - kd.data[i] - 8) / 30; t = Math.max(0, Math.min(1, t)); t = t * t * (3 - 2 * t); kd.data[i] = kd.data[i+1] = kd.data[i+2] = 255; kd.data[i+3] = 255 * t; }
-  kx.putImageData(kd, 0, 0); const sc = document.createElement("canvas"); sc.width = sc.height = N; const sx = sc.getContext("2d"); sx.imageSmoothingQuality = "high"; sx.filter = "blur(6px)"; sx.drawImage(kc, 0, 0, N, N);
+  kx.putImageData(kd, 0, 0); const sc = document.createElement("canvas"); sc.width = sc.height = N; const sx = sc.getContext("2d"); sx.imageSmoothingQuality = "high"; sx.filter = "blur(13px)"; sx.drawImage(kc, 0, 0, N, N);
   const sd = sx.getImageData(0, 0, N, N).data;
   for(let i = 0; i < px.length; i += 4){ if(!px[i+3]) continue;
     const t = sd[i+3] / 255, L = (px[i] * .3 + px[i+1] * .59 + px[i+2] * .11);
@@ -271,7 +271,11 @@ function mondMalen(farbe){ // gemalter Mond von Gemini, an den Himmel angepasst
     let r = px[i] * .82 + L * .18, g = px[i+1] * .82 + L * .18, bl = px[i+2] * .82 + L * .18; r = r * .95 + 40; g = g * .95 + 36; bl = bl * .95 + 26;
     // Nachtseite: Himmelsfarbe mit einem Hauch der Struktur
     const f = .9 + (L - 90) / 400, dr = farbe[0] * f, dg = farbe[1] * f, db = farbe[2] * f;
-    px[i] = r * (1 - t) + dr * t; px[i+1] = g * (1 - t) + dg * t; px[i+2] = bl * (1 - t) + db * t; }
+    r = r * .72 + 255 * .28; g = g * .72 + 246 * .28; bl = bl * .72 + 226 * .28;   // Tagseite cremiger, weniger Kontrast
+    px[i] = r * (1 - t) + dr * t; px[i+1] = g * (1 - t) + dg * t; px[i+2] = bl * (1 - t) + db * t;
+    // Rand weich auslaufen lassen, damit er nicht wie ausgeschnitten wirkt
+    const p = i / 4, xx = p % N - N / 2 + .5, yy = (p / N | 0) - N / 2 + .5, rr = Math.hypot(xx, yy) / (N / 2), e = Math.max(0, Math.min(1, (1 - rr) / .05));
+    px[i+3] = px[i+3] * e * e * (3 - 2 * e) * .96; }
   m.putImageData(id, 0, 0); return cv;
 }
 function himmelFarbe(px, py){ // mittlere Farbe des gemalten Himmels rund um den Mond, ohne die hellen Sterne
@@ -283,7 +287,7 @@ function himmelFarbe(px, py){ // mittlere Farbe des gemalten Himmels rund um den
   return [0, 1, 2].map(k => m.reduce((s, p) => s + p[k], 0) / m.length); }
 function mond(px, py){ if(!mondBild){ if(!bild.complete || !bild.naturalWidth || !mondFoto.complete || !mondFoto.naturalWidth) return; const f = himmelFarbe(px, py), q = .9 / 6, al = q < .3 ? .32 + (.12 - .32) * q / .3 : .12; mondBild = mondMalen([f[0] + 255 * al * .3, f[1] + 236 * al * .3, f[2] + 203 * al * .3].map(v => Math.min(255, v))); }
   const [a, b] = P(px, py), r = .027 * S(), d = r * 2;
-  const gl = x.createRadialGradient(a - r * .4, b, r * .5, a - r * .4, b, r * 6); gl.addColorStop(0, "rgba(255,238,205,.32)"); gl.addColorStop(.3, "rgba(255,232,200,.12)"); gl.addColorStop(1, "rgba(255,230,200,0)");
+  const gl = x.createRadialGradient(a - r * .4, b, r * .5, a - r * .4, b, r * 6); gl.addColorStop(0, "rgba(255,240,212,.36)"); gl.addColorStop(.32, "rgba(255,234,204,.14)"); gl.addColorStop(1, "rgba(255,230,200,0)");
   x.fillStyle = gl; x.beginPath(); x.arc(a - r * .4, b, r * 6, 0, 6.283); x.fill();
   x.drawImage(mondBild, a - d / 2, b - d / 2, d, d); }
 function zeichne(t){
@@ -321,7 +325,7 @@ function sternFokus(i){ const s = stern(HIMMEL.order[i][1]); if(!s) return; cons
 /* Teleskop: in den Himmel zoomen */
 /* Teleskop: Übergangsvideo, danach übernimmt der echte Himmel */
 function himmelStart(ausVideo){
-  himmelAn = true; himmelGroesse(); musikAn();
+  himmelAn = true; himmelGroesse();
   const rand = himmelEl.querySelector(".rand");
   // nach dem Video ist der Blick schon offen, ohne Video öffnet er sich rund von der Mitte
   rand.style.setProperty("--r", ausVideo ? "80vmax" : "0vmax");
@@ -341,31 +345,33 @@ function himmelStart(ausVideo){
     setTimeout(()=>{ if(himmelAn){ info.classList.add("lang"); zeigeInfo("Jetzt, wo der Advent vorbei ist, werden in den nächsten Wochen und Monaten ab und zu neue Sterne entdeckt.", "", false, 11000); } }, n > gesehen ? 8200 : 6000); }
 }
 function ohneVideo(){ document.getElementById("schwarz").classList.add("an"); setTimeout(()=>himmelStart(false), 750); }
-/* Musik im Raum: startet mit dem ersten Tippen, macht Platz für den Himmel und für Lieder auf der Sternkarte */
-let raumQ = null, raumG = null;
-function raumAn(){ if(!actx || !puffer.raum || himmelAn || intro.classList.contains("an")) return; const t = actx.currentTime;
-  if(!raumQ){ raumQ = actx.createBufferSource(); raumG = actx.createGain(); raumQ.buffer = puffer.raum; raumQ.loop = true; raumQ.loopStart = .06; raumQ.loopEnd = puffer.raum.duration - .06;
-    raumG.gain.setValueAtTime(0, t); raumQ.connect(raumG).connect(haupt); raumQ.start(t, .06); }
-  const ziel = !skAudio.paused ? 0 : TOENE.raum.laut; raumG.gain.cancelScheduledValues(t); raumG.gain.setValueAtTime(raumG.gain.value, t); raumG.gain.linearRampToValueAtTime(ziel, t + (ziel ? 3 : .8)); }
-function raumAus(dauer){ if(!raumQ) return; const t = actx.currentTime, q = raumQ; raumG.gain.cancelScheduledValues(t); raumG.gain.setValueAtTime(raumG.gain.value, t); raumG.gain.linearRampToValueAtTime(0, t + dauer / 1000); try{ q.stop(t + dauer / 1000 + .1); }catch(e){} raumQ = null; }
-function raumStarten(){ if(intro.classList.contains("an")) return; tonFreischalten(); tonBereit("raum").then(raumAn); }
-for(const ev of ["pointerdown", "touchend", "click"]) document.addEventListener(ev, () => { if(!raumQ && !himmelAn) raumStarten(); }, true);
-/* leise Hintergrundmusik im Himmel; wird leiser, sobald ein Lied läuft */
-let musikQ = null, musikG = null;
-function musikAn(){ if(!actx || !puffer.musik || !himmelAn) return; const t = actx.currentTime;
-  if(!musikQ){ musikQ = actx.createBufferSource(); musikG = actx.createGain(); musikQ.buffer = puffer.musik; musikQ.loop = true; musikQ.loopStart = .06; musikQ.loopEnd = puffer.musik.duration - .06;
-    musikG.gain.setValueAtTime(0, t); musikQ.connect(musikG).connect(haupt); musikQ.start(t, .06); }
-  const ziel = au && !au.paused ? 0 : TOENE.musik.laut; musikG.gain.cancelScheduledValues(t); musikG.gain.setValueAtTime(musikG.gain.value, t); musikG.gain.linearRampToValueAtTime(ziel, t + (ziel ? 3 : .8)); }
-function musikAus(){ if(!musikQ) return; const t = actx.currentTime, q = musikQ; musikG.gain.cancelScheduledValues(t); musikG.gain.setValueAtTime(musikG.gain.value, t); musikG.gain.linearRampToValueAtTime(0, t + 1.5); try{ q.stop(t + 1.6); }catch(e){} musikQ = null; }
+/* Klangwelt: Raummusik, Himmelsmusik und Grillen laufen als Schleifen und werden nur ineinander geblendet */
+const schleife = {};
+let ort = "raum";
+function schleifeHolen(k){ if(!actx || !puffer[k]) return null; if(schleife[k]) return schleife[k];
+  const q = actx.createBufferSource(), g = actx.createGain(); q.buffer = puffer[k]; q.loop = true; q.loopStart = .06; q.loopEnd = puffer[k].duration - .06;
+  g.gain.value = 0;
+  if(k === "grillen"){ const f = actx.createBiquadFilter(); f.type = "lowpass"; f.Q.value = .5; f.frequency.value = 1800; q.connect(f).connect(g); g.filter = f; }   // drinnen gedämpft wie durch Wände
+  else q.connect(g);
+  g.connect(haupt); q.start(actx.currentTime, .06); return schleife[k] = g; }
+function blende(g, ziel, sek){ if(!g) return; const t = actx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.setTargetAtTime(ziel, t, Math.max(.05, sek / 3)); }
+function stimmung(sek){ if(!actx) return; const introLaeuft = intro.classList.contains("an"), himmel = ort === "himmel";
+  const liedHimmel = typeof au !== "undefined" && !au.paused, liedKarte = typeof skAudio !== "undefined" && !skAudio.paused, lied = liedHimmel || liedKarte;
+  blende(schleifeHolen("raum"), introLaeuft || himmel || lied ? 0 : TOENE.raum.laut, sek);
+  blende(schleifeHolen("musik"), introLaeuft || !himmel || lied ? 0 : TOENE.musik.laut, sek);
+  const gr = schleifeHolen("grillen"); blende(gr, introLaeuft ? 0 : (himmel ? TOENE.grillen.himmel : TOENE.grillen.laut) * (lied ? .35 : 1), sek);
+  if(gr && gr.filter){ const t = actx.currentTime, f = gr.filter.frequency; f.cancelScheduledValues(t); f.setValueAtTime(f.value, t); f.setTargetAtTime(himmel ? 16000 : 1800, t, Math.max(.05, sek / 3)); } }
+function klangStarten(){ if(intro.classList.contains("an")) return; tonFreischalten(); ["raum", "musik", "grillen"].forEach(k => tonBereit(k).then(() => stimmung(3))); }
+for(const ev of ["pointerdown", "touchend", "click"]) document.addEventListener(ev, () => { if(!schleife.raum) klangStarten(); }, true);
 async function tonBereit(k){ // einzelnen Ton laden, falls er nicht schon vom Intro da ist
   if(!actx || puffer[k]) return; try{ const b = TOENE[k].roh ? TOENE[k].roh.slice(0) : await (await fetch(TOENE[k].src)).arrayBuffer(); puffer[k] = await new Promise((ok, nein) => { const p = actx.decodeAudioData(b, ok, nein); if(p && p.then) p.then(ok, nein); }); }catch(e){} }
 function insTeleskop(){
   if(!HIMMEL){ toast("Einen Moment, die Sterne laden noch …"); return; }
-  tonFreischalten(); raumAus(1500); tonBereit("klick").then(() => spielen("klick", 0)); tonBereit("glanz"); tonBereit("musik").then(musikAn);   // das Tippen aufs Teleskop schaltet den Ton frei
+  tonFreischalten(); tonBereit("klick").then(() => spielen("klick", 0)); tonBereit("glanz"); ort = "himmel"; klangStarten(); stimmung(2.5);   // das Tippen aufs Teleskop schaltet den Ton frei
   document.getElementById("hinweis").classList.add("weg");
   ohneVideo();
 }
-function rausAusTeleskop(){ musikAus(); setTimeout(raumAn, 50); himmelEl.classList.remove("an"); himmelAn = false; raum.style.transform = ""; info.classList.remove("an"); }
+function rausAusTeleskop(){ ort = "raum"; stimmung(2.5); himmelEl.classList.remove("an"); himmelAn = false; raum.style.transform = ""; info.classList.remove("an"); }
 document.getElementById("teleskop").addEventListener("click", insTeleskop);
 document.getElementById("zurueck").addEventListener("click", rausAusTeleskop);
 /* Ziehen, zoomen, Stern antippen */
@@ -399,7 +405,7 @@ const mmss = t => isFinite(t) ? Math.floor(t / 60) + ":" + String(Math.floor(t %
 function spielerZeigen(){ const d = au.duration, t = au.currentTime || 0; kFuell.style.width = (d ? t / d * 100 : 0) + "%";
   kZeit.textContent = d ? mmss(t) + " / " + mmss(d) : mmss(t); kKnopf.innerHTML = au.paused ? ICON_PLAY : ICON_PAUSE; kKnopf.setAttribute("aria-label", au.paused ? "Abspielen" : "Pause"); }
 ["timeupdate", "play", "pause", "loadedmetadata", "ended"].forEach(ev => au.addEventListener(ev, spielerZeigen));
-["play", "pause", "ended"].forEach(ev => au.addEventListener(ev, () => { if(musikQ) musikAn(); }));
+["play", "pause", "ended"].forEach(ev => au.addEventListener(ev, () => stimmung(au.paused ? 2.5 : .8)));
 kKnopf.addEventListener("click", () => { au.paused ? au.play().catch(()=>{}) : au.pause(); });
 function springen(e){ const r = kBalken.getBoundingClientRect(), p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); if(au.duration) au.currentTime = p * au.duration; spielerZeigen(); }
 kBalken.addEventListener("pointerdown", e => { springen(e); kBalken.setPointerCapture(e.pointerId); const mv = ev => springen(ev); kBalken.addEventListener("pointermove", mv); kBalken.addEventListener("pointerup", () => kBalken.removeEventListener("pointermove", mv), {once: true}); });
@@ -467,7 +473,7 @@ function skSpielen(i){ skWahl = i;
   const l = LIEDER[i]; if(l.song){ skAudio.src = "songs/" + l.song + ".mp3"; skAudio.play().catch(()=>{}); skLaeuft = i; } else { skLaeuft = -1; toast("Für diesen Stern gibt es noch kein Lied zum Abspielen"); }
   skMarkieren(); const li = skListe.querySelector(`li[data-i="${i}"]`); li && li.scrollIntoView({block: "nearest", behavior: "smooth"}); }
 skAudio.addEventListener("ended", () => { skLaeuft = -1; skMarkieren(); });
-["play", "pause", "ended"].forEach(ev => skAudio.addEventListener(ev, () => { if(raumQ) raumAn(); }));
+["play", "pause", "ended"].forEach(ev => skAudio.addEventListener(ev, () => stimmung(skAudio.paused ? 2.5 : .8)));
 skc.addEventListener("click", e => { if(!skc._P2) return; const r = skc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = -1, bd = 1e9;
   for(let i = 0; i < anzahl(); i++){ const q = stern(HIMMEL.order[i][1]); if(!q) continue; const [a, b] = skc._P2(q[0], q[1]), dd = Math.hypot(a - x, b - y); if(dd < bd){ bd = dd; best = i; } }
   if(best >= 0 && bd < 28) skSpielen(best); });
@@ -490,7 +496,7 @@ const introErzwungen = new URLSearchParams(location.search).has("intro");
 let introSchon = false; try{ introSchon = !!localStorage.getItem("stw-intro"); }catch(e){}
 let I = null;
 /* Töne fürs Intro. bei: Zeitpunkt in ms ab Start, so dass der lauteste Moment zum Bild passt */
-const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .16}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .3}, aufheben: {src: "sounds/aufheben-3eea520a.mp3", laut: .85}, flug: {src: "sounds/flug-3e404fd9.mp3", laut: .8}, raum: {src: "sounds/raum-5140b411.mp3", laut: .5}, klick: {src: "sounds/klick-ae67f5d8.mp3", laut: .9}, musik: {src: "sounds/musik-82ad21a2.mp3", laut: .5}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
+const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .16}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .3}, aufheben: {src: "sounds/aufheben-3eea520a.mp3", laut: .85}, flug: {src: "sounds/flug-3e404fd9.mp3", laut: .8}, raum: {src: "sounds/raum-5140b411.mp3", laut: .5}, klick: {src: "sounds/klick-ae67f5d8.mp3", laut: .9}, musik: {src: "sounds/musik-c20d06d6.mp3", laut: .5}, grillen: {src: "sounds/grillen-4481466c.mp3", laut: .3, himmel: .5}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
 fetch(TOENE.klick.src).then(r => r.arrayBuffer()).then(b => { TOENE.klick.roh = b; }).catch(()=>{});   // Klick vorab holen
 let actx = null, haupt = null; const puffer = {}; const LAUTSTAERKE = .4; // Gesamtlautstärke aller Intro Töne
 function toeneLaden(){ for(const k in TOENE) fetch(TOENE[k].src).then(r => r.arrayBuffer()).then(b => { TOENE[k].roh = b; }).catch(()=>{}); }
@@ -690,7 +696,7 @@ function introEnde(sofort){
     else { // ganz klein geworden: ein letztes kurzes Funkeln, dann ist er Teil des Himmels
       const q = Math.min(1, (now - t0 - 4400) / 700), z = Math.sin(q * Math.PI);
       if(q < 1) kugelLicht(fx, ziel[0], ziel[1], .5 + 1.2 * z, .6 * z);
-      if(q >= 1 && !fl.length){ fx.clearRect(0, 0, innerWidth, innerHeight); text("Und weg ist er. Wahnsinn!"); tonBereit("raum").then(raumAn); setTimeout(()=>{ text(""); const h = document.getElementById("hinweis"); h.textContent = "Schau mal durchs Teleskop ✨"; h.classList.remove("weg"); setTimeout(()=>h.classList.add("weg"), 8000); }, 4500); return; } }
+      if(q >= 1 && !fl.length){ fx.clearRect(0, 0, innerWidth, innerHeight); text("Und weg ist er. Wahnsinn!"); klangStarten(); setTimeout(()=>{ text(""); const h = document.getElementById("hinweis"); h.textContent = "Schau mal durchs Teleskop ✨"; h.classList.remove("weg"); setTimeout(()=>h.classList.add("weg"), 8000); }, 4500); return; } }
     requestAnimationFrame(fliege); })(t0);
 }
 addEventListener("resize", introGroesse);
