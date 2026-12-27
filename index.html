@@ -59,6 +59,8 @@ body.nacht #lichter{opacity:0}
   filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
 #karte h2{margin:4px 0 6px;font-family:"Cormorant",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(2rem,6vw,2.6rem);line-height:1.1;color:#fff6e4;text-shadow:0 0 16px rgba(255,214,150,.35)}
 #karte .stern{font-family:"Cormorant",Georgia,serif;font-size:1.05rem;letter-spacing:.18em;text-transform:uppercase;color:#e2c48a;opacity:.9}
+#karte .bayer{font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:1.05rem;letter-spacing:.06em;color:#e2c48a;opacity:.8;margin-top:-2px}
+#karte .bayer:empty{display:none}
 #karte .notiz{font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:1.3rem;line-height:1.35;margin:8px 0 4px;color:rgba(255,246,228,.88)}
 #karte .notiz:empty{display:none}
 #karte audio{display:none}
@@ -137,7 +139,7 @@ body.nacht #lichter{opacity:0}
 <div id="himmel"><canvas id="c"></canvas><div class="rand"></div></div>
 <button class="knopf" id="zurueck">← Sternwarte</button>
 <div id="sterninfo"><b></b><span></span></div>
-<div id="karte" role="dialog" aria-modal="true"><div class="inhalt"><button class="zu" aria-label="Schließen">✕</button><div class="stern"></div><h2></h2><div class="notiz"></div><audio preload="none"></audio><div class="spieler"><button class="knopfs" aria-label="Abspielen"></button><div class="balken"><i><b></b></i></div><span class="zeit">0:00</span></div></div></div>
+<div id="karte" role="dialog" aria-modal="true"><div class="inhalt"><button class="zu" aria-label="Schließen">✕</button><div class="stern"></div><h2></h2><div class="bayer"></div><div class="notiz"></div><audio preload="none"></audio><div class="spieler"><button class="knopfs" aria-label="Abspielen"></button><div class="balken"><i><b></b></i></div><span class="zeit">0:00</span></div></div></div>
 <div id="toast"></div>
 <div id="sk" role="dialog" aria-modal="true" aria-label="Sternkarte"><div class="blatt"><button class="zu" aria-label="Schließen">✕</button>
   <div class="karte"><h2>Sternkarte</h2><div class="zahl"></div><canvas></canvas></div>
@@ -346,20 +348,26 @@ function himmelStart(ausVideo){
 }
 function ohneVideo(){ document.getElementById("schwarz").classList.add("an"); setTimeout(()=>himmelStart(false), 750); }
 /* Klangwelt: Raummusik, Himmelsmusik und Grillen laufen als Schleifen und werden nur ineinander geblendet */
+/* Endlosschleife ohne Knacken: jede Runde wird über 0,12 s in die nächste überblendet,
+   so passt die Naht unabhängig davon, wie der mp3 Encoder Anfang und Ende verschoben hat */
+function loopQuelle(buf, ziel, ab){ const X = .12, A = .06, seg = buf.duration - .12; let t = ab || actx.currentTime + .02, aktiv = true; const quellen = [];
+  function plan(){ if(!aktiv) return; while(t < actx.currentTime + 12){ const q = actx.createBufferSource(), gg = actx.createGain(); q.buffer = buf; q.connect(gg).connect(ziel);
+      gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(1, t + X); gg.gain.setValueAtTime(1, t + seg - X); gg.gain.linearRampToValueAtTime(0, t + seg);
+      q.start(t, A, seg); quellen.push(q); q.onended = () => { const i = quellen.indexOf(q); if(i >= 0) quellen.splice(i, 1); }; t += seg - X; } }
+  plan(); const iv = setInterval(plan, 2000);
+  return {stop(bei){ aktiv = false; clearInterval(iv); quellen.forEach(q => { try{ q.stop(bei); }catch(e){} }); }}; }
 const schleife = {};
 let ort = "raum";
 function schleifeHolen(k){ if(!actx || !puffer[k]) return null; if(schleife[k]) return schleife[k];
-  const q = actx.createBufferSource(), g = actx.createGain(); q.buffer = puffer[k]; q.loop = true; q.loopStart = .06; q.loopEnd = puffer[k].duration - .06;
-  g.gain.value = 0;
-  if(k === "grillen"){ const f = actx.createBiquadFilter(); f.type = "lowpass"; f.Q.value = .5; f.frequency.value = 1800; q.connect(f).connect(g); g.filter = f; }   // drinnen gedämpft wie durch Wände
-  else q.connect(g);
-  g.connect(haupt); q.start(actx.currentTime, .06); return schleife[k] = g; }
+  const g = actx.createGain(); g.gain.value = 0; let ein = g;
+  if(k === "grillen"){ const f = actx.createBiquadFilter(); f.type = "lowpass"; f.Q.value = .5; f.frequency.value = 1800; f.connect(g); g.filter = f; ein = f; }   // drinnen gedämpft wie durch Wände
+  g.connect(haupt); g.loop = loopQuelle(puffer[k], ein); return schleife[k] = g; }
 function blende(g, ziel, sek){ if(!g) return; const t = actx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.setTargetAtTime(ziel, t, Math.max(.05, sek / 3)); }
 function stimmung(sek){ if(!actx) return; const introLaeuft = intro.classList.contains("an"), himmel = ort === "himmel";
   const liedHimmel = typeof au !== "undefined" && !au.paused, liedKarte = typeof skAudio !== "undefined" && !skAudio.paused, lied = liedHimmel || liedKarte;
   blende(schleifeHolen("raum"), introLaeuft || himmel || lied ? 0 : TOENE.raum.laut, sek);
   blende(schleifeHolen("musik"), introLaeuft || !himmel || lied ? 0 : TOENE.musik.laut, sek);
-  const gr = schleifeHolen("grillen"); blende(gr, introLaeuft ? 0 : (himmel ? TOENE.grillen.himmel : TOENE.grillen.laut) * (lied ? .35 : 1), sek);
+  const gr = schleifeHolen("grillen"); blende(gr, introLaeuft || lied ? 0 : (himmel ? TOENE.grillen.himmel : TOENE.grillen.laut), sek);
   if(gr && gr.filter){ const t = actx.currentTime, f = gr.filter.frequency; f.cancelScheduledValues(t); f.setValueAtTime(f.value, t); f.setTargetAtTime(himmel ? 16000 : 1800, t, Math.max(.05, sek / 3)); } }
 function klangStarten(){ if(intro.classList.contains("an")) return; tonFreischalten(); ["raum", "musik", "grillen"].forEach(k => tonBereit(k).then(() => stimmung(3))); }
 for(const ev of ["pointerdown", "touchend", "click"]) document.addEventListener(ev, () => { if(!schleife.raum) klangStarten(); }, true);
@@ -389,10 +397,16 @@ c.addEventListener("pointerup", e => { pts.delete(e.pointerId); pinch0 = null; i
 c.addEventListener("pointercancel", e => { pts.delete(e.pointerId); pinch0 = null; });
 c.addEventListener("wheel", e => { view.z *= Math.exp(-e.deltaY * .0015); begrenzen(); }, {passive: true});
 const karte = document.getElementById("karte"), au = karte.querySelector("audio");
+/* wissenschaftliche Namen (Bayer-Bezeichnung) der Liedsterne */
+const BAYER = {Betelgeuse: "α Orionis", Rigel: "β Orionis", Bellatrix: "γ Orionis", Saiph: "κ Orionis", Alnitak: "ζ Orionis", Alnilam: "ε Orionis", Mintaka: "δ Orionis", Meissa: "λ Orionis",
+  Aldebaran: "α Tauri", Elnath: "β Tauri", Ain: "ε Tauri", Alcyone: "η Tauri", Capella: "α Aurigae", Menkalinan: "β Aurigae", Hassaleh: "ι Aurigae",
+  Pollux: "β Geminorum", Castor: "α Geminorum", Alhena: "γ Geminorum", Mirfak: "α Persei", Algol: "β Persei", Hamal: "α Arietis", Sheratan: "β Arietis",
+  Mirach: "β Andromedae", Almach: "γ Andromedae", Alpheratz: "α Andromedae", Procyon: "α Canis Minoris"};
 function oeffne(i){ const l = LIEDER[i]; wahl = i;
   const inh = karte.querySelector(".inhalt"); inh.classList.toggle("eigen", !!l.karte); inh.style.backgroundImage = l.karte ? `url(bilder/obs/${l.karte}.webp)` : "";
   karte.querySelector(".stern").textContent = "Stern " + (i + 1) + " · " + HIMMEL.order[i][0];
   karte.querySelector("h2").textContent = l.titel || "";
+  karte.querySelector(".bayer").textContent = BAYER[HIMMEL.order[i][0]] || "";
   karte.querySelector(".notiz").textContent = l.notiz || "";
   const sp = karte.querySelector(".spieler");
   if(l.song){ sp.classList.remove("weg"); au.src = "songs/" + l.song + ".mp3"; } else { sp.classList.add("weg"); au.removeAttribute("src"); }
@@ -464,7 +478,7 @@ function skListeBauen(){
   if(!n){ const p = document.createElement("div"); p.className = "leer"; p.textContent = "Noch kein Stern entdeckt"; skListe.before(p); return; }
   for(let i = 0; i < n; i++){ const l = LIEDER[i], li = document.createElement("li"); li.dataset.i = i;
     li.innerHTML = `<span class="nr">${i + 1}</span><span class="t"><b></b><small></small></span><span class="spiel"></span>`;
-    li.querySelector("b").textContent = l.titel || ""; li.querySelector("small").textContent = HIMMEL.order[i][0];
+    li.querySelector("b").textContent = l.titel || ""; li.querySelector("small").textContent = HIMMEL.order[i][0] + (BAYER[HIMMEL.order[i][0]] ? " · " + BAYER[HIMMEL.order[i][0]] : "");
     li.addEventListener("click", () => skSpielen(i)); skListe.appendChild(li); }
 }
 function skMarkieren(){ skListe.querySelectorAll("li").forEach(li => { const i = +li.dataset.i; li.classList.toggle("wahl", i === skWahl); li.classList.toggle("laeuft", i === skLaeuft); li.querySelector(".spiel").innerHTML = i === skLaeuft ? ICON_PAUSE : ICON_PLAY; }); }
@@ -496,17 +510,16 @@ const introErzwungen = new URLSearchParams(location.search).has("intro");
 let introSchon = false; try{ introSchon = !!localStorage.getItem("stw-intro"); }catch(e){}
 let I = null;
 /* Töne fürs Intro. bei: Zeitpunkt in ms ab Start, so dass der lauteste Moment zum Bild passt */
-const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .16}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .3}, aufheben: {src: "sounds/aufheben-3eea520a.mp3", laut: .85}, flug: {src: "sounds/flug-3e404fd9.mp3", laut: .8}, raum: {src: "sounds/raum-5140b411.mp3", laut: .5}, klick: {src: "sounds/klick-ae67f5d8.mp3", laut: .9}, musik: {src: "sounds/musik-c20d06d6.mp3", laut: .5}, grillen: {src: "sounds/grillen-6fcb41e6.mp3", laut: .3, himmel: .5}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
+const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .16}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .3}, aufheben: {src: "sounds/aufheben-3eea520a.mp3", laut: .85}, flug: {src: "sounds/flug-3e404fd9.mp3", laut: .8}, raum: {src: "sounds/raum-5140b411.mp3", laut: .5}, klick: {src: "sounds/klick-ae67f5d8.mp3", laut: .9}, musik: {src: "sounds/musik-c20d06d6.mp3", laut: .5}, grillen: {src: "sounds/grillen-6fcb41e6.mp3", laut: .3, himmel: .34}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
 fetch(TOENE.klick.src).then(r => r.arrayBuffer()).then(b => { TOENE.klick.roh = b; }).catch(()=>{});   // Klick vorab holen
 let actx = null, haupt = null; const puffer = {}; const LAUTSTAERKE = .4; // Gesamtlautstärke aller Intro Töne
 function toeneLaden(){ for(const k in TOENE) fetch(TOENE[k].src).then(r => r.arrayBuffer()).then(b => { TOENE[k].roh = b; }).catch(()=>{}); }
 function spielen(k, spaeter){ if(!actx || !puffer[k]) return; const q = actx.createBufferSource(), g = actx.createGain(); g.gain.value = TOENE[k].laut; q.buffer = puffer[k]; q.connect(g).connect(haupt); q.start(actx.currentTime + (spaeter || 0) / 1000); }
 const schleifen = {};
-function schleifeAn(k, spaeter, ein){ if(!actx || !puffer[k]) return; const q = actx.createBufferSource(), g = actx.createGain(), t = actx.currentTime + spaeter / 1000;
-  q.buffer = puffer[k]; q.loop = true; q.loopStart = .06; q.loopEnd = puffer[k].duration - .06;   // ohne die kleine Lücke am Anfang einer mp3
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(TOENE[k].laut, t + ein / 1000); q.connect(g).connect(haupt); q.start(t, .06); schleifen[k] = g; }
+function schleifeAn(k, spaeter, ein){ if(!actx || !puffer[k]) return; const g = actx.createGain(), t = actx.currentTime + spaeter / 1000;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(TOENE[k].laut, t + ein / 1000); g.connect(haupt); g.loop = loopQuelle(puffer[k], g, t); schleifen[k] = g; }
 function schleifenAus(spaeter, dauer){ if(!actx) return; const t = actx.currentTime + spaeter / 1000;
-  for(const k in schleifen){ const g = schleifen[k].gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + dauer / 1000); } }
+  for(const k in schleifen){ const g = schleifen[k].gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + dauer / 1000); schleifen[k].loop.stop(t + dauer / 1000 + .1); delete schleifen[k]; } }
 let stille = null;
 function tonFreischalten(){ // muss direkt im Tippen passieren, sonst bleibt das iPhone stumm
   // iPhone: Webtöne als Medien abspielen, damit der Lautlos-Schalter sie nicht stummschaltet (iOS 17 und neuer)
