@@ -70,7 +70,11 @@ body.nacht #lichter{opacity:0}
 #karte .balken b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;background:linear-gradient(90deg,#c9a55e,#f3dca8)}
 #karte .balken b::after{content:"";position:absolute;right:-6px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#fff3d6;box-shadow:0 0 8px rgba(255,226,160,.8)}
 #karte .zeit{flex:none;min-width:4.6em;text-align:right;font-family:"Cormorant",Georgia,serif;font-size:1.05rem;color:rgba(243,220,168,.85);font-variant-numeric:tabular-nums}
-@media (max-width:520px){#karte{padding:12px}#karte .inhalt{border-width:44px 40px;border-image-width:44px 40px;min-height:0}#karte .stern{font-size:.92rem;letter-spacing:.1em}#karte .zu{right:-26px !important;top:-34px !important}}
+/* Lied mit eigener Karte: das ganze Bild in seinem Seitenverhältnis, Text im freien Himmel oben */
+#karte .inhalt.eigen{border:0;border-image:none;aspect-ratio:3/2;min-height:0;width:min(640px,100%);background:center/100% 100% no-repeat;padding:6% 12% 20%;justify-content:center}
+#karte .inhalt.eigen .zu{right:3.2%;top:3.5%}
+@media (max-width:520px){#karte .inhalt.eigen{padding:5% 10% 17%}#karte .inhalt.eigen h2{font-size:1.75rem;margin:2px 0}#karte .inhalt.eigen .spieler{margin-top:8px;gap:10px}#karte .inhalt.eigen .knopfs{width:38px;height:38px}#karte .inhalt.eigen .stern{font-size:.8rem}}
+@media (max-width:520px){#karte{padding:12px}#karte .inhalt:not(.eigen){border-width:44px 40px;border-image-width:44px 40px;min-height:0}#karte .stern{font-size:.92rem;letter-spacing:.1em}#karte .inhalt:not(.eigen) .zu{right:-26px;top:-34px}}
 #karte .zu{position:absolute;z-index:2;right:-40px;top:-46px;border:0;background:none;color:#f3dca8;font-size:1.4rem;cursor:pointer;padding:8px}
 #toast{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;transition:.4s;padding:9px 16px;border-radius:999px;background:rgba(30,20,26,.75);font-size:1.05rem;z-index:12;pointer-events:none;white-space:nowrap}
 #toast.an{opacity:1;transform:translate(-50%,0)}
@@ -371,7 +375,7 @@ c.addEventListener("pointercancel", e => { pts.delete(e.pointerId); pinch0 = nul
 c.addEventListener("wheel", e => { view.z *= Math.exp(-e.deltaY * .0015); begrenzen(); }, {passive: true});
 const karte = document.getElementById("karte"), au = karte.querySelector("audio");
 function oeffne(i){ const l = LIEDER[i]; wahl = i;
-  karte.querySelector(".inhalt").style.borderImageSource = l.karte ? `url(bilder/obs/${l.karte}.webp)` : "";
+  const inh = karte.querySelector(".inhalt"); inh.classList.toggle("eigen", !!l.karte); inh.style.backgroundImage = l.karte ? `url(bilder/obs/${l.karte}.webp)` : "";
   karte.querySelector(".stern").textContent = "Stern " + (i + 1) + " · " + HIMMEL.order[i][0];
   karte.querySelector("h2").textContent = l.titel || "";
   karte.querySelector(".notiz").textContent = l.notiz || "";
