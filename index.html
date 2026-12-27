@@ -619,7 +619,7 @@ nForm.addEventListener("submit", async e => { e.preventDefault();
   const daten = new URLSearchParams(); daten.append("entry.929751724", w.slice(0, 400)); if(nName.value.trim()) daten.append("entry.1327104214", nName.value.trim().slice(0, 40));
   try{ await fetch(FORMULAR, {method: "POST", mode: "no-cors", body: daten});   // Antwort ist absichtlich nicht lesbar, ankommen tut es trotzdem
     try{ localStorage.setItem("stw-wunsch", Date.now()); }catch(err){}
-    nWunsch.value = ""; NOTIZ.classList.add("fertig"); setTimeout(notizZu, 3200);
+    nWunsch.value = ""; NOTIZ.classList.add("fertig"); spielen("glanz", 150); setTimeout(notizZu, 3200);
   }catch(err){ toast("Hat nicht geklappt, bitte nochmal versuchen"); }
   nKnopf.disabled = false; nKnopf.textContent = "Wunsch abschicken"; });
 
@@ -635,6 +635,14 @@ for(const feld of [nWunsch, nName]){
   feld.addEventListener("focus", () => { tonFreischalten(); tonBereit("feder"); });
   feld.addEventListener("input", e => { if(e.inputType && e.inputType.startsWith("delete")) return; federSchreiben(); });
 }
+
+/* Siegel: weicher Stempel-Plumps, direkt im Code erzeugt (tiefer Ton plus gedämpftes Knistern) */
+function siegelPlumps(){ if(!actx) return; const t = actx.currentTime + .01;
+  const o = actx.createOscillator(), og = actx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(55, t + .14);
+  og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(.9, t + .006); og.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(og).connect(haupt); o.start(t); o.stop(t + .25);
+  const n = Math.round(actx.sampleRate * .09), b = actx.createBuffer(1, n, actx.sampleRate), d = b.getChannelData(0); for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const q = actx.createBufferSource(), f = actx.createBiquadFilter(), ng = actx.createGain(); q.buffer = b; f.type = "lowpass"; f.frequency.value = 900; ng.gain.value = .35; q.connect(f).connect(ng).connect(haupt); q.start(t); }
+NOTIZ.querySelector(".senden").addEventListener("pointerdown", () => { tonFreischalten(); siegelPlumps(); tonBereit("glanz"); });
 
 /* ===== Download und Spotify, wie im Adventskalender ===== */
 const istIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
