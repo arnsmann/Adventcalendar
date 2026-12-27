@@ -34,7 +34,7 @@ body.nacht #lichter{opacity:0}
 .knopf{position:fixed;z-index:6;border:0;border-radius:999px;padding:9px 16px;background:rgba(30,20,26,.62);color:var(--creme);font-family:var(--hand);font-size:1.05rem;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #zurueck{left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));display:none}
 #himmel.an ~ #zurueck{display:block}
-#sterninfo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;text-shadow:0 1px 8px #000;transition:opacity .8s;opacity:0;z-index:6}
+#sterninfo{position:fixed;left:50%;width:min(92vw,560px);transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;text-shadow:0 1px 8px #000;transition:opacity .8s;opacity:0;z-index:6}
 #sterninfo.an{opacity:1}
 #sterninfo b{display:block;font-family:var(--titel);font-weight:400;font-size:1.7rem}
 #sterninfo span{font-size:1rem;opacity:.8}
@@ -255,7 +255,7 @@ function zeichne(t){
 }
 requestAnimationFrame(zeichne);
 const info = document.getElementById("sterninfo");
-function zeigeInfo(b, s){ info.querySelector("b").textContent = b; info.querySelector("span").textContent = s; info.classList.add("an"); clearTimeout(info._t); info._t = setTimeout(()=>info.classList.remove("an"), 4200); }
+function zeigeInfo(b, s, bleibt){ info.querySelector("b").textContent = b; info.querySelector("span").textContent = s; info.classList.add("an"); clearTimeout(info._t); if(!bleibt) info._t = setTimeout(()=>info.classList.remove("an"), 4200); }
 function sternFokus(i){ const s = stern(HIMMEL.order[i][1]); if(!s) return; const a = {...view}, t0 = performance.now();
   (function f(t){ const p = Math.min(1, (t - t0) / 1200), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; view.cx = a.cx + (s[0] - a.cx) * e; view.cy = a.cy + (s[1] - a.cy) * e; begrenzen(); if(p < 1) requestAnimationFrame(f); })(t0); }
 /* Teleskop: in den Himmel zoomen */
@@ -271,10 +271,10 @@ function himmelStart(ausVideo){
   let gesehen = 0; try{ gesehen = +localStorage.getItem("stw-gesehen") || 0; }catch(e){}
   const n = anzahl();
   if(n > gesehen){ const i = n - 1, s = stern(HIMMEL.order[i][1]); sternFokus(i);
-    setTimeout(()=>{ sternschnuppe = {i, x0: s[0] - .35, y0: s[1] - .4, x1: s[0], y1: s[1], t0: performance.now()}; setTimeout(()=>zeigeInfo("Ein neuer Stern!", (LIEDER[i].titel || "") + " · tippen zum Anhören"), 1700); }, 1300);
+    setTimeout(()=>{ sternschnuppe = {i, x0: s[0] - .35, y0: s[1] - .4, x1: s[0], y1: s[1], t0: performance.now()}; setTimeout(()=>zeigeInfo("Ein neuer Stern entdeckt!", (LIEDER[i].titel || "") + " · tipp ihn an zum Anhören"), 1700); }, 1300);
     if(!demo) try{ localStorage.setItem("stw-gesehen", n); }catch(e){} }
-  else if(n === 0) setTimeout(()=>zeigeInfo("Noch leuchtet hier nichts", "Bald fällt der erste Stern"), 1200);
-  else setTimeout(()=>zeigeInfo(n + (n === 1 ? " Stern leuchtet" : " Sterne leuchten"), "Tipp einen an"), 1200);
+  else if(n === 0) setTimeout(()=>zeigeInfo("Noch kein Stern entdeckt", "Mit jedem neuen Lied wird hier ein neuer Stern entdeckt", true), 1200);
+  else setTimeout(()=>zeigeInfo(n + (n === 1 ? " Stern entdeckt" : " Sterne entdeckt"), "Tipp einen an, um sein Lied zu hören"), 1200);
 }
 function ohneVideo(){ document.getElementById("schwarz").classList.add("an"); setTimeout(()=>himmelStart(false), 750); }
 function insTeleskop(){
@@ -296,7 +296,7 @@ c.addEventListener("pointermove", e => { if(!pts.has(e.pointerId)) return; const
 c.addEventListener("pointerup", e => { pts.delete(e.pointerId); pinch0 = null; if(bewegt > 8) return;
   let best = -1, bd = 1e9; HIMMEL.order.forEach(([nm, id], i) => { const s = stern(id); if(!s) return; const [a, b] = P(s[0], s[1]), d = Math.hypot(a - e.clientX, b - e.clientY); if(d < bd){ bd = d; best = i; } });
   if(best < 0 || bd > 32) return;
-  if(best < anzahl()) oeffne(best); else toast("Dieser Stern wartet noch auf sein Lied ✨"); });
+  if(best < anzahl()) oeffne(best); else toast("Dieser Stern ist noch nicht entdeckt ✨"); });
 c.addEventListener("pointercancel", e => { pts.delete(e.pointerId); pinch0 = null; });
 c.addEventListener("wheel", e => { view.z *= Math.exp(-e.deltaY * .0015); begrenzen(); }, {passive: true});
 const karte = document.getElementById("karte"), au = karte.querySelector("audio");
