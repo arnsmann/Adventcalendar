@@ -53,12 +53,25 @@ body.nacht #lichter{opacity:0}
 /* Karte zum Song */
 #karte{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,4,12,.55);z-index:10;padding:20px}
 #karte.an{display:flex}
-#karte .inhalt{position:relative;width:min(460px,100%);padding:26px 24px 22px;border-radius:22px;background:linear-gradient(160deg,rgba(40,34,70,.96),rgba(22,18,40,.96));box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 0 0 1px rgba(246,195,204,.18);text-align:center}
-#karte h2{margin:2px 0 4px;font-family:var(--titel);font-weight:400;font-size:2.1rem;line-height:1.1}
-#karte .stern{padding:0 30px;font-size:1rem;opacity:.7;letter-spacing:.03em}
-#karte .notiz{font-size:1.35rem;line-height:1.35;margin:14px 0 16px}
-#karte audio{width:100%}
-#karte .zu{position:absolute;z-index:2;right:10px;top:8px;border:0;background:none;color:var(--creme);font-size:1.5rem;cursor:pointer;padding:6px}
+#karte .inhalt{position:relative;width:min(540px,100%);min-height:min(330px,62vw);padding:40px 46px 36px;display:flex;flex-direction:column;justify-content:center;text-align:center;
+  border:solid transparent;border-width:64px 66px;border-image:url(bilder/obs/liedkarte-34e9804d.webp) 205 210 fill / 64px 66px stretch;padding:0 6px;box-sizing:border-box;
+  filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
+#karte h2{margin:4px 0 6px;font-family:"Cormorant",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(2rem,6vw,2.6rem);line-height:1.1;color:#fff6e4;text-shadow:0 0 16px rgba(255,214,150,.35)}
+#karte .stern{font-family:"Cormorant",Georgia,serif;font-size:1.05rem;letter-spacing:.18em;text-transform:uppercase;color:#e2c48a;opacity:.9}
+#karte .notiz{font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:1.3rem;line-height:1.35;margin:8px 0 4px;color:rgba(255,246,228,.88)}
+#karte .notiz:empty{display:none}
+#karte audio{display:none}
+#karte .spieler{display:flex;align-items:center;gap:14px;margin-top:18px}
+#karte .spieler.weg{display:none}
+#karte .knopfs{flex:none;width:48px;height:48px;border-radius:50%;border:1.5px solid #d9b871;background:rgba(217,184,113,.12);color:#f3dca8;font-size:1.05rem;cursor:pointer;display:grid;place-items:center;transition:background .2s}
+#karte .knopfs:hover{background:rgba(217,184,113,.25)}
+#karte .balken{flex:1;height:22px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+#karte .balken i{position:relative;display:block;width:100%;height:3px;border-radius:2px;background:rgba(243,220,168,.25)}
+#karte .balken b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;background:linear-gradient(90deg,#c9a55e,#f3dca8)}
+#karte .balken b::after{content:"";position:absolute;right:-6px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#fff3d6;box-shadow:0 0 8px rgba(255,226,160,.8)}
+#karte .zeit{flex:none;min-width:4.6em;text-align:right;font-family:"Cormorant",Georgia,serif;font-size:1.05rem;color:rgba(243,220,168,.85);font-variant-numeric:tabular-nums}
+@media (max-width:520px){#karte{padding:12px}#karte .inhalt{border-width:44px 40px;border-image-width:44px 40px;min-height:0}#karte .stern{font-size:.92rem;letter-spacing:.1em}#karte .zu{right:-26px !important;top:-34px !important}}
+#karte .zu{position:absolute;z-index:2;right:-40px;top:-46px;border:0;background:none;color:#f3dca8;font-size:1.4rem;cursor:pointer;padding:8px}
 #toast{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;transition:.4s;padding:9px 16px;border-radius:999px;background:rgba(30,20,26,.75);font-size:1.05rem;z-index:12;pointer-events:none;white-space:nowrap}
 #toast.an{opacity:1;transform:translate(-50%,0)}
 /* Intro: der Stern kracht ins Treppenhaus */
@@ -121,7 +134,7 @@ body.nacht #lichter{opacity:0}
 <div id="himmel"><canvas id="c"></canvas><div class="rand"></div></div>
 <button class="knopf" id="zurueck">← Sternwarte</button>
 <div id="sterninfo"><b></b><span></span></div>
-<div id="karte" role="dialog" aria-modal="true"><div class="inhalt"><button class="zu" aria-label="Schließen">✕</button><div class="stern"></div><h2></h2><div class="notiz"></div><audio controls preload="none"></audio></div></div>
+<div id="karte" role="dialog" aria-modal="true"><div class="inhalt"><button class="zu" aria-label="Schließen">✕</button><div class="stern"></div><h2></h2><div class="notiz"></div><audio preload="none"></audio><div class="spieler"><button class="knopfs" aria-label="Abspielen">▶</button><div class="balken"><i><b></b></i></div><span class="zeit">0:00</span></div></div></div>
 <div id="toast"></div>
 <div id="sk" role="dialog" aria-modal="true" aria-label="Sternkarte"><div class="blatt"><button class="zu" aria-label="Schließen">✕</button>
   <div class="karte"><h2>Sternkarte</h2><div class="zahl"></div><canvas></canvas></div>
@@ -358,12 +371,24 @@ c.addEventListener("pointercancel", e => { pts.delete(e.pointerId); pinch0 = nul
 c.addEventListener("wheel", e => { view.z *= Math.exp(-e.deltaY * .0015); begrenzen(); }, {passive: true});
 const karte = document.getElementById("karte"), au = karte.querySelector("audio");
 function oeffne(i){ const l = LIEDER[i]; wahl = i;
+  karte.querySelector(".inhalt").style.borderImageSource = l.karte ? `url(bilder/obs/${l.karte}.webp)` : "";
   karte.querySelector(".stern").textContent = "Stern " + (i + 1) + " · " + HIMMEL.order[i][0];
   karte.querySelector("h2").textContent = l.titel || "";
   karte.querySelector(".notiz").textContent = l.notiz || "";
-  if(l.song){ au.style.display = ""; au.src = "songs/" + l.song + ".mp3"; } else { au.style.display = "none"; au.removeAttribute("src"); }
+  const sp = karte.querySelector(".spieler");
+  if(l.song){ sp.classList.remove("weg"); au.src = "songs/" + l.song + ".mp3"; } else { sp.classList.add("weg"); au.removeAttribute("src"); }
+  spielerZeigen();
   karte.classList.add("an"); }
 function zu(){ karte.classList.remove("an"); au.pause(); wahl = -1; }
+/* eigener Spieler im Stil der Karte */
+const kSp = karte.querySelector(".spieler"), kKnopf = kSp.querySelector(".knopfs"), kBalken = kSp.querySelector(".balken"), kFuell = kSp.querySelector("b"), kZeit = kSp.querySelector(".zeit");
+const mmss = t => isFinite(t) ? Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0") : "0:00";
+function spielerZeigen(){ const d = au.duration, t = au.currentTime || 0; kFuell.style.width = (d ? t / d * 100 : 0) + "%";
+  kZeit.textContent = d ? mmss(t) + " / " + mmss(d) : mmss(t); kKnopf.textContent = au.paused ? "▶" : "❚❚"; kKnopf.setAttribute("aria-label", au.paused ? "Abspielen" : "Pause"); }
+["timeupdate", "play", "pause", "loadedmetadata", "ended"].forEach(ev => au.addEventListener(ev, spielerZeigen));
+kKnopf.addEventListener("click", () => { au.paused ? au.play().catch(()=>{}) : au.pause(); });
+function springen(e){ const r = kBalken.getBoundingClientRect(), p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); if(au.duration) au.currentTime = p * au.duration; spielerZeigen(); }
+kBalken.addEventListener("pointerdown", e => { springen(e); kBalken.setPointerCapture(e.pointerId); const mv = ev => springen(ev); kBalken.addEventListener("pointermove", mv); kBalken.addEventListener("pointerup", () => kBalken.removeEventListener("pointermove", mv), {once: true}); });
 karte.querySelector(".zu").addEventListener("click", zu);
 karte.addEventListener("click", e => { if(e.target === karte) zu(); });
 addEventListener("keydown", e => { if(e.key === "Escape"){ if(karte.classList.contains("an")) zu(); else if(himmelAn) rausAusTeleskop(); } });
