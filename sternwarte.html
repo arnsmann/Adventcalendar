@@ -91,10 +91,10 @@ body.nacht #lichter{opacity:0}
 /* Bilder und Stellen im Bild (in Bildpixeln), quer und hochkant */
 const RAUM = {
   quer: {hell:"bilder/obs/hell-0b0198ee.webp", dunkel:"bilder/obs/dunkel-6e92932c.webp", w:2576, h:1449, fokus:[1290, 760],
-    teleskop:[1400, 340, 2060, 900], okular:[1445, 790], lampe:[520, 820, 930, 1100], kugel:[707, 1116, 60], schlitz:[2150, 260],
+    teleskop:[1400, 340, 2060, 900], okular:[1445, 790], lampe:[520, 820, 930, 1100], kugel:[707, 1116, 60], schlitz:[1914, 290],
     lichter:[[140,690,90],[915,740,70],[1290,750,70],[1580,830,70],[2232,715,80],[205,820,55],[625,845,70],[1270,955,110]]},
   hoch: {hell:"bilder/obs/hell-h-1cb9ed7e.webp", dunkel:"bilder/obs/dunkel-h-e43f2732.webp", w:1449, h:2576, fokus:[760, 1650],
-    teleskop:[780, 1100, 1340, 1660], okular:[795, 1600], lampe:[210, 1640, 530, 1990], kugel:[360, 1962, 62], schlitz:[1180, 260],
+    teleskop:[780, 1100, 1340, 1660], okular:[795, 1600], lampe:[210, 1640, 530, 1990], kugel:[360, 1962, 62], schlitz:[1190, 815],
     lichter:[[485,1515,60],[730,1530,60],[1380,1490,60],[925,1715,55],[20,1660,45],[290,1710,55],[728,1825,90]]}
 };
 const raum = document.getElementById("raum"), hell = raum.querySelector(".hell"), dunkel = raum.querySelector(".dunkel");
@@ -317,8 +317,8 @@ addEventListener("keydown", e => { if(e.key === "Escape"){ if(karte.classList.co
 setTimeout(()=>{ if(!intro.classList.contains("an")) document.getElementById("hinweis").classList.add("weg"); }, 7000);
 /* ===== Intro: ein Stern kracht durchs Fenster im Treppenhaus, man trägt ihn nach oben ===== */
 const FLUR = {
-  quer: {bild:"bilder/obs/flur-d3179614.webp", w:2576, h:1438, fokus:[1300, 700], glas:[1470, 430, 1650, 700], treffer:[1560, 565], schwebe:[1330, 955], oben:[1300, 120]},
-  hoch: {bild:"bilder/obs/flur-h-3d7b3de0.webp", w:1923, h:2576, fokus:[1100, 1750], glas:[1158, 1485, 1340, 1765], treffer:[1250, 1610], schwebe:[1000, 1985], oben:[1320, 420]}
+  quer: {bild:"bilder/obs/flur-d3179614.webp", w:2576, h:1438, fokus:[1300, 700], glas:[1476, 429, 1650, 688], maske:"bilder/obs/glas-q-8efe9c2e.png", treffer:[1566, 545], schwebe:[1330, 955], oben:[1300, 120]},
+  hoch: {bild:"bilder/obs/flur-h-3d7b3de0.webp", w:1923, h:2576, fokus:[1100, 1750], glas:[1158, 1483, 1330, 1761], maske:"bilder/obs/glas-h-90d01b12.png", treffer:[1250, 1600], schwebe:[1000, 1985], oben:[1320, 420]}
 };
 const intro = document.getElementById("intro"), ic = document.getElementById("ic"), ix = ic.getContext("2d"), itext = document.getElementById("introtext"), weiss = document.getElementById("weiss");
 const flug = document.getElementById("flug"), fx = flug.getContext("2d");
@@ -328,7 +328,7 @@ let I = null;
 function zufall(seed){ return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 function introGroesse(){ const d = Math.min(devicePixelRatio, 2);
   for(const cv of [ic, flug]){ cv.width = innerWidth * d; cv.height = innerHeight * d; cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px"; cv.getContext("2d").setTransform(d, 0, 0, d, 0, 0); }
-  if(I){ const F = innerWidth < innerHeight * .9 ? FLUR.hoch : FLUR.quer; if(F !== I.F){ I.F = F; I.img.src = F.bild; risseBauen(); } I.basis = blick(I.F, 1, I.F.fokus); } }
+  if(I){ const F = innerWidth < innerHeight * .9 ? FLUR.hoch : FLUR.quer; if(F !== I.F){ I.F = F; I.img.src = F.bild; I.maske = new Image(); I.maske.src = F.maske; risseBauen(); } I.basis = blick(I.F, 1, I.F.fokus); } }
 function blick(F, zoom, mitte){ // Bildausschnitt wie object-fit:cover, um einen Punkt zentriert
   const W = innerWidth, H = innerHeight, s = Math.max(W / F.w, H / F.h) * zoom, bw = F.w * s, bh = F.h * s;
   let ox = W / 2 - mitte[0] * s, oy = H / 2 - mitte[1] * s; ox = Math.min(0, Math.max(W - bw, ox)); oy = Math.min(0, Math.max(H - bh, oy)); return {s, ox, oy}; }
@@ -366,7 +366,7 @@ function funkenMalen(c, liste, dt){ c.globalCompositeOperation = "lighter";
     const g = c.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 3); g.addColorStop(0, `rgba(255,248,225,${a})`); g.addColorStop(1, "rgba(255,230,180,0)"); c.fillStyle = g; c.beginPath(); c.arc(f.x, f.y, f.r * 3, 0, 6.283); c.fill(); }
   c.globalCompositeOperation = "source-over"; for(let i = liste.length - 1; i >= 0; i--) if(liste[i].l <= 0) liste.splice(i, 1); }
 function text(t){ itext.classList.remove("an"); clearTimeout(itext._t); itext._t = setTimeout(()=>{ itext.textContent = t; if(t) itext.classList.add("an"); }, t ? 350 : 0); }
-const T_STERN = 900, T_KRACH = 2300, T_DA = 4000;
+const T_STERN = 1800, T_KRACH = 4600, T_PAUSE = 900, T_DA = 8600;
 let iLetzt = 0;
 function introRahmen(now){
   if(!I || !intro.classList.contains("an")) return;
@@ -374,36 +374,42 @@ function introRahmen(now){
   const F = I.F, W = innerWidth, H = innerHeight;
   // Blick: normal, beim Hochgehen zoomt er die Treppe hinauf
   let v = I.basis;
-  if(I.phase === "hoch"){ const p = Math.min(1, (now - I.tHoch) / 3200), e = p * p * (3 - 2 * p);
-    const m = [F.fokus[0] + (F.oben[0] - F.fokus[0]) * e, F.fokus[1] + (F.oben[1] - F.fokus[1]) * e];
-    v = blick(F, 1 + 1.4 * e, m); if(p >= 1 && !I.ende){ I.ende = true; introEnde(); return; } }
+  let sp = 0;
+  if(I.phase === "sprung"){ sp = Math.min(1, (now - I.tSprung) / 3000); const z = 1 + 2.5 * sp * sp * sp, cx = W / 2, cy = H / 2;
+    v = {s: v.s * z, ox: cx - (cx - v.ox) * z, oy: cy - (cy - v.oy) * z};
+    if(sp >= 1 && !I.ende){ I.ende = true; introEnde(); return; } }
   const P = (x, y) => [v.ox + x * v.s, v.oy + y * v.s], k = v.s;
   ix.setTransform(ic.width / W, 0, 0, ic.height / H, 0, 0);
   ix.fillStyle = "#1a1210"; ix.fillRect(0, 0, W, H);
   ix.drawImage(I.img, v.ox, v.oy, F.w * v.s, F.h * v.s);
   const [gx0, gy0, gx1, gy1] = F.glas, [tx, ty] = F.treffer;
   // 1. Sternschnuppe draußen vor dem Fenster
-  if(t > T_STERN && t < T_KRACH){ const p = (t - T_STERN) / (T_KRACH - T_STERN), e = p * p;
+  if(t > T_STERN && t < T_KRACH){ const p = (t - T_STERN) / (T_KRACH - T_STERN), e = p * p * (.4 + .6 * p);
     const a = [gx0 - (gx1 - gx0) * .6, gy0 - (gy1 - gy0) * .15], hx = a[0] + (tx - a[0]) * e, hy = a[1] + (ty - a[1]) * e;
     const [A, B] = P(gx0, gy0), [C, D] = P(gx1, gy1); ix.save(); ix.beginPath(); ix.rect(A, B, C - A, D - B); ix.clip();
     const [sx, sy] = P(hx, hy), [ax, ay] = P(hx - (tx - a[0]) * .35, hy - (ty - a[1]) * .35);
     const g = ix.createLinearGradient(ax, ay, sx, sy); g.addColorStop(0, "rgba(255,245,225,0)"); g.addColorStop(1, "rgba(255,250,240,.95)");
     ix.strokeStyle = g; ix.lineWidth = Math.max(2, 5 * k); ix.lineCap = "round"; ix.beginPath(); ix.moveTo(ax, ay); ix.lineTo(sx, sy); ix.stroke();
-    kugelLicht(ix, sx, sy, Math.max(2, 4 * k) * (.6 + .6 * p), .8); ix.restore(); }
+    kugelLicht(ix, sx, sy, Math.max(2, 5 * k) * (.6 + .6 * p), .8); ix.restore(); }
   // 2. Aufprall: Blitz, Risse, Scherben
   if(t >= T_KRACH){
     if(!I.krach){ I.krach = true; const r = zufall(7);
       for(let j = 0; j < 16; j++) I.scherben.push({x: tx, y: ty, vx: (r() - .5) * 420, vy: -60 - r() * 160, w: r() * 6, dw: (r() - .5) * 14, g: 5 + r() * 9, l: 1.4 + r() * .6}); }
-    const p = Math.min(1, (t - T_KRACH) / 260);
-    ix.save(); const [A, B] = P(gx0, gy0), [C, D] = P(gx1, gy1); ix.beginPath(); ix.rect(A, B, C - A, D - B); ix.clip();
-    ix.lineJoin = "round"; ix.lineCap = "round";
-    const strich = (pts, f) => { ix.beginPath(); const n = Math.max(2, Math.ceil(pts.length * f)); pts.slice(0, n).forEach((q, i) => { const [a, b] = P(q[0], q[1]); i ? ix.lineTo(a, b) : ix.moveTo(a, b); }); };
-    ix.strokeStyle = "rgba(20,24,34,.45)"; ix.lineWidth = Math.max(1.4, 3 * k); I.risse.forEach(pts => { strich(pts, p); ix.stroke(); });
-    ix.strokeStyle = "rgba(245,250,255,.85)"; ix.lineWidth = Math.max(.8, 1.6 * k); I.risse.forEach(pts => { strich(pts, p); ix.stroke(); });
-    if(p >= 1) I.ringe.forEach(ring => { ix.beginPath(); ring.forEach((q, i) => { const [a, b] = P(q[0], q[1]); i ? ix.lineTo(a, b) : ix.moveTo(a, b); }); ix.closePath(); ix.stroke(); });
-    ix.fillStyle = "rgba(12,16,26,.55)"; ix.beginPath(); I.loch.forEach((q, i) => { const [a, b] = P(q[0], q[1]); i ? ix.lineTo(a, b) : ix.moveTo(a, b); }); ix.closePath(); ix.fill(); ix.stroke();
-    ix.restore();
-    const b = Math.max(0, 1 - (t - T_KRACH) / 500);
+    const p = Math.min(1, (t - T_KRACH) / 450);
+    // Risse auf einer eigenen Ebene in Bildpixeln zeichnen und mit dem Glas aus dem Flurbild ausstanzen
+    const gw = gx1 - gx0, gh = gy1 - gy0, sc = 2;
+    if(!I.rc){ I.rc = document.createElement("canvas"); I.rc.width = gw * sc; I.rc.height = gh * sc; }
+    const r = I.rc.getContext("2d"); r.setTransform(1, 0, 0, 1, 0, 0); r.globalCompositeOperation = "source-over"; r.clearRect(0, 0, I.rc.width, I.rc.height);
+    r.setTransform(sc, 0, 0, sc, -gx0 * sc, -gy0 * sc); r.lineJoin = "round"; r.lineCap = "round";
+    const strich = (pts, f) => { r.beginPath(); const n = Math.max(2, Math.ceil(pts.length * f)); pts.slice(0, n).forEach((q, i) => i ? r.lineTo(q[0], q[1]) : r.moveTo(q[0], q[1])); };
+    r.fillStyle = "rgba(12,16,26,.5)"; r.beginPath(); I.loch.forEach((q, i) => i ? r.lineTo(q[0], q[1]) : r.moveTo(q[0], q[1])); r.closePath(); r.fill();
+    r.strokeStyle = "rgba(20,24,34,.45)"; r.lineWidth = 3.2; I.risse.forEach(pts => { strich(pts, p); r.stroke(); });
+    r.strokeStyle = "rgba(245,250,255,.9)"; r.lineWidth = 1.6; I.risse.forEach(pts => { strich(pts, p); r.stroke(); });
+    if(p >= 1) I.ringe.forEach(ring => { r.beginPath(); ring.forEach((q, i) => i ? r.lineTo(q[0], q[1]) : r.moveTo(q[0], q[1])); r.closePath(); r.stroke(); });
+    r.beginPath(); I.loch.forEach((q, i) => i ? r.lineTo(q[0], q[1]) : r.moveTo(q[0], q[1])); r.closePath(); r.stroke();
+    if(I.maske.complete && I.maske.naturalWidth){ r.setTransform(1, 0, 0, 1, 0, 0); r.globalCompositeOperation = "destination-in"; r.drawImage(I.maske, 0, 0, I.rc.width, I.rc.height);
+      const [A, B] = P(gx0, gy0); ix.drawImage(I.rc, A, B, gw * k, gh * k); }
+    const b = Math.max(0, 1 - (t - T_KRACH) / 900);
     if(b > 0){ const [a, c] = P(tx, ty), rr = 260 * k; const g = ix.createRadialGradient(a, c, 0, a, c, rr); g.addColorStop(0, `rgba(255,252,240,${.9 * b})`); g.addColorStop(1, "rgba(255,240,210,0)"); ix.globalCompositeOperation = "lighter"; ix.fillStyle = g; ix.beginPath(); ix.arc(a, c, rr, 0, 6.283); ix.fill(); ix.globalCompositeOperation = "source-over"; }
     for(const sc of I.scherben){ if(sc.l <= 0) continue; sc.vy += 900 * dt; sc.x += sc.vx * dt; sc.y += sc.vy * dt; sc.w += sc.dw * dt; sc.l -= dt;
       const [a, c] = P(sc.x, sc.y), z = sc.g * k, al = Math.min(1, sc.l * 2);
@@ -412,44 +418,54 @@ function introRahmen(now){
   }
   // 3. der Stern schwebt herein und bleibt über der Treppe
   let stern = null;
-  if(t >= T_KRACH && I.phase !== "hoch" && I.phase !== "tragen"){
-    const p = Math.min(1, (t - T_KRACH) / (T_DA - T_KRACH)), e = 1 - Math.pow(1 - p, 3);
+  if(t >= T_KRACH && I.phase !== "sprung" && I.phase !== "tragen"){
+    const p = Math.max(0, Math.min(1, (t - T_KRACH - T_PAUSE) / (T_DA - T_KRACH - T_PAUSE))), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
     let [x, y] = bahn(e, [tx, ty], F.schwebe, (F.glas[3] - F.glas[1]) * .5);
     if(p >= 1) y += Math.sin(t / 700) * 9;
     stern = [...P(x, y), (7 + 15 * e) * k];
     if(p >= 1 && I.phase === "warten"){ I.phase = "da"; text("Was ist das denn? ✨ Tipp den Stern an"); }
   }
-  if(I.phase === "tragen" || I.phase === "hoch"){ // vor einem hergetragen
-    const p = Math.min(1, (now - I.tTragen) / 900), e = 1 - Math.pow(1 - p, 3), z = [W / 2, H * .6];
+  if(I.phase === "sprung"){ // Lichtgeschwindigkeit: alles wird in den Stern gezogen
+    ix.fillStyle = `rgba(6,8,20,${Math.min(.85, sp * 1.4)})`; ix.fillRect(0, 0, W, H);
+    if(!I.streifen){ I.streifen = Array.from({length: 220}, () => ({a: Math.random() * 6.283, d: 8 + Math.random() * Math.hypot(W, H) * .5, h: Math.random()})); }
+    const cx = W / 2, cy = H / 2, sch = sp * sp; ix.globalCompositeOperation = "lighter"; ix.lineCap = "round";
+    for(const st of I.streifen){ const d0 = st.d * (1 + 9 * sch), d1 = d0 * (1 + .04 + 1.4 * sch), al = Math.min(1, sp * 3) * (.35 + .65 * st.h);
+      ix.strokeStyle = `rgba(${200 + 55 * st.h | 0},${225 + 30 * st.h | 0},255,${al})`; ix.lineWidth = .6 + 1.6 * st.h * (.4 + sp);
+      ix.beginPath(); ix.moveTo(cx + Math.cos(st.a) * d0, cy + Math.sin(st.a) * d0); ix.lineTo(cx + Math.cos(st.a) * d1, cy + Math.sin(st.a) * d1); ix.stroke(); }
+    ix.globalCompositeOperation = "source-over"; }
+  if(I.phase === "tragen" || I.phase === "sprung"){ // der Stern kommt in die Mitte und zieht einen hinein
+    const p = Math.min(1, (now - I.tTragen) / 1500), e = 1 - Math.pow(1 - p, 3), z = [W / 2, H / 2];
     const x = I.von[0] + (z[0] - I.von[0]) * e, y = I.von[1] + (z[1] - I.von[1]) * e + Math.sin(now / 600) * 5 * e;
-    stern = [x, y, I.von[2] + (Math.min(W, H) * .028 - I.von[2]) * e]; }
+    stern = [x, y, (I.von[2] + (Math.min(W, H) * .028 - I.von[2]) * e) * (1 + 5 * sp * sp * sp)]; }
   if(stern){ const puls = .85 + .15 * Math.sin(now / 380);
     if(Math.random() < dt * 22) I.funken.push({x: stern[0] + (Math.random() - .5) * stern[2] * 2, y: stern[1] + (Math.random() - .5) * stern[2] * 2, vx: (Math.random() - .5) * 30, vy: -10 - Math.random() * 30, r: 1 + Math.random() * 1.6, l: 1.2, L: 1.2});
     funkenMalen(ix, I.funken, dt); kugelLicht(ix, stern[0], stern[1], stern[2], puls); I.stern = stern; }
-  if(I.phase === "hoch"){ const p = (now - I.tHoch) / 3200; weiss.style.opacity = Math.max(0, Math.min(1, (p - .62) / .38)); }
+  if(I.phase === "sprung") weiss.style.opacity = Math.max(0, Math.min(1, (sp - .72) / .28));
   requestAnimationFrame(introRahmen);
 }
 ic.addEventListener("pointerdown", () => {
   if(!I || I.phase !== "da") return;
-  I.phase = "tragen"; I.tTragen = performance.now(); I.von = I.stern.slice(); text("Ein Stern … der gehört doch nach oben.");
-  setTimeout(()=>{ if(I && I.phase === "tragen"){ I.phase = "hoch"; I.tHoch = performance.now(); text(""); } }, 2300);
+  I.phase = "tragen"; I.tTragen = performance.now(); I.von = I.stern.slice(); text("Ein echter Stern … der gehört doch in den Himmel.");
+  setTimeout(()=>{ if(I && I.phase === "tragen"){ I.phase = "sprung"; I.tSprung = performance.now(); text(""); } }, 3200);
 });
 function introEnde(sofort){
   try{ if(!introErzwungen) localStorage.setItem("stw-intro", "1"); }catch(e){}
   intro.classList.remove("an"); text("");
   if(sofort){ weiss.style.opacity = 0; I = null; document.getElementById("hinweis").classList.remove("weg"); return; }
-  I = null; weiss.style.transition = "opacity 1.4s"; weiss.style.opacity = 1; void weiss.offsetWidth; weiss.style.opacity = 0;
-  setTimeout(()=>{ weiss.style.transition = ""; }, 1500);
+  I = null; weiss.style.transition = "opacity 2.2s"; weiss.style.opacity = 1; void weiss.offsetWidth; weiss.style.opacity = 0;
+  setTimeout(()=>{ weiss.style.transition = ""; }, 2300);
   // der Stern fliegt durch den Schlitz in der Kuppel hinaus in den Himmel
-  const t0 = performance.now(), von = [innerWidth / 2, innerHeight * .6], r0 = Math.min(innerWidth, innerHeight) * .028, fl = [];
+  const t0 = performance.now(), von = [innerWidth / 2, innerHeight / 2], r0 = Math.min(innerWidth, innerHeight) * .028, fl = [];
   (function fliege(now){
-    const p = Math.min(1, (now - t0 - 500) / 2200), e = p < 0 ? 0 : p * p * (3 - 2 * p), ziel = abb.px(R.schlitz[0], R.schlitz[1]);
+    const p = Math.min(1, (now - t0 - 1200) / 3200), e = p < 0 ? 0 : p * p * (3 - 2 * p), ziel = abb.px(R.schlitz[0], R.schlitz[1]);
     fx.clearRect(0, 0, innerWidth, innerHeight);
-    const [x, y] = bahn(e, von, ziel, innerHeight * .12), r = r0 * (1 - .8 * e);
-    if(p < 1 && Math.random() < .5) fl.push({x, y, vx: (Math.random() - .5) * 20, vy: 10 + Math.random() * 20, r: 1 + Math.random() * 1.4, l: 1, L: 1});
+    const [x, y] = bahn(e, von, ziel, innerHeight * .12), r = r0 * Math.pow(1 - e, 1.4) + r0 * .04 * (1 - e);
+    if(p < 1 && Math.random() < .5 * (1 - e)) fl.push({x, y, vx: (Math.random() - .5) * 20, vy: 10 + Math.random() * 20, r: .6 + 1.4 * (1 - e), l: 1, L: 1});
     funkenMalen(fx, fl, 1 / 60);
-    if(p < 1) kugelLicht(fx, x, y, r, 1);
-    else { const q = Math.min(1, (now - t0 - 2700) / 700); kugelLicht(fx, ziel[0], ziel[1], r0 * .2 * (1 + 3 * (1 - q)), 1 - q);
+    if(p < 1) kugelLicht(fx, x, y, Math.max(.3, r), 1 - .3 * e);
+    else { // ganz klein geworden: ein letztes kurzes Funkeln, dann ist er Teil des Himmels
+      const q = Math.min(1, (now - t0 - 4400) / 700), z = Math.sin(q * Math.PI);
+      if(q < 1) kugelLicht(fx, ziel[0], ziel[1], .5 + 1.2 * z, .6 * z);
       if(q >= 1 && !fl.length){ fx.clearRect(0, 0, innerWidth, innerHeight); const h = document.getElementById("hinweis"); h.textContent = "Er ist jetzt da oben. Schau mal durchs Teleskop ✨"; h.classList.remove("weg"); setTimeout(()=>h.classList.add("weg"), 8000); return; } }
     requestAnimationFrame(fliege); })(t0);
 }
