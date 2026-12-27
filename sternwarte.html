@@ -323,12 +323,20 @@ function regenAn(spaeter){ if(!actx || !puffer.regen) return; const q = actx.cre
   q.buffer = puffer.regen; q.loop = true; q.loopStart = .06; q.loopEnd = puffer.regen.duration - .06;   // ohne die kleine Lücke am Anfang einer mp3
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(TOENE.regen.laut, t + 2.5); q.connect(g).connect(actx.destination); q.start(t, .06); regenGain = g; }
 function regenAus(spaeter, dauer){ if(!actx || !regenGain) return; const t = actx.currentTime + spaeter / 1000; regenGain.gain.cancelScheduledValues(t); regenGain.gain.setValueAtTime(regenGain.gain.value, t); regenGain.gain.linearRampToValueAtTime(0, t + dauer / 1000); }
-async function toeneStart(){
-  try{ actx = new (window.AudioContext || window.webkitAudioContext)(); await actx.resume(); }catch(e){ actx = null; return; }
-  for(const k in TOENE){ const t = TOENE[k]; if(!t.roh) continue;
-    try{ puffer[k] = await actx.decodeAudioData(t.roh.slice(0)); }catch(e){ continue; }
-    if(k === "regen"){ regenAn(4600 + 150); continue; }
-    if(t.bei !== undefined){ const q = actx.createBufferSource(), g = actx.createGain(); g.gain.value = t.laut; q.buffer = puffer[k]; q.connect(g).connect(actx.destination); q.start(actx.currentTime + t.bei / 1000); } }
+function tonFreischalten(){ // muss direkt im Tippen passieren, sonst bleibt das iPhone stumm
+  try{ if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); actx.resume && actx.resume();
+    const q = actx.createBufferSource(); q.buffer = actx.createBuffer(1, 1, 22050); q.connect(actx.destination); q.start(0); }catch(e){ actx = null; }
+}
+async function toeneStart(t0){ // Töne laden und passend zur schon laufenden Animation einplanen
+  if(!actx) return;
+  for(const k in TOENE){ const t = TOENE[k];
+    for(let i = 0; i < 40 && !t.roh; i++) await new Promise(r => setTimeout(r, 100));
+    if(!t.roh) continue;
+    try{ puffer[k] = await new Promise((ok, nein) => { const p = actx.decodeAudioData(t.roh.slice(0), ok, nein); if(p && p.then) p.then(ok, nein); }); }catch(e){ continue; }
+    const vorbei = performance.now() - t0;
+    if(k === "regen"){ regenAn(Math.max(0, 4600 + 150 - vorbei)); continue; }
+    if(t.bei !== undefined){ const warte = t.bei - vorbei; if(warte < -200) continue;
+      const q = actx.createBufferSource(), g = actx.createGain(); g.gain.value = t.laut; q.buffer = puffer[k]; q.connect(g).connect(actx.destination); q.start(actx.currentTime + Math.max(0, warte) / 1000); } }
 }
 function zufall(seed){ return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 function introGroesse(){ const d = Math.min(devicePixelRatio, 2);
@@ -458,8 +466,9 @@ function introRahmen(now){
   if(I.phase === "sprung") weiss.style.opacity = Math.max(0, Math.min(1, (sp - .72) / .28));
   requestAnimationFrame(introRahmen);
 }
+for(const ev of ["touchend", "click"]) ic.addEventListener(ev, () => { if(actx && actx.state !== "running") tonFreischalten(); });
 ic.addEventListener("pointerdown", () => {
-  if(I && I.phase === "start"){ I.phase = "warten"; text(""); toeneStart().finally(()=>{ I.t0 = performance.now(); }); return; }
+  if(I && I.phase === "start"){ I.phase = "warten"; text(""); tonFreischalten(); I.t0 = performance.now(); toeneStart(I.t0); return; }
   if(!I || I.phase !== "da") return;
   I.phase = "tragen"; I.tTragen = performance.now(); I.von = I.stern.slice(); spielen("sprung", 3200 + 2700 - 1900); regenAus(3200, 2600); text("Ein echter Stern … der gehört doch in den Himmel.");
   setTimeout(()=>{ if(I && I.phase === "tragen"){ I.phase = "sprung"; I.tSprung = performance.now(); text(""); } }, 3200);
