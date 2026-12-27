@@ -349,10 +349,10 @@ function musikAn(){ if(!actx || !puffer.musik || !himmelAn) return; const t = ac
   const ziel = au && !au.paused ? 0 : TOENE.musik.laut; musikG.gain.cancelScheduledValues(t); musikG.gain.setValueAtTime(musikG.gain.value, t); musikG.gain.linearRampToValueAtTime(ziel, t + (ziel ? 3 : .8)); }
 function musikAus(){ if(!musikQ) return; const t = actx.currentTime, q = musikQ; musikG.gain.cancelScheduledValues(t); musikG.gain.setValueAtTime(musikG.gain.value, t); musikG.gain.linearRampToValueAtTime(0, t + 1.5); try{ q.stop(t + 1.6); }catch(e){} musikQ = null; }
 async function tonBereit(k){ // einzelnen Ton laden, falls er nicht schon vom Intro da ist
-  if(!actx || puffer[k]) return; try{ const b = await (await fetch(TOENE[k].src)).arrayBuffer(); puffer[k] = await new Promise((ok, nein) => { const p = actx.decodeAudioData(b, ok, nein); if(p && p.then) p.then(ok, nein); }); }catch(e){} }
+  if(!actx || puffer[k]) return; try{ const b = TOENE[k].roh ? TOENE[k].roh.slice(0) : await (await fetch(TOENE[k].src)).arrayBuffer(); puffer[k] = await new Promise((ok, nein) => { const p = actx.decodeAudioData(b, ok, nein); if(p && p.then) p.then(ok, nein); }); }catch(e){} }
 function insTeleskop(){
   if(!HIMMEL){ toast("Einen Moment, die Sterne laden noch …"); return; }
-  tonFreischalten(); tonBereit("glanz"); tonBereit("musik").then(musikAn);   // das Tippen aufs Teleskop schaltet den Ton frei
+  tonFreischalten(); tonBereit("klick").then(() => spielen("klick", 0)); tonBereit("glanz"); tonBereit("musik").then(musikAn);   // das Tippen aufs Teleskop schaltet den Ton frei
   document.getElementById("hinweis").classList.add("weg");
   ohneVideo();
 }
@@ -480,7 +480,8 @@ const introErzwungen = new URLSearchParams(location.search).has("intro");
 let introSchon = false; try{ introSchon = !!localStorage.getItem("stw-intro"); }catch(e){}
 let I = null;
 /* Töne fürs Intro. bei: Zeitpunkt in ms ab Start, so dass der lauteste Moment zum Bild passt */
-const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .16}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .3}, aufheben: {src: "sounds/aufheben-3eea520a.mp3", laut: .85}, flug: {src: "sounds/flug-3e404fd9.mp3", laut: .8}, musik: {src: "sounds/musik-82ad21a2.mp3", laut: .5}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
+const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .16}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .3}, aufheben: {src: "sounds/aufheben-3eea520a.mp3", laut: .85}, flug: {src: "sounds/flug-3e404fd9.mp3", laut: .8}, klick: {src: "sounds/klick-ae67f5d8.mp3", laut: .9}, musik: {src: "sounds/musik-82ad21a2.mp3", laut: .5}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
+fetch(TOENE.klick.src).then(r => r.arrayBuffer()).then(b => { TOENE.klick.roh = b; }).catch(()=>{});   // Klick vorab holen
 let actx = null, haupt = null; const puffer = {}; const LAUTSTAERKE = .4; // Gesamtlautstärke aller Intro Töne
 function toeneLaden(){ for(const k in TOENE) fetch(TOENE[k].src).then(r => r.arrayBuffer()).then(b => { TOENE[k].roh = b; }).catch(()=>{}); }
 function spielen(k, spaeter){ if(!actx || !puffer[k]) return; const q = actx.createBufferSource(), g = actx.createGain(); g.gain.value = TOENE[k].laut; q.buffer = puffer[k]; q.connect(g).connect(haupt); q.start(actx.currentTime + (spaeter || 0) / 1000); }
