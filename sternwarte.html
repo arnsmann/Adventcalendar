@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1220">
+<title>Die Sternwarte</title>
+<style>
+@font-face{font-family:"ArneFueller";src:url("schrift/fueller.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Arne";src:url("schrift/arne.woff2") format("woff2");font-display:swap}
+:root{--titel:"ArneFueller","Caveat",cursive;--hand:"Arne","Gochi Hand",cursive;--creme:#fff4e2;--rosa:#f6c3cc}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#120c14;color:var(--creme);overflow:hidden;font-family:var(--hand);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* Raum */
+#raum{position:fixed;inset:0;overflow:hidden;transition:transform 1.3s cubic-bezier(.6,0,.4,1),opacity .6s 0s}
+#raum .bild{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.6s;user-select:none;-webkit-user-drag:none}
+#raum .dunkel{opacity:0}
+body.nacht #raum .dunkel{opacity:1}
+#lichter{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;transition:opacity 1.6s}
+body.nacht #lichter{opacity:0}
+.ziel{position:absolute;cursor:pointer;border-radius:30px}
+.ziel:focus-visible{outline:2px dashed rgba(255,244,226,.6)}
+/* Schneekugel auf dem Baumstumpf */
+#kugel{position:absolute;cursor:pointer;transform:translate(-50%,-100%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));transition:transform .3s}
+#kugel:hover{transform:translate(-50%,-100%) scale(1.06)}
+#kugel .glas{position:absolute;left:0;top:0;width:100%;aspect-ratio:1}
+#kugel .glas::before{content:"";position:absolute;inset:3%;border-radius:50%;background:url(bilder/flurb-5d118dcd.webp) 62% 55%/260% auto}
+#kugel .glas::after{content:"";position:absolute;inset:0;background:url(bilder/kugel-glas-8f9b01ed.webp) center/100% 100%}
+#kugel .fuss{position:absolute;left:17%;right:17%;top:78%;height:22%;border-radius:20% 20% 45% 45%/40% 40% 60% 60%;background:linear-gradient(#8a5634,#5a3420 60%,#3e2416);box-shadow:inset 0 2px 0 rgba(255,220,170,.3),0 3px 4px rgba(0,0,0,.35)}
+body.nacht #kugel{filter:drop-shadow(0 4px 6px rgba(0,0,0,.45)) brightness(.55) saturate(.7)}
+/* Hinweis */
+.hinweis{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));padding:9px 16px;border-radius:999px;background:rgba(30,20,26,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:1.05rem;white-space:nowrap;pointer-events:none;transition:opacity .8s;z-index:5}
+.hinweis.weg{opacity:0}
+/* Himmel */
+#himmel{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity 1s;background:#0b0d22}
+#himmel.an{opacity:1;pointer-events:auto}
+#himmel canvas{display:block;position:absolute;inset:0}
+#himmel .rand{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0,transparent var(--r,0vmax),rgba(5,4,10,.92) calc(var(--r,0vmax) + 6vmax),#050409 calc(var(--r,0vmax) + 14vmax));transition:--r 1.4s}
+.knopf{position:fixed;z-index:6;border:0;border-radius:999px;padding:9px 16px;background:rgba(30,20,26,.62);color:var(--creme);font-family:var(--hand);font-size:1.05rem;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#zurueck{left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));display:none}
+#himmel.an ~ #zurueck{display:block}
+#sterninfo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;text-shadow:0 1px 8px #000;transition:opacity .8s;opacity:0;z-index:6}
+#sterninfo.an{opacity:1}
+#sterninfo b{display:block;font-family:var(--titel);font-weight:400;font-size:1.7rem}
+#sterninfo span{font-size:1rem;opacity:.8}
+/* Karte zum Song */
+#karte{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,4,12,.55);z-index:10;padding:20px}
+#karte.an{display:flex}
+#karte .inhalt{position:relative;width:min(460px,100%);padding:26px 24px 22px;border-radius:22px;background:linear-gradient(160deg,rgba(40,34,70,.96),rgba(22,18,40,.96));box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 0 0 1px rgba(246,195,204,.18);text-align:center}
+#karte h2{margin:2px 0 4px;font-family:var(--titel);font-weight:400;font-size:2.1rem;line-height:1.1}
+#karte .stern{padding:0 30px;font-size:1rem;opacity:.7;letter-spacing:.03em}
+#karte .notiz{font-size:1.35rem;line-height:1.35;margin:14px 0 16px}
+#karte audio{width:100%}
+#karte .zu{position:absolute;z-index:2;right:10px;top:8px;border:0;background:none;color:var(--creme);font-size:1.5rem;cursor:pointer;padding:6px}
+#toast{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;transition:.4s;padding:9px 16px;border-radius:999px;background:rgba(30,20,26,.75);font-size:1.05rem;z-index:12;pointer-events:none;white-space:nowrap}
+#toast.an{opacity:1;transform:translate(-50%,0)}
+#schwarz{position:fixed;inset:0;background:#050409;opacity:0;pointer-events:none;transition:opacity .7s;z-index:4}
+#schwarz.an{opacity:1}
+</style>
+</head>
+<body>
+<div id="raum">
+  <img class="bild hell" alt="">
+  <img class="bild dunkel" alt="">
+  <canvas id="lichter"></canvas>
+  <div class="ziel" id="teleskop" role="button" tabindex="0" aria-label="Durch das Teleskop schauen"></div>
+  <div class="ziel" id="lampe" role="button" tabindex="0" aria-label="Licht an oder aus"></div>
+  <div id="kugel" role="button" tabindex="0" aria-label="Zurück in den Adventskalender"><div class="glas"></div><div class="fuss"></div></div>
+</div>
+<div class="hinweis" id="hinweis">Schau mal durchs Teleskop ✨</div>
+<div id="schwarz"></div>
+<div id="himmel"><canvas id="c"></canvas><div class="rand"></div></div>
+<button class="knopf" id="zurueck">← Sternwarte</button>
+<div id="sterninfo"><b></b><span></span></div>
+<div id="karte" role="dialog" aria-modal="true"><div class="inhalt"><button class="zu" aria-label="Schließen">✕</button><div class="stern"></div><h2></h2><div class="notiz"></div><audio controls preload="none"></audio></div></div>
+<div id="toast"></div>
+<script>
+/* Bilder und Stellen im Bild (in Bildpixeln), quer und hochkant */
+const RAUM = {
+  quer: {hell:"bilder/obs/hell-822b94bc.webp", dunkel:"bilder/obs/dunkel-6d6cc729.webp", w:2576, h:1449, fokus:[1290, 760],
+    teleskop:[1400, 340, 2060, 900], okular:[1445, 790], lampe:[520, 820, 930, 1100], kugel:[1452, 1112, 58],
+    lichter:[[140,690,90],[915,740,70],[1290,750,70],[1580,830,70],[2232,715,80],[205,820,55],[625,845,70],[1270,955,110]]},
+  hoch: {hell:"bilder/obs/hell-h-2b7e838d.webp", dunkel:"bilder/obs/dunkel-h-3b6adb80.webp", w:1449, h:2576, fokus:[760, 1650],
+    teleskop:[780, 1100, 1340, 1660], okular:[795, 1600], lampe:[210, 1640, 530, 1990], kugel:[945, 2045, 60],
+    lichter:[[485,1515,60],[730,1530,60],[1380,1490,60],[925,1715,55],[20,1660,45],[290,1710,55],[728,1825,90]]}
+};
+const raum = document.getElementById("raum"), hell = raum.querySelector(".hell"), dunkel = raum.querySelector(".dunkel");
+let R = null, abb = null;
+function abbildung(){ // wie object-fit:cover mit Fokuspunkt, damit die Ziele auf dem Bild liegen
+  const W = innerWidth, H = innerHeight, s = Math.max(W / R.w, H / R.h), bw = R.w * s, bh = R.h * s;
+  let ox = W / 2 - R.fokus[0] * s, oy = H / 2 - R.fokus[1] * s; ox = Math.min(0, Math.max(W - bw, ox)); oy = Math.min(0, Math.max(H - bh, oy));
+  return {s, ox, oy, px: (x, y) => [ox + x * s, oy + y * s]};
+}
+function aufbauen(){
+  const neu = innerWidth < innerHeight * .9 ? RAUM.hoch : RAUM.quer;
+  if(neu !== R){ R = neu; hell.src = R.hell; dunkel.src = R.dunkel; }
+  abb = abbildung();
+  for(const img of [hell, dunkel]){ img.style.objectPosition = `${-abb.ox}px ${-abb.oy}px`; img.style.objectFit = "none"; img.style.width = R.w + "px"; img.style.height = R.h + "px"; img.style.transformOrigin = "0 0"; img.style.transform = `translate(${abb.ox}px,${abb.oy}px) scale(${abb.s})`; img.style.objectPosition = "0 0"; }
+  const box = (el, r) => { const [a, b] = abb.px(r[0], r[1]), [c, d] = abb.px(r[2], r[3]); Object.assign(el.style, {left: a + "px", top: b + "px", width: (c - a) + "px", height: (d - b) + "px"}); };
+  box(document.getElementById("teleskop"), R.teleskop); box(document.getElementById("lampe"), R.lampe);
+  const k = document.getElementById("kugel"), [kx, ky] = abb.px(R.kugel[0], R.kugel[1]), kd = R.kugel[2] * 2 * abb.s;
+  Object.assign(k.style, {left: kx + "px", top: ky + "px", width: kd + "px", height: kd * 1.1 + "px"});
+  const [ex, ey] = abb.px(R.okular[0], R.okular[1]); raum.style.transformOrigin = `${ex}px ${ey}px`;
+  lichterGroesse();
+}
+/* Flackernde Lampen */
+const lc = document.getElementById("lichter"), lx = lc.getContext("2d");
+function lichterGroesse(){ const d = Math.min(devicePixelRatio, 2); lc.width = innerWidth * d; lc.height = innerHeight * d; lc.style.width = innerWidth + "px"; lc.style.height = innerHeight + "px"; lx.setTransform(d, 0, 0, d, 0, 0); }
+function flackern(t){
+  lx.clearRect(0, 0, innerWidth, innerHeight);
+  if(!document.body.classList.contains("nacht")) R.lichter.forEach(([x, y, r], i) => {
+    const f = .55 + .2 * Math.sin(t / 170 + i * 2.1) + .12 * Math.sin(t / 61 + i * 5.3) + .08 * Math.sin(t / 23 + i);
+    const [a, b] = abb.px(x, y), rr = r * abb.s * 1.6;
+    const g = lx.createRadialGradient(a, b, 0, a, b, rr); g.addColorStop(0, `rgba(255,190,110,${.22 * f})`); g.addColorStop(1, "rgba(255,170,90,0)");
+    lx.fillStyle = g; lx.beginPath(); lx.arc(a, b, rr, 0, 6.283); lx.fill(); });
+  requestAnimationFrame(flackern);
+}
+addEventListener("resize", ()=>{ aufbauen(); if(himmelAn) himmelGroesse(); });
+aufbauen(); requestAnimationFrame(flackern);
+/* Nacht: Licht aus von 23 bis 7 Uhr, die Schreibtischlampe schaltet von Hand */
+let handLicht = null;
+function nachtPruefen(){ const h = new Date().getHours(); const nacht = handLicht === null ? (h >= 23 || h < 7) : !handLicht; document.body.classList.toggle("nacht", nacht); }
+nachtPruefen(); setInterval(nachtPruefen, 60000);
+document.getElementById("lampe").addEventListener("click", ()=>{ handLicht = document.body.classList.contains("nacht"); nachtPruefen(); });
+function toast(t){ const el = document.getElementById("toast"); el.textContent = t; el.classList.add("an"); clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("an"), 2600); }
+/* Schneekugel: zurück in den Adventskalender (der wird erst jetzt geladen) */
+document.getElementById("kugel").addEventListener("click", ()=>{
+  const k = document.getElementById("kugel").getBoundingClientRect(); raum.style.transformOrigin = `${k.left + k.width / 2}px ${k.top + k.height / 2}px`;
+  raum.style.transform = "scale(9)"; document.getElementById("schwarz").classList.add("an");
+  setTimeout(()=>{ location.href = "./"; }, 1100);
+});
+/* Lieder und Himmel */
+let LIEDER = [], HIMMEL = null;
+const demo = +(new URLSearchParams(location.search).get("demo") || 0);
+Promise.all([fetch("sternwarte/lieder.json", {cache: "no-store"}).then(r => r.json()).catch(()=>[]), fetch("sternwarte/himmel.json").then(r => r.json())]).then(([l, h]) => {
+  LIEDER = l; HIMMEL = h;
+  if(demo && LIEDER.length < demo) for(let i = LIEDER.length; i < demo; i++) LIEDER.push({titel: "Testlied " + (i + 1), notiz: "Nur ein Platzhalter zum Ausprobieren.", song: ""});
+});
+const himmelEl = document.getElementById("himmel"), c = document.getElementById("c"), x = c.getContext("2d");
+const bild = new Image(); bild.src = "bilder/obs/himmel-572362a5.webp";
+const BX0 = -1.32, BY0 = -0.805, BW = 2.4, BH = 2.4 * 1449 / 2576;
+let W, H, view = {cx: -0.16, cy: -0.12, z: 2.6}, himmelAn = false, sternschnuppe = null, linienZeit = {}, wahl = -1;
+const S = () => Math.min(W, H) / 2 * view.z;
+const zMin = () => Math.max(W / (BW * Math.min(W, H) / 2), H / (BH * Math.min(W, H) / 2));
+function begrenzen(){ view.z = Math.max(zMin(), Math.min(4.2, view.z)); const hw = W / 2 / S(), hh = H / 2 / S(); view.cx = Math.max(BX0 + hw, Math.min(BX0 + BW - hw, view.cx)); view.cy = Math.max(BY0 + hh, Math.min(BY0 + BH - hh, view.cy)); }
+function himmelGroesse(){ const d = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; c.style.width = W + "px"; c.style.height = H + "px"; x.setTransform(d, 0, 0, d, 0, 0); if(W < H) view.z = Math.max(view.z, 3.4); begrenzen(); }
+const P = (px, py) => [W / 2 + (px - view.cx) * S(), H / 2 + (py - view.cy) * S()];
+const anzahl = () => Math.min(LIEDER.length, HIMMEL.order.length);
+const stern = id => HIMMEL.stars.find(s => s[4] === id);
+function gruppeFertig(g){ const n = anzahl(), an = new Set(HIMMEL.order.slice(0, n).map(o => o[0])); return HIMMEL.groups[g].every(nm => an.has(nm)); }
+function punkt(a, b, r, al, t, ph, warm){
+  const tw = .85 + .15 * Math.sin(t / 650 + ph * 2.3) * Math.sin(t / 1700 + ph), f = warm ? "255,215,175" : "215,225,255";
+  let g = x.createRadialGradient(a, b, 0, a, b, r * 9); g.addColorStop(0, `rgba(${f},${.22 * al * tw})`); g.addColorStop(1, `rgba(${f},0)`); x.fillStyle = g; x.beginPath(); x.arc(a, b, r * 9, 0, 6.283); x.fill();
+  g = x.createRadialGradient(a, b, 0, a, b, r * 2.6); g.addColorStop(0, `rgba(255,252,245,${.75 * al * tw})`); g.addColorStop(.45, `rgba(${f},${.35 * al * tw})`); g.addColorStop(1, `rgba(${f},0)`); x.fillStyle = g; x.beginPath(); x.arc(a, b, r * 2.6, 0, 6.283); x.fill();
+  x.fillStyle = `rgba(255,254,250,${al})`; x.beginPath(); x.arc(a, b, r * (.75 + .1 * tw), 0, 6.283); x.fill();
+}
+const nahe = q => HIMMEL.stars.some(s => Math.hypot(s[0] - q[0], s[1] - q[1]) < .004);
+function faden(seg, prog, seed, t){
+  const pts = seg.map(q => P(q[0], q[1])), len = []; let total = 0;
+  for(let i = 1; i < pts.length; i++){ const d = Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]); len.push(d); total += d; }
+  let rest = total * prog, weg = 0; const lauf = ((t / 4000 + seed * .37) % 1) * total * 1.6;
+  for(let i = 1; i < pts.length && rest > 0; i++){
+    const [ax, ay] = pts[i-1], [bx, by] = pts[i], d = len[i-1], f = Math.min(1, rest / d); rest -= d;
+    const g0 = nahe(seg[i-1]) ? Math.min(d * .3, 9) : 0, g1 = nahe(seg[i]) ? Math.min(d * .3, 9) : 0, ux = (bx - ax) / d, uy = (by - ay) / d;
+    const sx = ax + ux * g0, sy = ay + uy * g0, ex = ax + (bx - ax) * f - (f >= 1 ? ux * g1 : 0), ey = ay + (by - ay) * f - (f >= 1 ? uy * g1 : 0);
+    if(Math.hypot(ex - sx, ey - sy) > 1){
+      const g = x.createLinearGradient(sx, sy, ex, ey);
+      g.addColorStop(0, g0 ? "rgba(255,225,235,0)" : "rgba(255,228,238,.42)"); g.addColorStop(.25, "rgba(255,228,238,.42)"); g.addColorStop(.75, "rgba(255,228,238,.42)"); g.addColorStop(1, f < 1 ? "rgba(255,240,245,.8)" : (g1 ? "rgba(255,225,235,0)" : "rgba(255,228,238,.42)"));
+      x.strokeStyle = g; x.lineWidth = 3.5; x.globalAlpha = .25; x.beginPath(); x.moveTo(sx, sy); x.lineTo(ex, ey); x.stroke();
+      x.lineWidth = 1; x.globalAlpha = 1; x.beginPath(); x.moveTo(sx, sy); x.lineTo(ex, ey); x.stroke();
+      if(prog >= 1 && lauf >= weg && lauf < weg + d){ const q = (lauf - weg) / d, fx = ax + (bx - ax) * q, fy = ay + (by - ay) * q, al = Math.sin(q * Math.PI);
+        const gl = x.createRadialGradient(fx, fy, 0, fx, fy, 6); gl.addColorStop(0, `rgba(255,250,245,${.8 * al})`); gl.addColorStop(1, "rgba(255,230,240,0)"); x.fillStyle = gl; x.beginPath(); x.arc(fx, fy, 6, 0, 6.283); x.fill(); }
+    }
+    weg += d;
+  }
+}
+function mond(px, py){ const [a, b] = P(px, py), r = .018 * S();
+  const gl = x.createRadialGradient(a, b, r * .6, a, b, r * 4); gl.addColorStop(0, "rgba(255,240,210,.28)"); gl.addColorStop(1, "rgba(255,240,210,0)"); x.fillStyle = gl; x.beginPath(); x.arc(a, b, r * 4, 0, 6.283); x.fill();
+  x.save(); x.beginPath(); x.arc(a, b, r, 0, 6.283); x.clip(); x.fillStyle = "rgba(40,44,80,.55)"; x.fillRect(a - r, b - r, 2 * r, 2 * r);
+  const g2 = x.createRadialGradient(a - r * .3, b - r * .2, r * .1, a, b, r); g2.addColorStop(0, "#fff6e0"); g2.addColorStop(1, "#efdcb6"); x.fillStyle = g2; x.beginPath(); x.arc(a, b, r, Math.PI / 2, Math.PI * 1.5); x.fill(); x.restore(); }
+function zeichne(t){
+  if(!himmelAn){ requestAnimationFrame(zeichne); return; }
+  x.fillStyle = "#0b0d22"; x.fillRect(0, 0, W, H);
+  if(bild.complete){ const [a, b] = P(BX0, BY0); x.drawImage(bild, a, b, BW * S(), BH * S()); }
+  const n = anzahl(), k = Math.min(1.5, .6 + view.z * .18);
+  for(const g in HIMMEL.groups){ if(!HIMMEL.lines[g]) continue;
+    if(!gruppeFertig(g)){ delete linienZeit[g]; continue; }
+    if(!linienZeit[g]) linienZeit[g] = t + (sternschnuppe ? 2200 : 0);
+    const prog = Math.max(0, Math.min(1, (t - linienZeit[g]) / 3000));
+    x.globalCompositeOperation = "lighter"; x.lineCap = "round"; HIMMEL.lines[g].forEach((seg, i) => faden(seg, prog, i + g.length, t));
+    if(prog > .2) for(const seg of HIMMEL.lines[g]) for(const q of seg){ if(nahe(q)) continue; const [a, b] = P(q[0], q[1]), al = Math.min(1, (prog - .2) * 2) * .8;
+      const gl = x.createRadialGradient(a, b, 0, a, b, 5 * k); gl.addColorStop(0, `rgba(255,248,235,${al})`); gl.addColorStop(.35, `rgba(240,215,230,${al * .35})`); gl.addColorStop(1, "rgba(240,215,230,0)"); x.fillStyle = gl; x.beginPath(); x.arc(a, b, 5 * k, 0, 6.283); x.fill(); }
+    x.globalCompositeOperation = "source-over"; }
+  x.globalCompositeOperation = "lighter";
+  HIMMEL.order.forEach(([nm, id], i) => { const s = stern(id); if(!s) return; const [a, b] = P(s[0], s[1]);
+    const an = i < n && !(sternschnuppe && sternschnuppe.i === i), r = Math.max(1.9, 4.2 - s[2] * .7) * k;
+    if(an) punkt(a, b, r * (i === wahl ? 1.4 : 1), 1, t, i, s[3] > 1);
+    else { x.fillStyle = "rgba(220,225,255,.2)"; x.beginPath(); x.arc(a, b, 1.3 * k, 0, 6.283); x.fill(); } });
+  const v = HIMMEL.planets.Venus, [va, vb] = P(v[0], v[1]); punkt(va, vb, 2.6 * k, .95, t * .6, 9, true);
+  x.globalCompositeOperation = "source-over";
+  mond(HIMMEL.planets.Mond[0], HIMMEL.planets.Mond[1]);
+  if(sternschnuppe){ const s = sternschnuppe, p = Math.min(1, (t - s.t0) / 1500), e = 1 - Math.pow(1 - p, 3);
+    const [ax, ay] = P(s.x0, s.y0), [bx, by] = P(s.x1, s.y1), hx = ax + (bx - ax) * e, hy = ay + (by - ay) * e, tx = hx - (bx - ax) * .3, ty = hy - (by - ay) * .3;
+    const g = x.createLinearGradient(tx, ty, hx, hy); g.addColorStop(0, "rgba(255,250,240,0)"); g.addColorStop(1, "rgba(255,250,240,.95)"); x.strokeStyle = g; x.lineWidth = 2.5; x.lineCap = "round"; x.beginPath(); x.moveTo(tx, ty); x.lineTo(hx, hy); x.stroke();
+    if(p >= 1){ const q = Math.min(1, (t - s.t0 - 1500) / 700); x.globalCompositeOperation = "lighter"; punkt(bx, by, (3 + 10 * (1 - q)) * k, 1 - q * .4, t, 0, false); x.globalCompositeOperation = "source-over"; if(q >= 1) sternschnuppe = null; } }
+  requestAnimationFrame(zeichne);
+}
+requestAnimationFrame(zeichne);
+const info = document.getElementById("sterninfo");
+function zeigeInfo(b, s){ info.querySelector("b").textContent = b; info.querySelector("span").textContent = s; info.classList.add("an"); clearTimeout(info._t); info._t = setTimeout(()=>info.classList.remove("an"), 4200); }
+function sternFokus(i){ const s = stern(HIMMEL.order[i][1]); if(!s) return; const a = {...view}, t0 = performance.now();
+  (function f(t){ const p = Math.min(1, (t - t0) / 1200), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; view.cx = a.cx + (s[0] - a.cx) * e; view.cy = a.cy + (s[1] - a.cy) * e; begrenzen(); if(p < 1) requestAnimationFrame(f); })(t0); }
+/* Teleskop: in den Himmel zoomen */
+function insTeleskop(){
+  if(!HIMMEL){ toast("Einen Moment, die Sterne laden noch …"); return; }
+  document.getElementById("hinweis").classList.add("weg");
+  raum.style.transform = "scale(7)"; document.getElementById("schwarz").classList.add("an");
+  setTimeout(()=>{
+    himmelAn = true; himmelGroesse(); himmelEl.classList.add("an"); document.getElementById("schwarz").classList.remove("an");
+    const rand = himmelEl.querySelector(".rand"), t0 = performance.now();
+    (function auf(t){ const p = Math.min(1, (t - t0) / 1500); rand.style.setProperty("--r", (p * p * 80) + "vmax"); if(p < 1) requestAnimationFrame(auf); })(t0);
+    let gesehen = 0; try{ gesehen = +localStorage.getItem("stw-gesehen") || 0; }catch(e){}
+    const n = anzahl();
+    if(n > gesehen){ const i = n - 1, s = stern(HIMMEL.order[i][1]); sternFokus(i);
+      setTimeout(()=>{ sternschnuppe = {i, x0: s[0] - .35, y0: s[1] - .4, x1: s[0], y1: s[1], t0: performance.now()}; setTimeout(()=>zeigeInfo("Ein neuer Stern!", (LIEDER[i].titel || "") + " · tippen zum Anhören"), 1700); }, 1300);
+      if(!demo) try{ localStorage.setItem("stw-gesehen", n); }catch(e){} }
+    else if(n === 0) setTimeout(()=>zeigeInfo("Noch leuchtet hier nichts", "Bald fällt der erste Stern"), 1200);
+    else setTimeout(()=>zeigeInfo(n + (n === 1 ? " Stern leuchtet" : " Sterne leuchten"), "Tipp einen an"), 1200);
+  }, 1150);
+}
+function rausAusTeleskop(){ himmelEl.classList.remove("an"); himmelAn = false; raum.style.transform = ""; info.classList.remove("an"); }
+document.getElementById("teleskop").addEventListener("click", insTeleskop);
+document.getElementById("zurueck").addEventListener("click", rausAusTeleskop);
+/* Ziehen, zoomen, Stern antippen */
+const pts = new Map(); let pinch0 = null, bewegt = 0;
+c.addEventListener("pointerdown", e => { pts.set(e.pointerId, {x: e.clientX, y: e.clientY}); c.setPointerCapture(e.pointerId); bewegt = 0; });
+c.addEventListener("pointermove", e => { if(!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId);
+  if(pts.size === 1){ view.cx -= (e.clientX - p.x) / S(); view.cy -= (e.clientY - p.y) / S(); bewegt += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y); }
+  p.x = e.clientX; p.y = e.clientY;
+  if(pts.size === 2){ const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if(pinch0) view.z *= d / pinch0; pinch0 = d; bewegt = 99; }
+  begrenzen(); });
+c.addEventListener("pointerup", e => { pts.delete(e.pointerId); pinch0 = null; if(bewegt > 8) return;
+  let best = -1, bd = 1e9; HIMMEL.order.forEach(([nm, id], i) => { const s = stern(id); if(!s) return; const [a, b] = P(s[0], s[1]), d = Math.hypot(a - e.clientX, b - e.clientY); if(d < bd){ bd = d; best = i; } });
+  if(best < 0 || bd > 32) return;
+  if(best < anzahl()) oeffne(best); else toast("Dieser Stern wartet noch auf sein Lied ✨"); });
+c.addEventListener("pointercancel", e => { pts.delete(e.pointerId); pinch0 = null; });
+c.addEventListener("wheel", e => { view.z *= Math.exp(-e.deltaY * .0015); begrenzen(); }, {passive: true});
+const karte = document.getElementById("karte"), au = karte.querySelector("audio");
+function oeffne(i){ const l = LIEDER[i]; wahl = i;
+  karte.querySelector(".stern").textContent = "Stern " + (i + 1) + " · " + HIMMEL.order[i][0];
+  karte.querySelector("h2").textContent = l.titel || "";
+  karte.querySelector(".notiz").textContent = l.notiz || "";
+  if(l.song){ au.style.display = ""; au.src = "songs/" + l.song + ".mp3"; } else { au.style.display = "none"; au.removeAttribute("src"); }
+  karte.classList.add("an"); }
+function zu(){ karte.classList.remove("an"); au.pause(); wahl = -1; }
+karte.querySelector(".zu").addEventListener("click", zu);
+karte.addEventListener("click", e => { if(e.target === karte) zu(); });
+addEventListener("keydown", e => { if(e.key === "Escape"){ if(karte.classList.contains("an")) zu(); else if(himmelAn) rausAusTeleskop(); } });
+setTimeout(()=>document.getElementById("hinweis").classList.add("weg"), 7000);
+</script>
+</body>
+</html>
