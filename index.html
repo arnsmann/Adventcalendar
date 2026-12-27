@@ -117,6 +117,21 @@ body.nacht #lichter{opacity:0}
 #sk li .t small{display:block;font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:1.02rem;opacity:.7}
 #sk li .spiel{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(230,240,255,.45);display:grid;place-items:center;font-size:.85rem}
 #sk li.laeuft .spiel{background:#fff6e4;color:#1b2c4c;border-color:#fff6e4}
+#sk li .ab{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid rgba(230,240,255,.3);display:grid;place-items:center;color:rgba(238,243,255,.8);background:none;cursor:pointer;margin-right:2px}
+#sk li .ab:hover{border-color:rgba(230,240,255,.6)}
+#sk .sp{flex:none;margin-top:10px;border-radius:12px;background:rgba(8,18,40,.35);border:1px solid rgba(226,196,138,.3)}
+#sk .sp summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:1.15rem;color:#f3dca8}
+#sk .sp summary::-webkit-details-marker{display:none}
+#sk .sp .ico{width:24px;height:24px;border-radius:50%;background:#1db954;color:#fff;display:grid;place-items:center;font-style:normal;font-size:.8rem;flex:none}
+#sk .sp summary .pf{margin-left:auto;transition:transform .25s}
+#sk .sp[open] summary .pf{transform:rotate(90deg)}
+#sk .sp .alle{display:block;margin:2px 14px 10px;width:calc(100% - 28px);padding:10px;border-radius:999px;border:1.5px solid #d9b871;background:rgba(217,184,113,.14);color:#f3dca8;font-family:"Cormorant",Georgia,serif;font-size:1.1rem;cursor:pointer}
+#sk .sp .alle:disabled{opacity:.6;cursor:default}
+#sk .sp ol{flex:none;overflow:visible;list-style:decimal;margin:0;padding:0 16px 14px 34px;display:flex;flex-direction:column;gap:7px;font-size:1.02rem;line-height:1.35;color:rgba(238,243,255,.88)}
+#sk .sp li{display:list-item;padding:0;border-radius:0;cursor:default;background:none !important}
+#sk .sp ol b{color:#f3dca8;font-weight:600}
+#sk .sp .einmal{opacity:.75}
+@media (max-width:760px),(orientation:portrait){#sk .sp{margin-top:6px}#sk .sp ol{max-height:30vh;overflow:auto}}
 #sk .leer{font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:1.4rem;opacity:.8;padding:18px 4px}
 #sk .zu{position:absolute;right:12px;top:10px;z-index:2;border:0;background:none;color:#eef3ff;font-size:1.5rem;cursor:pointer;padding:6px}
 @media (max-width:760px),(orientation:portrait){#sk{padding:10px}#sk .blatt{flex-direction:column;gap:10px;padding:18px 14px;height:100%}#sk .karte{flex:none}#sk canvas{width:min(100%,46vh);margin:0 auto}#sk .liste{flex:1}}
@@ -143,7 +158,7 @@ body.nacht #lichter{opacity:0}
 <div id="toast"></div>
 <div id="sk" role="dialog" aria-modal="true" aria-label="Sternkarte"><div class="blatt"><button class="zu" aria-label="Schließen">✕</button>
   <div class="karte"><h2>Sternkarte</h2><div class="zahl"></div><canvas></canvas></div>
-  <div class="liste"><ol></ol><audio preload="none"></audio></div></div></div>
+  <div class="liste"><ol></ol><audio preload="none"></audio><details class="sp"><summary><span class="ico" aria-hidden="true">♫</span><span>Songs in dein Spotify holen</span><span class="pf" aria-hidden="true">›</span></summary><button type="button" class="alle">↓ Alle Songs laden</button><div class="anl"></div></details></div></div></div>
 
 <canvas id="flug"></canvas>
 <div id="intro"><canvas id="ic"></canvas></div>
@@ -429,6 +444,7 @@ addEventListener("keydown", e => { if(e.key === "Escape"){ if(karte.classList.co
 setTimeout(()=>{ if(!intro.classList.contains("an")) document.getElementById("hinweis").classList.add("weg"); }, 7000);
 const ICON_PLAY = '<svg viewBox="0 0 24 24" width="46%" height="46%" aria-hidden="true"><path d="M8.5 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.7 4.5a.8.8 0 0 0-1.2.7z" fill="currentColor"/></svg>';
 const ICON_PAUSE = '<svg viewBox="0 0 24 24" width="42%" height="42%" aria-hidden="true"><rect x="5.5" y="4.5" width="4.6" height="15" rx="1.2" fill="currentColor"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1.2" fill="currentColor"/></svg>';
+const ICON_AB = '<svg viewBox="0 0 24 24" width="50%" height="50%" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* ===== Sternkarte: Klick auf die Karte über dem Schreibtisch ===== */
 const SK = document.getElementById("sk"), skc = SK.querySelector("canvas"), skx = skc.getContext("2d"), skListe = SK.querySelector("ol"), skAudio = SK.querySelector("audio");
 const BILD_NAMEN = {Ori: "Orion", Tau: "Stier", Aur: "Fuhrmann", Gem: "Zwillinge", Per: "Perseus", Ari: "Widder", And: "Andromeda", CMi: "Kleiner Hund"};
@@ -477,9 +493,11 @@ function skListeBauen(){
   SK.querySelector(".leer")?.remove();
   if(!n){ const p = document.createElement("div"); p.className = "leer"; p.textContent = "Noch kein Stern entdeckt"; skListe.before(p); return; }
   for(let i = 0; i < n; i++){ const l = LIEDER[i], li = document.createElement("li"); li.dataset.i = i;
-    li.innerHTML = `<span class="nr">${i + 1}</span><span class="t"><b></b><small></small></span><span class="spiel"></span>`;
+    li.innerHTML = `<span class="nr">${i + 1}</span><span class="t"><b></b><small></small></span><button type="button" class="ab" aria-label="Song herunterladen"></button><span class="spiel"></span>`;
     li.querySelector("b").textContent = l.titel || ""; li.querySelector("small").textContent = HIMMEL.order[i][0] + (BAYER[HIMMEL.order[i][0]] ? " · " + BAYER[HIMMEL.order[i][0]] : "");
+    li.querySelector(".ab").innerHTML = ICON_AB; li.querySelector(".ab").addEventListener("click", e => { e.stopPropagation(); einzelnLaden(i); });
     li.addEventListener("click", () => skSpielen(i)); skListe.appendChild(li); }
+  SK.querySelector(".sp").style.display = n ? "" : "none"; alleKnopf.textContent = n === 1 ? "↓ Den Song laden" : "↓ Alle " + n + " Songs laden";
 }
 function skMarkieren(){ skListe.querySelectorAll("li").forEach(li => { const i = +li.dataset.i; li.classList.toggle("wahl", i === skWahl); li.classList.toggle("laeuft", i === skLaeuft); li.querySelector(".spiel").innerHTML = i === skLaeuft ? ICON_PAUSE : ICON_PLAY; }); }
 function skSpielen(i){ skWahl = i;
@@ -497,6 +515,63 @@ document.getElementById("kartenziel").addEventListener("click", skAuf);
 SK.querySelector(".zu").addEventListener("click", skZu);
 SK.addEventListener("click", e => { if(e.target === SK) skZu(); });
 addEventListener("keydown", e => { if(e.key === "Escape" && SK.classList.contains("an")) skZu(); });
+
+/* ===== Download und Spotify, wie im Adventskalender ===== */
+const istIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+SK.querySelector(".anl").innerHTML = istIOS ? `<ol>
+  <li class="einmal">Nur beim ersten Mal: In Spotify auf dein Profilbild tippen, dann Einstellungen und Datenschutz › Apps und Geräte › „Lokale Audiodateien“ einschalten.</li>
+  <li>Oben auf <b>Alle Songs laden</b> tippen und kurz warten. Dann nochmal auf den Knopf tippen und „In Dateien sichern“ › Downloads wählen.</li>
+  <li>Die App Dateien öffnen, im Ordner Downloads einmal auf die ZIP Datei tippen, dann entsteht ein Ordner mit allen Songs.</li>
+  <li>In dem Ordner oben rechts auf ⋯ › Auswählen › Alle auswählen › Bewegen, dann „Auf meinem iPhone“ › Ordner „Spotify“ wählen und auf Bewegen tippen.</li>
+  <li>In Spotify unter Bibliothek › Lokale Dateien sind die Songs jetzt da und laufen auch ohne Internet. ♡</li></ol>`
+ : `<ol>
+  <li>Oben auf <b>Alle Songs laden</b> klicken (oder beim einzelnen Song auf <b>↓</b>). Die ZIP Datei landet in Downloads, einmal doppelt anklicken und alle Songs liegen in einem Ordner.</li>
+  <li class="einmal">Nur beim ersten Mal: In Spotify oben rechts auf dein Profilbild › Einstellungen, bei „Lokale Dateien“ den Schalter einschalten und den Ordner Downloads hinzufügen.</li>
+  <li>In Spotify unter Bibliothek › Lokale Dateien sind die Songs jetzt da. ♡</li></ol>`;
+function id3(bytes, t, nr, anzahl){ // Titel, Künstler und Album in die Datei schreiben, damit Spotify sie als Album zeigt
+  const frame = (id, txt) => { const b = [0xFF, 0xFE]; for(const ch of txt){ const c = ch.charCodeAt(0); b.push(c & 255, c >> 8); }
+    const len = b.length + 1, f = new Uint8Array(10 + len); f.set([...id].map(c => c.charCodeAt(0)), 0);
+    f[4] = len >>> 24; f[5] = (len >>> 16) & 255; f[6] = (len >>> 8) & 255; f[7] = len & 255; f[10] = 1; f.set(b, 11); return f; };
+  const frames = [frame("TIT2", t), frame("TPE1", "Arne"), frame("TALB", "Die Sternwarte"), frame("TRCK", nr + "/" + anzahl)];
+  const size = frames.reduce((x, f) => x + f.length, 0), kopf = new Uint8Array(10);
+  kopf.set([73, 68, 51, 3, 0, 0, (size >> 21) & 127, (size >> 14) & 127, (size >> 7) & 127, size & 127]);
+  const out = new Uint8Array(10 + size + bytes.length); out.set(kopf, 0); let p = 10; for(const f of frames){ out.set(f, p); p += f.length; } out.set(bytes, p); return out; }
+const CRCT = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = d => { let c = 0xFFFFFFFF; for(let i = 0; i < d.length; i++) c = CRCT[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(dateien){ const teile = [], zentral = []; let off = 0; const enc = new TextEncoder();
+  for(const {name, daten} of dateien){ const n = enc.encode(name), c = crc32(daten), l = new DataView(new ArrayBuffer(30));
+    l.setUint32(0, 0x04034b50, true); l.setUint16(4, 20, true); l.setUint16(6, 0x0800, true); l.setUint32(14, c, true); l.setUint32(18, daten.length, true); l.setUint32(22, daten.length, true); l.setUint16(26, n.length, true);
+    teile.push(new Uint8Array(l.buffer), n, daten);
+    const z = new DataView(new ArrayBuffer(46)); z.setUint32(0, 0x02014b50, true); z.setUint16(4, 20, true); z.setUint16(6, 20, true); z.setUint16(8, 0x0800, true);
+    z.setUint32(16, c, true); z.setUint32(20, daten.length, true); z.setUint32(24, daten.length, true); z.setUint16(28, n.length, true); z.setUint32(42, off, true);
+    zentral.push(new Uint8Array(z.buffer), n); off += 30 + n.length + daten.length; }
+  const zl = zentral.reduce((x, b) => x + b.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, dateien.length, true); e.setUint16(10, dateien.length, true); e.setUint32(12, zl, true); e.setUint32(16, off, true);
+  return new Blob([...teile, ...zentral, new Uint8Array(e.buffer)], {type: "application/zip"}); }
+const dateiname = i => String(i + 1).padStart(2, "0") + " " + (LIEDER[i].titel || "Song").replace(/[\\/:*?"<>|]/g, "") + ".mp3";
+function speichern(blob, name){ const u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+async function liedDaten(i){ const r = await fetch("songs/" + LIEDER[i].song + ".mp3"); return id3(new Uint8Array(await r.arrayBuffer()), LIEDER[i].titel || "Song", i + 1, anzahl()); }
+async function teilenOderSpeichern(blob, name, typ){
+  if(istIOS && navigator.canShare){ const f = new File([blob], name, {type: typ}); if(navigator.canShare({files: [f]})){ try{ await navigator.share({files: [f]}); return; }catch(e){ if(e.name === "AbortError") return; } } }
+  speichern(blob, name); }
+const einzelFertig = {};
+async function einzelnLaden(i){ if(!LIEDER[i] || !LIEDER[i].song) return; const knopf = skListe.querySelector(`li[data-i="${i}"] .ab`);
+  if(einzelFertig[i]){ const b = einzelFertig[i]; delete einzelFertig[i]; knopf.innerHTML = ICON_AB; await teilenOderSpeichern(b, dateiname(i), "audio/mpeg"); return; }
+  knopf.disabled = true; knopf.textContent = "…";
+  try{ const blob = new Blob([await liedDaten(i)], {type: "audio/mpeg"});
+    if(istIOS){ einzelFertig[i] = blob; knopf.disabled = false; knopf.textContent = "✓"; toast("Fertig! Nochmal auf ✓ tippen zum Speichern"); return; }
+    speichern(blob, dateiname(i)); }catch(e){ toast("Hat nicht geklappt, nochmal versuchen"); }
+  knopf.disabled = false; knopf.innerHTML = ICON_AB; }
+const alleKnopf = SK.querySelector(".alle"); let alleFertig = null;
+alleKnopf.addEventListener("click", async () => {
+  const n = anzahl(), text = n === 1 ? "↓ Den Song laden" : "↓ Alle " + n + " Songs laden";
+  if(alleFertig){ const b = alleFertig; alleFertig = null; await teilenOderSpeichern(b, "Sternwarte Songs.zip", "application/zip"); alleKnopf.textContent = text; return; }
+  if(!n) return; alleKnopf.disabled = true;
+  try{ const dateien = []; for(let i = 0; i < n; i++){ if(!LIEDER[i].song) continue; alleKnopf.textContent = `Lade Song ${i + 1} von ${n} …`; dateien.push({name: dateiname(i), daten: await liedDaten(i)}); }
+    const blob = zip(dateien);
+    if(istIOS){ alleFertig = blob; alleKnopf.disabled = false; alleKnopf.textContent = "Fertig! Hier tippen zum Speichern"; return; }
+    speichern(blob, "Sternwarte Songs.zip"); alleKnopf.textContent = "Fertig ♡"; }catch(e){ alleKnopf.textContent = "Hat nicht geklappt, nochmal versuchen"; }
+  setTimeout(() => { alleKnopf.textContent = text; alleKnopf.disabled = false; }, 2500); });
 
 /* ===== Intro: ein Stern kracht durchs Fenster im Treppenhaus, man trägt ihn nach oben ===== */
 const FLUR = {
