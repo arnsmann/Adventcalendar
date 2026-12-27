@@ -136,6 +136,14 @@ body.nacht #lichter{opacity:0}
 #sk .leer{font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:1.4rem;opacity:.8;padding:18px 4px}
 #sk .zu{position:absolute;right:12px;top:10px;z-index:2;border:0;background:none;color:#eef3ff;font-size:1.5rem;cursor:pointer;padding:6px}
 @media (max-width:760px),(orientation:portrait){#sk{padding:10px}#sk .blatt{flex-direction:column;gap:10px;padding:18px 14px;height:100%}#sk .karte{flex:none}#sk canvas{width:min(100%,46vh);margin:0 auto}#sk .liste{flex:1}}
+#karte .vidknopf{align-self:center;margin-top:14px;padding:7px 16px;border-radius:999px;border:1px solid rgba(217,184,113,.6);background:rgba(217,184,113,.1);color:#f3dca8;font-family:"Cormorant",Georgia,serif;font-size:1.05rem;cursor:pointer}
+#karte .vidknopf:hover{background:rgba(217,184,113,.22)}
+#karte .vidknopf.weg{display:none}
+#karte .inhalt.eigen .vidknopf{margin-top:8px}
+#film{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(3,3,8,.92);padding:16px}
+#film.an{display:flex}
+#film video{width:min(1100px,100%);max-height:100%;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#000}
+#film .zu{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));border:0;background:none;color:#f3dca8;font-size:1.6rem;cursor:pointer;padding:10px;z-index:2}
 #schwarz{position:fixed;inset:0;background:#050409;opacity:0;pointer-events:none;transition:opacity .7s;z-index:4}
 #schwarz.an{opacity:1}
 </style>
@@ -155,7 +163,8 @@ body.nacht #lichter{opacity:0}
 <div id="himmel"><canvas id="c"></canvas><div class="rand"></div></div>
 <button class="knopf" id="zurueck">← Sternwarte</button>
 <div id="sterninfo"><b></b><span></span></div>
-<div id="karte" role="dialog" aria-modal="true"><div class="inhalt"><button class="zu" aria-label="Schließen">✕</button><div class="stern"></div><h2></h2><div class="bayer"></div><div class="notiz"></div><audio preload="none"></audio><div class="spieler"><button class="knopfs" aria-label="Abspielen"></button><div class="balken"><i><b></b></i></div><span class="zeit">0:00</span></div></div></div>
+<div id="karte" role="dialog" aria-modal="true"><div class="inhalt"><button class="zu" aria-label="Schließen">✕</button><div class="stern"></div><h2></h2><div class="bayer"></div><div class="notiz"></div><audio preload="none"></audio><div class="spieler"><button class="knopfs" aria-label="Abspielen"></button><div class="balken"><i><b></b></i></div><span class="zeit">0:00</span></div><button class="vidknopf" type="button"><span aria-hidden="true">▶</span> Video ansehen</button></div></div>
+<div id="film" role="dialog" aria-modal="true" aria-label="Video"><button class="zu" aria-label="Schließen">✕</button><video controls playsinline preload="none"></video></div>
 <div id="toast"></div>
 <div id="sk" role="dialog" aria-modal="true" aria-label="Sternkarte"><div class="blatt"><button class="zu" aria-label="Schließen">✕</button>
   <div class="karte"><h2>Sternkarte</h2><div class="zahl"></div><canvas></canvas></div>
@@ -373,8 +382,10 @@ function ohneVideo(){ document.getElementById("schwarz").classList.add("an"); se
 /* Klangwelt: Raummusik, Himmelsmusik und Grillen laufen als Schleifen und werden nur ineinander geblendet */
 /* Endlosschleife ohne Knacken: jede Runde wird über 0,12 s in die nächste überblendet,
    so passt die Naht unabhängig davon, wie der mp3 Encoder Anfang und Ende verschoben hat */
-function loopQuelle(buf, ziel, ab){ const X = .12, A = .06, seg = buf.duration - .12; let t = ab || actx.currentTime + .02, aktiv = true; const quellen = [];
-  function plan(){ if(!aktiv) return; while(t < actx.currentTime + 12){ const q = actx.createBufferSource(), gg = actx.createGain(); q.buffer = buf; q.connect(gg).connect(ziel);
+function loopQuelle(bufs, ziel, ab){ const liste = Array.isArray(bufs); if(!liste) bufs = [bufs];
+  // ein Stück: nahtlose Schleife mit kurzer Naht; mehrere Stücke: im Wechsel, mit 3 s Überblendung, Start zufällig
+  const X = liste ? 3 : .12, A = liste ? 0 : .06; let nr = liste ? Math.random() * bufs.length | 0 : 0; let t = ab || actx.currentTime + .02, aktiv = true; const quellen = [];
+  function plan(){ if(!aktiv) return; while(t < actx.currentTime + 12){ const buf = bufs[nr++ % bufs.length], seg = buf.duration - 2 * A; const q = actx.createBufferSource(), gg = actx.createGain(); q.buffer = buf; q.connect(gg).connect(ziel);
       gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(1, t + X); gg.gain.setValueAtTime(1, t + seg - X); gg.gain.linearRampToValueAtTime(0, t + seg);
       q.start(t, A, seg); quellen.push(q); q.onended = () => { const i = quellen.indexOf(q); if(i >= 0) quellen.splice(i, 1); }; t += seg - X; } }
   plan(); const iv = setInterval(plan, 2000);
@@ -387,15 +398,18 @@ function schleifeHolen(k){ if(!actx || !puffer[k]) return null; if(schleife[k]) 
   g.connect(haupt); g.loop = loopQuelle(puffer[k], ein); return schleife[k] = g; }
 function blende(g, ziel, sek){ if(!g) return; const t = actx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.setTargetAtTime(ziel, t, Math.max(.05, sek / 3)); }
 function stimmung(sek){ if(!actx) return; const introLaeuft = intro.classList.contains("an"), himmel = ort === "himmel";
-  const liedHimmel = typeof au !== "undefined" && !au.paused, liedKarte = typeof skAudio !== "undefined" && !skAudio.paused, lied = liedHimmel || liedKarte;
+  const liedHimmel = (typeof au !== "undefined" && !au.paused) || (typeof filmV !== "undefined" && !filmV.paused), liedKarte = typeof skAudio !== "undefined" && !skAudio.paused, lied = liedHimmel || liedKarte;
   blende(schleifeHolen("raum"), introLaeuft || himmel || lied ? 0 : TOENE.raum.laut, sek);
   blende(schleifeHolen("musik"), introLaeuft || !himmel || lied ? 0 : TOENE.musik.laut, sek);
   const gr = schleifeHolen("grillen"); blende(gr, introLaeuft || lied ? 0 : (himmel ? TOENE.grillen.himmel : TOENE.grillen.laut), sek);
   if(gr && gr.filter){ const t = actx.currentTime, f = gr.filter.frequency; f.cancelScheduledValues(t); f.setValueAtTime(f.value, t); f.setTargetAtTime(himmel ? 16000 : 1800, t, Math.max(.05, sek / 3)); } }
 function klangStarten(){ if(intro.classList.contains("an")) return; tonFreischalten(); ["raum", "musik", "grillen"].forEach(k => tonBereit(k).then(() => stimmung(3))); }
 for(const ev of ["pointerdown", "touchend", "click"]) document.addEventListener(ev, () => { if(!schleife.raum) klangStarten(); }, true);
+const dekodieren = b => new Promise((ok, nein) => { const p = actx.decodeAudioData(b, ok, nein); if(p && p.then) p.then(ok, nein); });
 async function tonBereit(k){ // einzelnen Ton laden, falls er nicht schon vom Intro da ist
-  if(!actx || puffer[k]) return; try{ const b = TOENE[k].roh ? TOENE[k].roh.slice(0) : await (await fetch(TOENE[k].src)).arrayBuffer(); puffer[k] = await new Promise((ok, nein) => { const p = actx.decodeAudioData(b, ok, nein); if(p && p.then) p.then(ok, nein); }); }catch(e){} }
+  if(!actx || puffer[k]) return;
+  if(Array.isArray(TOENE[k].src)){ if(TOENE[k].laedt) return TOENE[k].laedt; return TOENE[k].laedt = (async () => { try{ const l = []; for(const u of TOENE[k].src) l.push(await dekodieren(await (await fetch(u)).arrayBuffer())); puffer[k] = l; }catch(e){} })(); }
+  try{ const b = TOENE[k].roh ? TOENE[k].roh.slice(0) : await (await fetch(TOENE[k].src)).arrayBuffer(); puffer[k] = await new Promise((ok, nein) => { const p = actx.decodeAudioData(b, ok, nein); if(p && p.then) p.then(ok, nein); }); }catch(e){} }
 function insTeleskop(){
   if(!HIMMEL){ toast("Einen Moment, die Sterne laden noch …"); return; }
   tonFreischalten(); tonBereit("klick").then(() => spielen("klick", 0)); tonBereit("glanz"); ort = "himmel"; klangStarten(); stimmung(2.5);   // das Tippen aufs Teleskop schaltet den Ton frei
@@ -433,6 +447,7 @@ function oeffne(i){ const l = LIEDER[i]; wahl = i;
   karte.querySelector(".notiz").textContent = l.notiz || "";
   const sp = karte.querySelector(".spieler");
   if(l.song){ sp.classList.remove("weg"); au.src = "songs/" + l.song + ".mp3"; } else { sp.classList.add("weg"); au.removeAttribute("src"); }
+  karte.querySelector(".vidknopf").classList.toggle("weg", !l.video); karte.dataset.video = l.video || "";
   spielerZeigen();
   karte.classList.add("an"); }
 function zu(){ karte.classList.remove("an"); au.pause(); wahl = -1; }
@@ -524,6 +539,17 @@ SK.querySelector(".zu").addEventListener("click", skZu);
 SK.addEventListener("click", e => { if(e.target === SK) skZu(); });
 addEventListener("keydown", e => { if(e.key === "Escape" && SK.classList.contains("an")) skZu(); });
 
+/* Video zu einem Lied (Feld "video" in lieder.json) */
+const film = document.getElementById("film"), filmV = film.querySelector("video");
+karte.querySelector(".vidknopf").addEventListener("click", () => { const v = karte.dataset.video; if(!v) return; au.pause();
+  if(filmV.dataset.v !== v){ filmV.src = "video/" + v + ".mp4"; filmV.poster = "video/" + v + ".jpg"; filmV.dataset.v = v; }
+  film.classList.add("an"); filmV.play().catch(()=>{}); });
+function filmZu(){ filmV.pause(); film.classList.remove("an"); }
+film.querySelector(".zu").addEventListener("click", filmZu);
+film.addEventListener("click", e => { if(e.target === film) filmZu(); });
+addEventListener("keydown", e => { if(e.key === "Escape" && film.classList.contains("an")){ e.stopImmediatePropagation(); filmZu(); } }, true);
+["play", "pause", "ended"].forEach(ev => filmV.addEventListener(ev, () => stimmung(filmV.paused ? 2.5 : .8)));
+
 /* ===== Download und Spotify, wie im Adventskalender ===== */
 const istIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 SK.querySelector(".anl").innerHTML = istIOS ? `<ol>
@@ -593,10 +619,10 @@ const introErzwungen = new URLSearchParams(location.search).has("intro");
 let introSchon = false; try{ introSchon = !!localStorage.getItem("stw-intro"); }catch(e){}
 let I = null;
 /* Töne fürs Intro. bei: Zeitpunkt in ms ab Start, so dass der lauteste Moment zum Bild passt */
-const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .16}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .3}, aufheben: {src: "sounds/aufheben-3eea520a.mp3", laut: .85}, flug: {src: "sounds/flug-3e404fd9.mp3", laut: .8}, raum: {src: "sounds/raum-5140b411.mp3", laut: .5}, klick: {src: "sounds/klick-ae67f5d8.mp3", laut: .9}, musik: {src: "sounds/musik-c20d06d6.mp3", laut: .5}, grillen: {src: "sounds/grillen-6fcb41e6.mp3", laut: .3, himmel: .34}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
+const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .16}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .3}, aufheben: {src: "sounds/aufheben-3eea520a.mp3", laut: .85}, flug: {src: "sounds/flug-3e404fd9.mp3", laut: .8}, raum: {src: ["sounds/raum-vega-28ddc33a.mp3", "sounds/raum-still-c67726d0.mp3"], laut: .5}, klick: {src: "sounds/klick-ae67f5d8.mp3", laut: .9}, musik: {src: "sounds/musik-c20d06d6.mp3", laut: .5}, grillen: {src: "sounds/grillen-6fcb41e6.mp3", laut: .3, himmel: .34}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
 fetch(TOENE.klick.src).then(r => r.arrayBuffer()).then(b => { TOENE.klick.roh = b; }).catch(()=>{});   // Klick vorab holen
 let actx = null, haupt = null; const puffer = {}; const LAUTSTAERKE = .4; // Gesamtlautstärke aller Intro Töne
-function toeneLaden(){ for(const k in TOENE) fetch(TOENE[k].src).then(r => r.arrayBuffer()).then(b => { TOENE[k].roh = b; }).catch(()=>{}); }
+function toeneLaden(){ for(const k in TOENE) if(!Array.isArray(TOENE[k].src)) fetch(TOENE[k].src).then(r => r.arrayBuffer()).then(b => { TOENE[k].roh = b; }).catch(()=>{}); }
 function spielen(k, spaeter){ if(!actx || !puffer[k]) return; const q = actx.createBufferSource(), g = actx.createGain(); g.gain.value = TOENE[k].laut; q.buffer = puffer[k]; q.connect(g).connect(haupt); q.start(actx.currentTime + (spaeter || 0) / 1000); }
 const schleifen = {};
 function schleifeAn(k, spaeter, ein){ if(!actx || !puffer[k]) return; const g = actx.createGain(), t = actx.currentTime + spaeter / 1000;
@@ -614,7 +640,7 @@ function tonFreischalten(){ // muss direkt im Tippen passieren, sonst bleibt das
 }
 async function toeneStart(t0){ // Töne laden und passend zur schon laufenden Animation einplanen
   if(!actx) return;
-  for(const k in TOENE){ const t = TOENE[k];
+  for(const k in TOENE){ const t = TOENE[k]; if(Array.isArray(t.src)) continue;
     for(let i = 0; i < 40 && !t.roh; i++) await new Promise(r => setTimeout(r, 100));
     if(!t.roh) continue;
     try{ puffer[k] = await new Promise((ok, nein) => { const p = actx.decodeAudioData(t.roh.slice(0), ok, nein); if(p && p.then) p.then(ok, nein); }); }catch(e){ continue; }
