@@ -7,6 +7,7 @@
 <title>Die Sternwarte</title>
 <style>
 @font-face{font-family:"ArneFueller";src:url("schrift/fueller.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Cormorant";src:url("schrift/cormorant-500i.woff2") format("woff2");font-style:italic;font-weight:500;font-display:swap}
 @font-face{font-family:"Arne";src:url("schrift/arne.woff2") format("woff2");font-display:swap}
 :root{--titel:"ArneFueller","Caveat",cursive;--hand:"Arne","Gochi Hand",cursive;--creme:#fff4e2;--rosa:#f6c3cc}
 *{box-sizing:border-box}
@@ -53,16 +54,17 @@ body.nacht #lichter{opacity:0}
 #intro{position:fixed;inset:0;z-index:20;background:#1a1210;display:none;touch-action:none}
 #intro.an{display:block}
 #intro canvas{position:absolute;inset:0;display:block}
-#introtext{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom));padding:10px 18px;border-radius:999px;background:rgba(30,20,26,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:1.15rem;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .8s;z-index:22;max-width:92vw;white-space:normal;text-align:center}
-#introtext.an{opacity:1}
+#introtext{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(9vh + env(safe-area-inset-bottom));width:min(90vw,760px);text-align:center;pointer-events:none;z-index:22;
+  font-family:"Cormorant",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(1.55rem,4.6vw,2.4rem);line-height:1.25;letter-spacing:.01em;color:#fff6e4;
+  text-shadow:0 0 18px rgba(255,214,150,.55),0 0 3px rgba(40,24,10,.9),0 2px 14px rgba(0,0,0,.7)}
+#introtext::before{content:"";position:absolute;left:50%;top:50%;width:140%;height:240%;transform:translate(-50%,-50%);z-index:-1;background:radial-gradient(ellipse at center,rgba(12,8,6,.42) 0,rgba(12,8,6,0) 65%);opacity:0;transition:opacity 1.2s}
+#introtext.an::before{opacity:1}
+#introtext .w{display:inline-block;opacity:0;filter:blur(6px);transform:translateY(.35em);transition:opacity .9s ease,filter .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+#introtext.an .w{opacity:1;filter:none;transform:none}
+#introtext.weg .w{opacity:0;filter:blur(4px);transform:translateY(-.2em);transition-duration:.7s}
+#introtext .klein{display:block;margin-top:.5em;font-size:.62em;letter-spacing:.08em;color:rgba(255,246,228,.8)}
 #introskip{right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));z-index:23;opacity:.75;display:none}
 #intro.an ~ #introskip{display:block}
-/* Fuyu im Intro: hüpft unten links ins Bild und spricht in einer Blase */
-#fuyu{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:22;display:flex;align-items:flex-end;gap:10px;pointer-events:none;transform:translateY(140%);transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
-#fuyu.an{transform:none}
-#fuyu img{width:clamp(58px,15vw,84px);height:auto;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
-#fuyu .blase{position:relative;max-width:min(62vw,320px);margin-bottom:34px;padding:10px 15px;border-radius:16px 16px 16px 4px;background:rgba(255,250,236,.94);border:1.5px dashed rgba(122,90,58,.5);color:#3d2a1c;font-size:1.15rem;line-height:1.3;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transform:scale(.85);transform-origin:0 100%;transition:opacity .35s,transform .35s}
-#fuyu .blase.an{opacity:1;transform:none}
 #weiss{position:fixed;inset:0;z-index:21;pointer-events:none;opacity:0;background:radial-gradient(circle,#fffdf6 0,#fff3d8 45%,#ffe2a8 100%)}
 #flug{position:fixed;inset:0;z-index:6;pointer-events:none}
 #schwarz{position:fixed;inset:0;background:#050409;opacity:0;pointer-events:none;transition:opacity .7s;z-index:4}
@@ -89,7 +91,6 @@ body.nacht #lichter{opacity:0}
 <div id="intro"><canvas id="ic"></canvas></div>
 <button class="knopf" id="introskip">Überspringen</button>
 <div id="introtext"></div>
-<div id="fuyu"><img src="bilder/fuyu-still-3b96ad30.webp" alt="Fuyu"><div class="blase"></div></div>
 <div id="weiss"></div>
 <script>
 /* Bilder und Stellen im Bild (in Bildpixeln), quer und hochkant */
@@ -325,12 +326,7 @@ const FLUR = {
 };
 const intro = document.getElementById("intro"), ic = document.getElementById("ic"), ix = ic.getContext("2d"), itext = document.getElementById("introtext"), weiss = document.getElementById("weiss");
 const flug = document.getElementById("flug"), fx = flug.getContext("2d");
-const fuyu = document.getElementById("fuyu"), blase = fuyu.querySelector(".blase");
-function fuyuSagt(t){ // Fuyu kommt, wenn er noch nicht da ist, dann erscheint die Blase
-  blase.classList.remove("an"); clearTimeout(fuyu._t);
-  if(!t){ fuyu.classList.remove("an"); return; }
-  const da = fuyu.classList.contains("an"); fuyu.classList.add("an");
-  fuyu._t = setTimeout(()=>{ blase.textContent = t; blase.classList.add("an"); }, da ? 300 : 650); }
+
 const introErzwungen = new URLSearchParams(location.search).has("intro");
 let introSchon = false; try{ introSchon = !!localStorage.getItem("stw-intro"); }catch(e){}
 let I = null;
@@ -379,7 +375,7 @@ function risseBauen(){ const F = I.F, r = zufall(42), [tx, ty] = F.treffer, gw =
 function introStart(){
   I = {F: null, img: new Image(), t0: 0, phase: "start", funken: [], scherben: [], tipp: 0};
   intro.classList.add("an"); document.getElementById("hinweis").classList.add("weg"); toeneLaden();
-  introGroesse(); I.img.onload = () => { requestAnimationFrame(introRahmen); text("🔊 Ton an und einmal tippen"); };
+  introGroesse(); I.img.onload = () => { requestAnimationFrame(introRahmen); text("Mach den Ton an", "und tipp einmal auf den Bildschirm"); };
 }
 function bahn(p, a, b, h){ // Bogen von a nach b, h hebt die Mitte an
   const cx = (a[0] + b[0]) / 2, cy = Math.min(a[1], b[1]) - h; const q = 1 - p;
@@ -401,7 +397,17 @@ function funkenMalen(c, liste, dt){ c.globalCompositeOperation = "lighter";
   for(const f of liste){ f.x += f.vx * dt; f.y += f.vy * dt; f.l -= dt; const a = Math.max(0, f.l / f.L);
     const g = c.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 3); g.addColorStop(0, `rgba(255,248,225,${a})`); g.addColorStop(1, "rgba(255,230,180,0)"); c.fillStyle = g; c.beginPath(); c.arc(f.x, f.y, f.r * 3, 0, 6.283); c.fill(); }
   c.globalCompositeOperation = "source-over"; for(let i = liste.length - 1; i >= 0; i--) if(liste[i].l <= 0) liste.splice(i, 1); }
-function text(t){ itext.classList.remove("an"); clearTimeout(itext._t); itext._t = setTimeout(()=>{ itext.textContent = t; if(t) itext.classList.add("an"); }, t ? 350 : 0); }
+function text(t, klein){ // Untertitel: Wort für Wort aus der Unschärfe, beim Wechsel sanft auflösen
+  clearTimeout(itext._t); clearTimeout(itext._t2);
+  const neu = () => { itext.classList.remove("an", "weg"); itext.innerHTML = "";
+    if(!t) return;
+    const zeile = (str, el) => str.split(" ").forEach((w, i, a) => { const sp = document.createElement("span"); sp.className = "w"; sp.textContent = w; el.appendChild(sp); if(i < a.length - 1) el.appendChild(document.createTextNode(" ")); });
+    zeile(t, itext); if(klein){ const k = document.createElement("span"); k.className = "klein"; zeile(klein, k); itext.appendChild(k); }
+    const ws = itext.querySelectorAll(".w"); ws.forEach((w, i) => { w.style.transitionDelay = (i * .12) + "s"; });
+    void itext.offsetWidth; itext.classList.add("an"); };
+  if(itext.classList.contains("an")){ itext.querySelectorAll(".w").forEach(w => { w.style.transitionDelay = "0s"; }); itext.classList.add("weg"); itext._t = setTimeout(neu, 750); }
+  else neu();
+}
 const T_STERN = 1800, T_KRACH = 4600, T_PAUSE = 0, T_DA = 7800;
 let iLetzt = 0;
 function introRahmen(now){
@@ -469,7 +475,7 @@ function introRahmen(now){
     let [x, y] = bahn(e, [tx, ty], F.schwebe, (F.glas[3] - F.glas[1]) * .5);
     if(p >= 1) y += Math.sin(t / 700) * 9;
     stern = [...P(x, y), (7 + 15 * e) * k];
-    if(p >= 1 && I.phase === "warten"){ I.phase = "da"; fuyuSagt("Nanu? Eine Sternschnuppe?"); }
+    if(p >= 1 && I.phase === "warten"){ I.phase = "da"; text("Nanu? Eine Sternschnuppe?"); }
   }
   if(I.phase === "sprung"){ // Lichtgeschwindigkeit: alles wird in den Stern gezogen
     ix.fillStyle = `rgba(6,8,20,${Math.min(.85, sp * 1.4)})`; ix.fillRect(0, 0, W, H);
@@ -495,11 +501,10 @@ ic.addEventListener("pointerdown", e => {
   if(!I || I.phase !== "da") return;
   // nur der Stern selbst reagiert, daneben tippen passiert nichts
   if(!I.stern || Math.hypot(e.clientX - I.stern[0], e.clientY - I.stern[1]) > Math.max(44, I.stern[2] * 4)) return;
-  I.phase = "tragen"; I.tTragen = performance.now(); I.von = I.stern.slice(); spielen("aufheben", 0); spielen("sprung", 3200 + 2700 - 1900); schleifenAus(3200, 2600); fuyuSagt("Den müssen wir ins Observatorium bringen!");
-  setTimeout(()=>{ if(I && I.phase === "tragen"){ I.phase = "sprung"; I.tSprung = performance.now(); text(""); fuyuSagt(""); } }, 3200);
+  I.phase = "tragen"; I.tTragen = performance.now(); I.von = I.stern.slice(); spielen("aufheben", 0); spielen("sprung", 3200 + 2700 - 1900); schleifenAus(3200, 2600); text("Den müssen wir ins Observatorium bringen!");
+  setTimeout(()=>{ if(I && I.phase === "tragen"){ I.phase = "sprung"; I.tSprung = performance.now(); text(""); } }, 3200);
 });
 function introEnde(sofort){
-  fuyuSagt("");
   if(sofort) schleifenAus(0, 400);
   try{ if(!introErzwungen) localStorage.setItem("stw-intro", "1"); }catch(e){}
   intro.classList.remove("an"); text("");
@@ -519,7 +524,7 @@ function introEnde(sofort){
     else { // ganz klein geworden: ein letztes kurzes Funkeln, dann ist er Teil des Himmels
       const q = Math.min(1, (now - t0 - 4400) / 700), z = Math.sin(q * Math.PI);
       if(q < 1) kugelLicht(fx, ziel[0], ziel[1], .5 + 1.2 * z, .6 * z);
-      if(q >= 1 && !fl.length){ fx.clearRect(0, 0, innerWidth, innerHeight); fuyuSagt("Und weg ist er. Wahnsinn!"); setTimeout(()=>{ fuyuSagt(""); const h = document.getElementById("hinweis"); h.textContent = "Schau mal durchs Teleskop ✨"; h.classList.remove("weg"); setTimeout(()=>h.classList.add("weg"), 8000); }, 4500); return; } }
+      if(q >= 1 && !fl.length){ fx.clearRect(0, 0, innerWidth, innerHeight); text("Und weg ist er. Wahnsinn!"); setTimeout(()=>{ text(""); const h = document.getElementById("hinweis"); h.textContent = "Schau mal durchs Teleskop ✨"; h.classList.remove("weg"); setTimeout(()=>h.classList.add("weg"), 8000); }, 4500); return; } }
     requestAnimationFrame(fliege); })(t0);
 }
 document.getElementById("introskip").addEventListener("click", ()=>introEnde(true));
