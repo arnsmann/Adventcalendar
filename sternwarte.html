@@ -22,8 +22,8 @@ body.nacht #lichter{opacity:0}
 .ziel:focus-visible{outline:2px dashed rgba(255,244,226,.6)}
 /* Schneekugel auf dem Schreibtisch */
 #kugel{position:absolute;cursor:pointer;transform:translate(-50%,-100%);transform-origin:50% 100%;transition:transform .3s,filter 1.6s}
-#kugel img{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 2px rgba(40,20,10,.45));user-select:none;-webkit-user-drag:none}
-#kugel::after{content:"";position:absolute;left:8%;right:8%;bottom:-3%;height:9%;border-radius:50%;background:rgba(40,22,12,.35);filter:blur(2px);z-index:-1}
+#kugel img{display:block;width:100%;height:auto;filter:drop-shadow(1px 1px 1px rgba(40,20,10,.4));user-select:none;-webkit-user-drag:none}
+#kugel::after{content:"";position:absolute;left:14%;right:14%;bottom:-1%;height:7%;border-radius:50%;background:rgba(35,18,8,.55);filter:blur(1.5px);z-index:-1}
 #kugel::before{content:"";position:absolute;inset:-22px}
 #kugel:hover{transform:translate(-50%,-100%) scale(1.08)}
 body.nacht #kugel{filter:brightness(.6) saturate(.75)}
@@ -77,10 +77,10 @@ body.nacht #kugel{filter:brightness(.6) saturate(.75)}
 /* Bilder und Stellen im Bild (in Bildpixeln), quer und hochkant */
 const RAUM = {
   quer: {hell:"bilder/obs/hell-822b94bc.webp", dunkel:"bilder/obs/dunkel-6d6cc729.webp", w:2576, h:1449, fokus:[1290, 760],
-    teleskop:[1400, 340, 2060, 900], okular:[1445, 790], lampe:[520, 820, 930, 1100], kugel:[918, 956, 66],
+    teleskop:[1400, 340, 2060, 900], okular:[1445, 790], lampe:[520, 820, 930, 1100], kugel:[905, 953, 44],
     lichter:[[140,690,90],[915,740,70],[1290,750,70],[1580,830,70],[2232,715,80],[205,820,55],[625,845,70],[1270,955,110]]},
   hoch: {hell:"bilder/obs/hell-h-2b7e838d.webp", dunkel:"bilder/obs/dunkel-h-3b6adb80.webp", w:1449, h:2576, fokus:[760, 1650],
-    teleskop:[780, 1100, 1340, 1660], okular:[795, 1600], lampe:[210, 1640, 530, 1990], kugel:[518, 1789, 72],
+    teleskop:[780, 1100, 1340, 1660], okular:[795, 1600], lampe:[210, 1640, 530, 1990], kugel:[512, 1786, 48],
     lichter:[[485,1515,60],[730,1530,60],[1380,1490,60],[925,1715,55],[20,1660,45],[290,1710,55],[728,1825,90]]}
 };
 const raum = document.getElementById("raum"), hell = raum.querySelector(".hell"), dunkel = raum.querySelector(".dunkel");
