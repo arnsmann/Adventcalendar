@@ -41,7 +41,7 @@ audio{width:100%}
   const card = document.getElementById("card");
   const key = location.hash.replace("#","");
   try{
-    const html = await (await fetch("index.html", {cache:"no-store"})).text();
+    const html = await (await fetch("kalender.html", {cache:"no-store"})).text();
     const block = html.match(/const TUERCHEN = \{([\s\S]*?)\n\};/)[1];
     const lines = block.split("\n").filter(l => /^\s*\d+:/.test(l));
     let found = null;
