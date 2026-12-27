@@ -49,6 +49,7 @@ body.nacht #lichter{opacity:0}
 #sterninfo b{font-weight:500;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.2}
 #sterninfo span{margin-top:.45em;font-size:clamp(1.05rem,3vw,1.35rem);letter-spacing:.04em;color:rgba(255,246,228,.82);transition-delay:.35s}
 #sterninfo span:empty{display:none}
+#sterninfo.lang b{font-size:clamp(1.3rem,3.6vw,1.9rem);line-height:1.35;max-width:640px;margin:0 auto}
 #sterninfo.an b,#sterninfo.an span{opacity:1;filter:none;transform:none}
 /* Karte zum Song */
 #karte{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,4,12,.55);z-index:10;padding:20px}
@@ -329,7 +330,7 @@ function zeichne(t){
 }
 requestAnimationFrame(zeichne);
 const info = document.getElementById("sterninfo");
-function zeigeInfo(b, s, bleibt){ info.querySelector("b").textContent = b; info.querySelector("span").textContent = s; info.classList.add("an"); clearTimeout(info._t); if(!bleibt) info._t = setTimeout(()=>info.classList.remove("an"), 4200); }
+function zeigeInfo(b, s, bleibt, dauer){ if(dauer === undefined) info.classList.remove("lang"); info.querySelector("b").textContent = b; info.querySelector("span").textContent = s; info.classList.add("an"); clearTimeout(info._t); if(!bleibt) info._t = setTimeout(()=>info.classList.remove("an"), dauer || 4200); }
 function sternFokus(i){ const s = stern(HIMMEL.order[i][1]); if(!s) return; const a = {...view}, t0 = performance.now();
   (function f(t){ const p = Math.min(1, (t - t0) / 1200), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; view.cx = a.cx + (s[0] - a.cx) * e; view.cy = a.cy + (s[1] - a.cy) * e; begrenzen(); if(p < 1) requestAnimationFrame(f); })(t0); }
 /* Teleskop: in den Himmel zoomen */
@@ -349,6 +350,10 @@ function himmelStart(ausVideo){
     if(!demo) try{ localStorage.setItem("stw-gesehen", n); }catch(e){} }
   else if(n === 0) setTimeout(()=>zeigeInfo("Noch kein Stern entdeckt", "", true), 1200);
   else setTimeout(()=>zeigeInfo(n + (n === 1 ? " Stern entdeckt" : " Sterne entdeckt"), "Tipp einen an, um sein Lied zu hören"), 1200);
+  // nur beim allerersten Blick durchs Teleskop: erklären, dass weitere Sterne kommen
+  let infoSchon = false; try{ infoSchon = !!localStorage.getItem("stw-info"); }catch(e){}
+  if(!infoSchon && !demo){ try{ localStorage.setItem("stw-info", "1"); }catch(e){}
+    setTimeout(()=>{ if(himmelAn){ info.classList.add("lang"); zeigeInfo("Jetzt, wo der Advent vorbei ist, werden in den nächsten Wochen und Monaten ab und zu neue Sterne entdeckt.", "", false, 11000); } }, n > gesehen ? 8200 : 6000); }
 }
 function ohneVideo(){ document.getElementById("schwarz").classList.add("an"); setTimeout(()=>himmelStart(false), 750); }
 function insTeleskop(){
