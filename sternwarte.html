@@ -70,6 +70,30 @@ body.nacht #lichter{opacity:0}
 #intro.an ~ #introskip{display:block}
 #weiss{position:fixed;inset:0;z-index:21;pointer-events:none;opacity:0;background:radial-gradient(circle,#fffdf6 0,#fff3d8 45%,#ffe2a8 100%)}
 #flug{position:fixed;inset:0;z-index:6;pointer-events:none}
+/* Sternkarte: alle entdeckten Sterne und ihre Lieder */
+#sk{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,6,14,.6);opacity:0;pointer-events:none;transition:opacity .5s}
+#sk.an{opacity:1;pointer-events:auto}
+#sk .blatt{position:relative;display:flex;gap:22px;width:min(980px,100%);max-height:100%;padding:24px;border-radius:14px;color:#eef3ff;
+  background:radial-gradient(ellipse at 30% 20%,#2f4f86 0,#20375f 45%,#172846 100%);box-shadow:0 24px 70px rgba(0,0,0,.55),inset 0 0 0 1px rgba(230,240,255,.18),inset 0 0 60px rgba(0,0,0,.35);transform:scale(.96);transition:transform .5s}
+#sk.an .blatt{transform:none}
+#sk .blatt::before{content:"";position:absolute;inset:8px;border:1px solid rgba(230,240,255,.22);border-radius:9px;pointer-events:none}
+#sk .karte{flex:1.15;min-width:0;display:flex;flex-direction:column}
+#sk canvas{width:100%;aspect-ratio:1;display:block}
+#sk h2{margin:0 0 4px;font-family:"Cormorant",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.1;letter-spacing:.01em}
+#sk .zahl{font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:1.15rem;opacity:.75;margin-bottom:10px}
+#sk .liste{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+#sk ol{list-style:none;margin:0;padding:0 4px 0 0;overflow:auto;flex:1;min-height:0}
+#sk li{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;cursor:pointer;transition:background .2s}
+#sk li:hover,#sk li.wahl{background:rgba(230,240,255,.1)}
+#sk li .nr{width:1.8em;flex:none;text-align:center;font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:1.2rem;opacity:.7}
+#sk li .t{flex:1;min-width:0}
+#sk li .t b{display:block;font-weight:400;font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sk li .t small{display:block;font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:1.02rem;opacity:.7}
+#sk li .spiel{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(230,240,255,.45);display:grid;place-items:center;font-size:.85rem}
+#sk li.laeuft .spiel{background:#fff6e4;color:#1b2c4c;border-color:#fff6e4}
+#sk .leer{font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:1.4rem;opacity:.8;padding:18px 4px}
+#sk .zu{position:absolute;right:12px;top:10px;z-index:2;border:0;background:none;color:#eef3ff;font-size:1.5rem;cursor:pointer;padding:6px}
+@media (max-width:760px),(orientation:portrait){#sk{padding:10px}#sk .blatt{flex-direction:column;gap:10px;padding:18px 14px;height:100%}#sk .karte{flex:none}#sk canvas{width:min(100%,46vh);margin:0 auto}#sk .liste{flex:1}}
 #schwarz{position:fixed;inset:0;background:#050409;opacity:0;pointer-events:none;transition:opacity .7s;z-index:4}
 #schwarz.an{opacity:1}
 </style>
@@ -81,6 +105,7 @@ body.nacht #lichter{opacity:0}
   <canvas id="lichter"></canvas>
   <div class="ziel" id="teleskop" role="button" tabindex="0" aria-label="Durch das Teleskop schauen"></div>
   <div class="ziel" id="lampe" role="button" tabindex="0" aria-label="Licht an oder aus"></div>
+  <div class="ziel" id="kartenziel" role="button" tabindex="0" aria-label="Sternkarte mit allen Liedern"></div>
   <div id="kugel" role="button" tabindex="0" aria-label="Zurück in den Adventskalender"></div>
 </div>
 <div class="hinweis" id="hinweis">Schau mal durchs Teleskop ✨</div>
@@ -90,6 +115,10 @@ body.nacht #lichter{opacity:0}
 <div id="sterninfo"><b></b><span></span></div>
 <div id="karte" role="dialog" aria-modal="true"><div class="inhalt"><button class="zu" aria-label="Schließen">✕</button><div class="stern"></div><h2></h2><div class="notiz"></div><audio controls preload="none"></audio></div></div>
 <div id="toast"></div>
+<div id="sk" role="dialog" aria-modal="true" aria-label="Sternkarte"><div class="blatt"><button class="zu" aria-label="Schließen">✕</button>
+  <div class="karte"><h2>Sternkarte</h2><div class="zahl"></div><canvas></canvas></div>
+  <div class="liste"><ol></ol><audio preload="none"></audio></div></div></div>
+
 <canvas id="flug"></canvas>
 <div id="intro"><canvas id="ic"></canvas></div>
 <button class="knopf" id="introskip">Überspringen</button>
@@ -99,7 +128,7 @@ body.nacht #lichter{opacity:0}
 /* Bilder und Stellen im Bild (in Bildpixeln), quer und hochkant */
 const RAUM = {
   quer: {hell:"bilder/obs/hell-d54d9ff4.webp", dunkel:"bilder/obs/dunkel-72011b4b.webp", w:2576, h:1449, fokus:[1290, 760], fokusHoch: 1720,
-    teleskop:[1400, 340, 2060, 900], okular:[1445, 790], lampe:[520, 820, 930, 1100], kugel:[707, 1116, 60], schlitz:[1914, 290],
+    teleskop:[1400, 340, 2060, 900], okular:[1445, 790], lampe:[520, 880, 700, 1010], sternkarte:[612, 738, 752, 885], kugel:[707, 1116, 60], schlitz:[1914, 290],
     lichter:[[140,690,90],[915,740,70],[1290,750,70],[1580,830,70],[2232,715,80],[205,820,55],[625,845,70],[1270,955,110]]},
 };
 const raum = document.getElementById("raum"), hell = raum.querySelector(".hell"), dunkel = raum.querySelector(".dunkel");
@@ -118,7 +147,7 @@ function aufbauen(){
   abb = abbildung();
   for(const img of [hell, dunkel]){ img.style.objectPosition = `${-abb.ox}px ${-abb.oy}px`; img.style.objectFit = "none"; img.style.width = R.w + "px"; img.style.height = R.h + "px"; img.style.transformOrigin = "0 0"; img.style.transform = `translate(${abb.ox}px,${abb.oy}px) scale(${abb.s})`; img.style.objectPosition = "0 0"; }
   const box = (el, r) => { const [a, b] = abb.px(r[0], r[1]), [c, d] = abb.px(r[2], r[3]); Object.assign(el.style, {left: a + "px", top: b + "px", width: (c - a) + "px", height: (d - b) + "px"}); };
-  box(document.getElementById("teleskop"), R.teleskop); box(document.getElementById("lampe"), R.lampe);
+  box(document.getElementById("teleskop"), R.teleskop); box(document.getElementById("lampe"), R.lampe); box(document.getElementById("kartenziel"), R.sternkarte);
   const k = document.getElementById("kugel"), [kx, ky] = abb.px(R.kugel[0], R.kugel[1]), kh = R.kugel[2] * abb.s;
   Object.assign(k.style, {left: kx + "px", top: ky + "px", width: kh * .8 + "px", height: kh + "px"});
   const [ex, ey] = abb.px(R.okular[0], R.okular[1]); raum.style.transformOrigin = `${ex}px ${ey}px`;
@@ -163,7 +192,7 @@ let LIEDER = [], HIMMEL = null;
 const demo = +(new URLSearchParams(location.search).get("demo") || 0);
 Promise.all([fetch("sternwarte/lieder.json", {cache: "no-store"}).then(r => r.json()).catch(()=>[]), fetch("sternwarte/himmel.json").then(r => r.json())]).then(([l, h]) => {
   LIEDER = l; HIMMEL = h;
-  if(demo && LIEDER.length < demo) for(let i = LIEDER.length; i < demo; i++) LIEDER.push({titel: "Testlied " + (i + 1), notiz: "Nur ein Platzhalter zum Ausprobieren.", song: ""});
+  if(demo && LIEDER.length < demo) for(let i = LIEDER.length; i < demo; i++) LIEDER.push({titel: "Testlied " + (i + 1), notiz: "Nur ein Platzhalter zum Ausprobieren.", song: "t24-850e7813"});
 });
 const himmelEl = document.getElementById("himmel"), c = document.getElementById("c"), x = c.getContext("2d");
 const bild = new Image(); bild.src = "bilder/obs/himmel-572362a5.webp";
@@ -322,6 +351,73 @@ karte.querySelector(".zu").addEventListener("click", zu);
 karte.addEventListener("click", e => { if(e.target === karte) zu(); });
 addEventListener("keydown", e => { if(e.key === "Escape"){ if(karte.classList.contains("an")) zu(); else if(himmelAn) rausAusTeleskop(); } });
 setTimeout(()=>{ if(!intro.classList.contains("an")) document.getElementById("hinweis").classList.add("weg"); }, 7000);
+/* ===== Sternkarte: Klick auf die Karte über dem Schreibtisch ===== */
+const SK = document.getElementById("sk"), skc = SK.querySelector("canvas"), skx = skc.getContext("2d"), skListe = SK.querySelector("ol"), skAudio = SK.querySelector("audio");
+const BILD_NAMEN = {Ori: "Orion", Tau: "Stier", Aur: "Fuhrmann", Gem: "Zwillinge", Per: "Perseus", Ari: "Widder", And: "Andromeda", CMi: "Kleiner Hund"};
+let skWahl = -1, skLaeuft = -1;
+function skZeichnen(t){
+  if(!SK.classList.contains("an")) return;
+  const d = Math.min(devicePixelRatio, 2), w = skc.clientWidth, h = skc.clientHeight; if(skc.width !== Math.round(w * d)){ skc.width = Math.round(w * d); skc.height = Math.round(h * d); }
+  skx.setTransform(d, 0, 0, d, 0, 0); skx.clearRect(0, 0, w, h);
+  // Ausschnitt: die schon entdeckten Sterne samt ihren Sternbildlinien, die Karte wächst mit
+  const n0 = anzahl(), pts = [];
+  HIMMEL.order.slice(0, Math.max(n0, 1)).forEach(o => { const q = stern(o[1]); q && pts.push([q[0], q[1]]); });
+  for(const g in HIMMEL.groups) if(HIMMEL.lines[g] && n0 && gruppeFertig(g)) HIMMEL.lines[g].forEach(seg => seg.forEach(q => pts.push(q)));
+  let x0 = Math.min(...pts.map(q => q[0])), x1 = Math.max(...pts.map(q => q[0])), y0 = Math.min(...pts.map(q => q[1])), y1 = Math.max(...pts.map(q => q[1]));
+  const span = Math.max(.32, x1 - x0, y1 - y0), mx = (x0 + x1) / 2, my = (y0 + y1) / 2; x0 = mx - span / 2; x1 = mx + span / 2; y0 = my - span / 2; y1 = my + span / 2;
+  const m = .13, sc = Math.min(w, h) * (1 - 2 * m) / span;
+  const cx = w / 2 - (x0 + x1) / 2 * sc, cy = h / 2 - (y0 + y1) / 2 * sc, P2 = (x, y) => [cx + x * sc, cy + y * sc];
+  // Kartengitter wie auf dem Plan an der Wand
+  skx.strokeStyle = "rgba(230,240,255,.16)"; skx.lineWidth = 1;
+  for(let r = 1; r <= 4; r++){ skx.beginPath(); skx.arc(w / 2, h / 2, Math.min(w, h) * .12 * r, 0, 6.283); skx.stroke(); }
+  for(let k = 0; k < 12; k++){ const a = k / 12 * 6.283; skx.beginPath(); skx.moveTo(w / 2, h / 2); skx.lineTo(w / 2 + Math.cos(a) * Math.min(w, h) * .49, h / 2 + Math.sin(a) * Math.min(w, h) * .49); skx.stroke(); }
+  skx.beginPath(); skx.arc(w / 2, h / 2, Math.min(w, h) * .49, 0, 6.283); skx.strokeStyle = "rgba(230,240,255,.35)"; skx.lineWidth = 1.5; skx.stroke();
+  const n = anzahl();
+  skx.save(); skx.beginPath(); skx.arc(w / 2, h / 2, Math.min(w, h) * .49, 0, 6.283); skx.clip();
+  // Linien fertiger Sternbilder, mit Namen
+  skx.lineCap = "round"; skx.lineJoin = "round";
+  for(const g in HIMMEL.groups){ if(!HIMMEL.lines[g] || !gruppeFertig(g)) continue;
+    skx.strokeStyle = "rgba(255,246,228,.55)"; skx.lineWidth = 1.3;
+    let sx = 0, sy = 0, k = 0;
+    for(const seg of HIMMEL.lines[g]){ skx.beginPath(); seg.forEach((q, i) => { const [a, b] = P2(q[0], q[1]); i ? skx.lineTo(a, b) : skx.moveTo(a, b); sx += a; sy += b; k++; }); skx.stroke(); }
+    if(BILD_NAMEN[g]){ skx.font = 'italic 500 15px "Cormorant", Georgia, serif'; skx.fillStyle = "rgba(255,246,228,.75)"; skx.textAlign = "center"; { let maxY = -1e9; HIMMEL.lines[g].forEach(seg => seg.forEach(q => { maxY = Math.max(maxY, P2(q[0], q[1])[1]); })); skx.fillText(BILD_NAMEN[g].toUpperCase().split("").join(" "), sx / k, maxY + 24); } } }
+  // Sterne
+  HIMMEL.order.forEach(([nm, id], i) => { const q = stern(id); if(!q) return; const [a, b] = P2(q[0], q[1]);
+    if(i < n){ const r = (Math.max(2.2, 4.6 - q[2] * .7)) * (i === skWahl ? 1.5 : 1), tw = .85 + .15 * Math.sin(t / 600 + i * 2);
+      let g = skx.createRadialGradient(a, b, 0, a, b, r * 5); g.addColorStop(0, `rgba(255,248,230,${.5 * tw})`); g.addColorStop(1, "rgba(255,240,210,0)"); skx.fillStyle = g; skx.beginPath(); skx.arc(a, b, r * 5, 0, 6.283); skx.fill();
+      skx.fillStyle = "#fffdf6"; skx.beginPath(); skx.arc(a, b, r, 0, 6.283); skx.fill();
+      if(i === skLaeuft){ skx.strokeStyle = `rgba(255,246,228,${.4 + .4 * Math.sin(t / 300)})`; skx.lineWidth = 1.2; skx.beginPath(); skx.arc(a, b, r * 3, 0, 6.283); skx.stroke(); }
+      if(i === skWahl || i === skLaeuft){ skx.font = 'italic 500 17px "Cormorant", Georgia, serif'; skx.fillStyle = "#fff6e4"; skx.textAlign = "left"; skx.fillText(nm, a + r * 3 + 6, b + 5); } }
+    else { skx.fillStyle = "rgba(230,240,255,.28)"; skx.beginPath(); skx.arc(a, b, 1.6, 0, 6.283); skx.fill(); } });
+  skx.restore(); skc._P2 = P2;
+  requestAnimationFrame(skZeichnen);
+}
+function skListeBauen(){
+  const n = anzahl(); skListe.innerHTML = "";
+  SK.querySelector(".zahl").textContent = n ? `${n} von ${HIMMEL.order.length} Sternen entdeckt` : "";
+  SK.querySelector(".leer")?.remove();
+  if(!n){ const p = document.createElement("div"); p.className = "leer"; p.textContent = "Noch kein Stern entdeckt"; skListe.before(p); return; }
+  for(let i = 0; i < n; i++){ const l = LIEDER[i], li = document.createElement("li"); li.dataset.i = i;
+    li.innerHTML = `<span class="nr">${i + 1}</span><span class="t"><b></b><small></small></span><span class="spiel">▶</span>`;
+    li.querySelector("b").textContent = l.titel || ""; li.querySelector("small").textContent = HIMMEL.order[i][0];
+    li.addEventListener("click", () => skSpielen(i)); skListe.appendChild(li); }
+}
+function skMarkieren(){ skListe.querySelectorAll("li").forEach(li => { const i = +li.dataset.i; li.classList.toggle("wahl", i === skWahl); li.classList.toggle("laeuft", i === skLaeuft); li.querySelector(".spiel").textContent = i === skLaeuft ? "❚❚" : "▶"; }); }
+function skSpielen(i){ skWahl = i;
+  if(skLaeuft === i){ skAudio.pause(); skLaeuft = -1; skMarkieren(); return; }
+  const l = LIEDER[i]; if(l.song){ skAudio.src = "songs/" + l.song + ".mp3"; skAudio.play().catch(()=>{}); skLaeuft = i; } else { skLaeuft = -1; toast("Für diesen Stern gibt es noch kein Lied zum Abspielen"); }
+  skMarkieren(); const li = skListe.querySelector(`li[data-i="${i}"]`); li && li.scrollIntoView({block: "nearest", behavior: "smooth"}); }
+skAudio.addEventListener("ended", () => { skLaeuft = -1; skMarkieren(); });
+skc.addEventListener("click", e => { if(!skc._P2) return; const r = skc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = -1, bd = 1e9;
+  for(let i = 0; i < anzahl(); i++){ const q = stern(HIMMEL.order[i][1]); if(!q) continue; const [a, b] = skc._P2(q[0], q[1]), dd = Math.hypot(a - x, b - y); if(dd < bd){ bd = dd; best = i; } }
+  if(best >= 0 && bd < 28) skSpielen(best); });
+function skAuf(){ if(!HIMMEL){ toast("Einen Moment, die Sterne laden noch …"); return; } skWahl = -1; skListeBauen(); skMarkieren(); SK.classList.add("an"); document.getElementById("hinweis").classList.add("weg"); requestAnimationFrame(skZeichnen); }
+function skZu(){ SK.classList.remove("an"); skAudio.pause(); skLaeuft = -1; }
+document.getElementById("kartenziel").addEventListener("click", skAuf);
+SK.querySelector(".zu").addEventListener("click", skZu);
+SK.addEventListener("click", e => { if(e.target === SK) skZu(); });
+addEventListener("keydown", e => { if(e.key === "Escape" && SK.classList.contains("an")) skZu(); });
+
 /* ===== Intro: ein Stern kracht durchs Fenster im Treppenhaus, man trägt ihn nach oben ===== */
 const FLUR = {
   quer: {bild:"bilder/obs/flur-d3179614.webp", w:2576, h:1438, fokus:[1300, 700], glas:[1476, 429, 1650, 688], maske:"bilder/obs/glas-q-7be95e4b.png", treffer:[1566, 545], schwebe:[1330, 955], oben:[1300, 120]},
