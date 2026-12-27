@@ -490,7 +490,12 @@ function schleifeAn(k, spaeter, ein){ if(!actx || !puffer[k]) return; const q = 
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(TOENE[k].laut, t + ein / 1000); q.connect(g).connect(haupt); q.start(t, .06); schleifen[k] = g; }
 function schleifenAus(spaeter, dauer){ if(!actx) return; const t = actx.currentTime + spaeter / 1000;
   for(const k in schleifen){ const g = schleifen[k].gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + dauer / 1000); } }
+let stille = null;
 function tonFreischalten(){ // muss direkt im Tippen passieren, sonst bleibt das iPhone stumm
+  // iPhone: Webtöne als Medien abspielen, damit der Lautlos-Schalter sie nicht stummschaltet (iOS 17 und neuer)
+  try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
+  // ältere iPhones: ein stilles, leise mitlaufendes Audio schaltet das Gerät ebenfalls in den Medienmodus
+  try{ if(!stille){ stille = new Audio("sounds/stille.mp3"); stille.loop = true; stille.setAttribute("playsinline", ""); } stille.play().catch(()=>{}); }catch(e){}
   try{ if(!actx){ actx = new (window.AudioContext || window.webkitAudioContext)(); haupt = actx.createGain(); haupt.gain.value = LAUTSTAERKE; haupt.connect(actx.destination); } actx.resume && actx.resume();
     const q = actx.createBufferSource(); q.buffer = actx.createBuffer(1, 1, 22050); q.connect(actx.destination); q.start(0); }catch(e){ actx = null; }
 }
