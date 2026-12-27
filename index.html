@@ -235,7 +235,7 @@ Promise.all([fetch("sternwarte/lieder.json", {cache: "no-store"}).then(r => r.js
   if(demo && LIEDER.length < demo) for(let i = LIEDER.length; i < demo; i++) LIEDER.push({titel: "Testlied " + (i + 1), notiz: "Nur ein Platzhalter zum Ausprobieren.", song: "t24-850e7813"});
 });
 const himmelEl = document.getElementById("himmel"), c = document.getElementById("c"), x = c.getContext("2d");
-const bild = new Image(); bild.src = "bilder/obs/himmel-572362a5.webp";
+const bild = new Image(); bild.src = "bilder/obs/himmel-e91b79fd.webp";
 const BX0 = -1.32, BY0 = -0.805, BW = 2.4, BH = 2.4 * 1449 / 2576;
 let W, H, view = {cx: -0.16, cy: -0.12, z: 2.6}, himmelAn = false, sternschnuppe = null, linienZeit = {}, wahl = -1;
 const S = () => Math.min(W, H) / 2 * view.z;
