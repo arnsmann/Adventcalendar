@@ -87,22 +87,22 @@ body.nacht #lichter{opacity:0}
 <script>
 /* Bilder und Stellen im Bild (in Bildpixeln), quer und hochkant */
 const RAUM = {
-  quer: {hell:"bilder/obs/hell-d54d9ff4.webp", dunkel:"bilder/obs/dunkel-72011b4b.webp", w:2576, h:1449, fokus:[1290, 760],
+  quer: {hell:"bilder/obs/hell-d54d9ff4.webp", dunkel:"bilder/obs/dunkel-72011b4b.webp", w:2576, h:1449, fokus:[1290, 760], fokusHoch: 1720,
     teleskop:[1400, 340, 2060, 900], okular:[1445, 790], lampe:[520, 820, 930, 1100], kugel:[707, 1116, 60], schlitz:[1914, 290],
     lichter:[[140,690,90],[915,740,70],[1290,750,70],[1580,830,70],[2232,715,80],[205,820,55],[625,845,70],[1270,955,110]]},
-  hoch: {hell:"bilder/obs/hell-h-1cb9ed7e.webp", dunkel:"bilder/obs/dunkel-h-e43f2732.webp", w:1449, h:2576, fokus:[760, 1650],
-    teleskop:[780, 1100, 1340, 1660], okular:[795, 1600], lampe:[210, 1640, 530, 1990], kugel:[360, 1962, 62], schlitz:[1190, 815],
-    lichter:[[485,1515,60],[730,1530,60],[1380,1490,60],[925,1715,55],[20,1660,45],[290,1710,55],[728,1825,90]]}
 };
 const raum = document.getElementById("raum"), hell = raum.querySelector(".hell"), dunkel = raum.querySelector(".dunkel");
 let R = null, abb = null;
+let schieben = 0; // seitliches Wischen im Raum, in Bildschirmpixeln
 function abbildung(){ // wie object-fit:cover mit Fokuspunkt, damit die Ziele auf dem Bild liegen
   const W = innerWidth, H = innerHeight, s = Math.max(W / R.w, H / R.h), bw = R.w * s, bh = R.h * s;
-  let ox = W / 2 - R.fokus[0] * s, oy = H / 2 - R.fokus[1] * s; ox = Math.min(0, Math.max(W - bw, ox)); oy = Math.min(0, Math.max(H - bh, oy));
+  const fx = W < H ? R.fokusHoch : R.fokus[0];
+  let ox = W / 2 - fx * s + schieben, oy = H / 2 - R.fokus[1] * s;
+  const ox0 = Math.min(0, Math.max(W - bw, ox)); schieben -= ox - ox0; ox = ox0; oy = Math.min(0, Math.max(H - bh, oy));
   return {s, ox, oy, px: (x, y) => [ox + x * s, oy + y * s]};
 }
 function aufbauen(){
-  const neu = innerWidth < innerHeight * .9 ? RAUM.hoch : RAUM.quer;
+  const neu = RAUM.quer;
   if(neu !== R){ R = neu; hell.src = R.hell; dunkel.src = R.dunkel; }
   abb = abbildung();
   for(const img of [hell, dunkel]){ img.style.objectPosition = `${-abb.ox}px ${-abb.oy}px`; img.style.objectFit = "none"; img.style.width = R.w + "px"; img.style.height = R.h + "px"; img.style.transformOrigin = "0 0"; img.style.transform = `translate(${abb.ox}px,${abb.oy}px) scale(${abb.s})`; img.style.objectPosition = "0 0"; }
@@ -125,12 +125,20 @@ function flackern(t){
     lx.fillStyle = g; lx.beginPath(); lx.arc(a, b, rr, 0, 6.283); lx.fill(); });
   requestAnimationFrame(flackern);
 }
+/* Wischen: auf dem Handy hochkant ist der Raum breiter als der Bildschirm */
+let wisch = null;
+raum.addEventListener("pointerdown", e => { wisch = {x: e.clientX, s: schieben, weg: 0, id: e.pointerId}; });
+addEventListener("pointermove", e => { if(!wisch || e.pointerId !== wisch.id) return; const d = e.clientX - wisch.x; wisch.weg = Math.max(wisch.weg, Math.abs(d)); if(wisch.weg > 8){ schieben = wisch.s + d; aufbauen(); } });
+addEventListener("pointerup", () => { if(wisch && wisch.weg > 8){ raum.dataset.gewischt = "1"; setTimeout(()=>{ delete raum.dataset.gewischt; }, 50); } wisch = null; });
+raum.addEventListener("click", e => { if(raum.dataset.gewischt){ e.stopPropagation(); e.preventDefault(); } }, true);
+raum.style.touchAction = "pan-y";
 addEventListener("resize", ()=>{ aufbauen(); if(himmelAn) himmelGroesse(); });
 aufbauen(); requestAnimationFrame(flackern);
 /* Nacht: Licht aus von 23 bis 7 Uhr, die Schreibtischlampe schaltet von Hand */
 let handLicht = null;
 function nachtPruefen(){ const h = new Date().getHours(); const nacht = handLicht === null ? (h >= 23 || h < 7) : !handLicht; document.body.classList.toggle("nacht", nacht); }
 nachtPruefen(); setInterval(nachtPruefen, 60000);
+if(innerWidth < innerHeight) document.getElementById("hinweis").textContent = "Wisch durch den Raum ✨ oder dreh das Handy";
 document.getElementById("lampe").addEventListener("click", ()=>{ handLicht = document.body.classList.contains("nacht"); nachtPruefen(); });
 function toast(t){ const el = document.getElementById("toast"); el.textContent = t; el.classList.add("an"); clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("an"), 2600); }
 /* Schneekugel: zurück in den Adventskalender (der wird erst jetzt geladen) */
