@@ -322,15 +322,16 @@ const introErzwungen = new URLSearchParams(location.search).has("intro");
 let introSchon = false; try{ introSchon = !!localStorage.getItem("stw-intro"); }catch(e){}
 let I = null;
 /* Töne fürs Intro. bei: Zeitpunkt in ms ab Start, so dass der lauteste Moment zum Bild passt */
-const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .55}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
+const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .55}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .6}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
 let actx = null, haupt = null; const puffer = {}; const LAUTSTAERKE = .4; // Gesamtlautstärke aller Intro Töne
 function toeneLaden(){ for(const k in TOENE) fetch(TOENE[k].src).then(r => r.arrayBuffer()).then(b => { TOENE[k].roh = b; }).catch(()=>{}); }
 function spielen(k, spaeter){ if(!actx || !puffer[k]) return; const q = actx.createBufferSource(), g = actx.createGain(); g.gain.value = TOENE[k].laut; q.buffer = puffer[k]; q.connect(g).connect(haupt); q.start(actx.currentTime + (spaeter || 0) / 1000); }
-let regenGain = null;
-function regenAn(spaeter){ if(!actx || !puffer.regen) return; const q = actx.createBufferSource(), g = actx.createGain(), t = actx.currentTime + spaeter / 1000;
-  q.buffer = puffer.regen; q.loop = true; q.loopStart = .06; q.loopEnd = puffer.regen.duration - .06;   // ohne die kleine Lücke am Anfang einer mp3
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(TOENE.regen.laut, t + 2.5); q.connect(g).connect(haupt); q.start(t, .06); regenGain = g; }
-function regenAus(spaeter, dauer){ if(!actx || !regenGain) return; const t = actx.currentTime + spaeter / 1000; regenGain.gain.cancelScheduledValues(t); regenGain.gain.setValueAtTime(regenGain.gain.value, t); regenGain.gain.linearRampToValueAtTime(0, t + dauer / 1000); }
+const schleifen = {};
+function schleifeAn(k, spaeter, ein){ if(!actx || !puffer[k]) return; const q = actx.createBufferSource(), g = actx.createGain(), t = actx.currentTime + spaeter / 1000;
+  q.buffer = puffer[k]; q.loop = true; q.loopStart = .06; q.loopEnd = puffer[k].duration - .06;   // ohne die kleine Lücke am Anfang einer mp3
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(TOENE[k].laut, t + ein / 1000); q.connect(g).connect(haupt); q.start(t, .06); schleifen[k] = g; }
+function schleifenAus(spaeter, dauer){ if(!actx) return; const t = actx.currentTime + spaeter / 1000;
+  for(const k in schleifen){ const g = schleifen[k].gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + dauer / 1000); } }
 function tonFreischalten(){ // muss direkt im Tippen passieren, sonst bleibt das iPhone stumm
   try{ if(!actx){ actx = new (window.AudioContext || window.webkitAudioContext)(); haupt = actx.createGain(); haupt.gain.value = LAUTSTAERKE; haupt.connect(actx.destination); } actx.resume && actx.resume();
     const q = actx.createBufferSource(); q.buffer = actx.createBuffer(1, 1, 22050); q.connect(actx.destination); q.start(0); }catch(e){ actx = null; }
@@ -342,7 +343,8 @@ async function toeneStart(t0){ // Töne laden und passend zur schon laufenden An
     if(!t.roh) continue;
     try{ puffer[k] = await new Promise((ok, nein) => { const p = actx.decodeAudioData(t.roh.slice(0), ok, nein); if(p && p.then) p.then(ok, nein); }); }catch(e){ continue; }
     const vorbei = performance.now() - t0;
-    if(k === "regen"){ regenAn(Math.max(0, 4600 + 150 - vorbei)); continue; }
+    if(k === "regen"){ schleifeAn("regen", Math.max(0, 4600 + 150 - vorbei), 2500); continue; }
+    if(k === "summen"){ schleifeAn("summen", Math.max(0, 4600 + 400 - vorbei), 3500); continue; }
     if(t.bei !== undefined){ const warte = t.bei - vorbei; if(warte < -200) continue;
       const q = actx.createBufferSource(), g = actx.createGain(); g.gain.value = t.laut; q.buffer = puffer[k]; q.connect(g).connect(haupt); q.start(actx.currentTime + Math.max(0, warte) / 1000); } }
 }
@@ -478,11 +480,11 @@ for(const ev of ["touchend", "click"]) ic.addEventListener(ev, () => { if(actx &
 ic.addEventListener("pointerdown", () => {
   if(I && I.phase === "start"){ I.phase = "warten"; text(""); tonFreischalten(); I.t0 = performance.now(); toeneStart(I.t0); return; }
   if(!I || I.phase !== "da") return;
-  I.phase = "tragen"; I.tTragen = performance.now(); I.von = I.stern.slice(); spielen("sprung", 3200 + 2700 - 1900); regenAus(3200, 2600); text("Ein echter Stern … der gehört doch in den Himmel.");
+  I.phase = "tragen"; I.tTragen = performance.now(); I.von = I.stern.slice(); spielen("sprung", 3200 + 2700 - 1900); schleifenAus(3200, 2600); text("Ein echter Stern … der gehört doch in den Himmel.");
   setTimeout(()=>{ if(I && I.phase === "tragen"){ I.phase = "sprung"; I.tSprung = performance.now(); text(""); } }, 3200);
 });
 function introEnde(sofort){
-  if(sofort) regenAus(0, 400);
+  if(sofort) schleifenAus(0, 400);
   try{ if(!introErzwungen) localStorage.setItem("stw-intro", "1"); }catch(e){}
   intro.classList.remove("an"); text("");
   if(sofort){ weiss.style.opacity = 0; I = null; document.getElementById("hinweis").classList.remove("weg"); return; }
