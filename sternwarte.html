@@ -174,10 +174,40 @@ function faden(seg, prog, seed, t){
     weg += d;
   }
 }
-function mond(px, py){ const [a, b] = P(px, py), r = .018 * S();
-  const gl = x.createRadialGradient(a, b, r * .6, a, b, r * 4); gl.addColorStop(0, "rgba(255,240,210,.28)"); gl.addColorStop(1, "rgba(255,240,210,0)"); x.fillStyle = gl; x.beginPath(); x.arc(a, b, r * 4, 0, 6.283); x.fill();
-  x.save(); x.beginPath(); x.arc(a, b, r, 0, 6.283); x.clip(); x.fillStyle = "rgba(40,44,80,.55)"; x.fillRect(a - r, b - r, 2 * r, 2 * r);
-  const g2 = x.createRadialGradient(a - r * .3, b - r * .2, r * .1, a, b, r); g2.addColorStop(0, "#fff6e0"); g2.addColorStop(1, "#efdcb6"); x.fillStyle = g2; x.beginPath(); x.arc(a, b, r, Math.PI / 2, Math.PI * 1.5); x.fill(); x.restore(); }
+/* Gemalter Halbmond: einmal vorberechnet, danach nur noch als Bild gezeichnet */
+const mondBild = (() => {
+  const N = 256, cv = document.createElement("canvas"); cv.width = cv.height = N; const m = cv.getContext("2d"), r = N * .36, c0 = N / 2;
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // Scheibe, leicht unruhiger Rand wie Wasserfarbe
+  m.save(); m.beginPath();
+  for(let i = 0; i <= 90; i++){ const w = i / 90 * 6.283, rr = r * (1 + .012 * Math.sin(w * 5 + 1) + .008 * Math.sin(w * 11)); m.lineTo(c0 + Math.cos(w) * rr, c0 + Math.sin(w) * rr); }
+  m.closePath(); m.clip();
+  let g = m.createRadialGradient(c0 - r * .35, c0 - r * .3, r * .1, c0, c0, r * 1.05); g.addColorStop(0, "#fffaea"); g.addColorStop(.7, "#f3e4c4"); g.addColorStop(1, "#dcc59c");
+  m.fillStyle = g; m.fillRect(0, 0, N, N);
+  // Meere: weiche, blaugraue Flecken
+  for(const [x, y, s, a] of [[-.35,-.25,.32,.22],[-.1,-.42,.22,.18],[-.5,.15,.26,.2],[-.2,.25,.3,.16],[.15,-.1,.28,.14],[.3,.35,.2,.12],[-.6,-.45,.15,.14]]){
+    for(let k = 0; k < 5; k++){ const xx = c0 + (x + (rnd() - .5) * .12) * r, yy = c0 + (y + (rnd() - .5) * .12) * r, ss = s * r * (.6 + rnd() * .6);
+      const gg = m.createRadialGradient(xx, yy, 0, xx, yy, ss); gg.addColorStop(0, `rgba(170,165,175,${a * .32})`); gg.addColorStop(1, "rgba(170,165,175,0)"); m.fillStyle = gg; m.beginPath(); m.arc(xx, yy, ss, 0, 6.283); m.fill(); } }
+  // kleine Krater als weiche Tupfer
+  for(let k = 0; k < 10; k++){ const w = rnd() * 6.283, d = Math.sqrt(rnd()) * .8 * r, xx = c0 + Math.cos(w) * d, yy = c0 + Math.sin(w) * d, cr = r * (.025 + rnd() * .04);
+    const gg = m.createRadialGradient(xx + cr * .2, yy + cr * .2, 0, xx, yy, cr * 1.4); gg.addColorStop(0, "rgba(175,155,135,.25)"); gg.addColorStop(.6, "rgba(175,155,135,.12)"); gg.addColorStop(1, "rgba(255,250,235,0)");
+    m.fillStyle = gg; m.beginPath(); m.arc(xx, yy, cr * 1.4, 0, 6.283); m.fill(); }
+  // Schattenseite pro Pixel: gebogene, weiche Schattenkante, dunkle Seite fast durchsichtig
+  m.restore();
+  const id = m.getImageData(0, 0, N, N), px = id.data;
+  for(let y = 0; y < N; y++){ const dy = y - c0, h = Math.sqrt(Math.max(0, r * r - dy * dy)), xt = c0 + .1 * h, weich = r * .2 + .15 * (r - h);
+    for(let xx = 0; xx < N; xx++){ const i = (y * N + xx) * 4; let t = (xx - xt) / weich; t = Math.max(0, Math.min(1, t * .5 + .5)); t = t * t * (3 - 2 * t);
+      px[i] = px[i] * (1 - t) + 70 * t; px[i+1] = px[i+1] * (1 - t) + 78 * t; px[i+2] = px[i+2] * (1 - t) + 120 * t; px[i+3] = px[i+3] * (1 - .86 * t); } }
+  m.putImageData(id, 0, 0);
+  
+  // Rand des beleuchteten Teils leicht aufhellen
+  m.globalCompositeOperation = "lighter"; m.strokeStyle = "rgba(255,245,220,.08)"; m.lineWidth = 2; m.beginPath(); m.arc(c0, c0, r - 1, Math.PI * .55, Math.PI * 1.45); m.stroke();
+  return cv;
+})();
+function mond(px, py){ const [a, b] = P(px, py), r = .027 * S(), d = r / .36;
+  const gl = x.createRadialGradient(a - r * .4, b, r * .5, a - r * .4, b, r * 6); gl.addColorStop(0, "rgba(255,238,205,.32)"); gl.addColorStop(.3, "rgba(255,232,200,.12)"); gl.addColorStop(1, "rgba(255,230,200,0)");
+  x.fillStyle = gl; x.beginPath(); x.arc(a - r * .4, b, r * 6, 0, 6.283); x.fill();
+  x.drawImage(mondBild, a - d / 2, b - d / 2, d, d); }
 function zeichne(t){
   if(!himmelAn){ requestAnimationFrame(zeichne); return; }
   x.fillStyle = "#0b0d22"; x.fillRect(0, 0, W, H);
