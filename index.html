@@ -92,9 +92,7 @@ body.nacht #lichter{opacity:0}
 #introtext.an .w{opacity:1;filter:none;transform:none}
 #introtext.weg .w{opacity:0;filter:blur(4px);transform:translateY(-.2em);transition-duration:.7s}
 #introtext .klein{display:block;margin-top:.5em;font-size:.62em;letter-spacing:.08em;color:rgba(255,246,228,.8)}
-#introskip{right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));z-index:23;opacity:.75;display:none}
-#intro.an ~ #introskip{display:block}
-#weiss{position:fixed;inset:0;z-index:21;pointer-events:none;opacity:0;background:radial-gradient(circle,#fffdf6 0,#fff3d8 45%,#ffe2a8 100%)}
+#intro.an ~ #weiss{position:fixed;inset:0;z-index:21;pointer-events:none;opacity:0;background:radial-gradient(circle,#fffdf6 0,#fff3d8 45%,#ffe2a8 100%)}
 #flug{position:fixed;inset:0;z-index:6;pointer-events:none}
 /* Sternkarte: alle entdeckten Sterne und ihre Lieder */
 #sk{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,6,14,.6);opacity:0;pointer-events:none;transition:opacity .5s}
@@ -147,7 +145,6 @@ body.nacht #lichter{opacity:0}
 
 <canvas id="flug"></canvas>
 <div id="intro"><canvas id="ic"></canvas></div>
-<button class="knopf" id="introskip">Überspringen</button>
 <div id="introtext"></div>
 <div id="weiss"></div>
 <script>
@@ -681,7 +678,6 @@ function introEnde(sofort){
       if(q >= 1 && !fl.length){ fx.clearRect(0, 0, innerWidth, innerHeight); text("Und weg ist er. Wahnsinn!"); setTimeout(()=>{ text(""); const h = document.getElementById("hinweis"); h.textContent = "Schau mal durchs Teleskop ✨"; h.classList.remove("weg"); setTimeout(()=>h.classList.add("weg"), 8000); }, 4500); return; } }
     requestAnimationFrame(fliege); })(t0);
 }
-document.getElementById("introskip").addEventListener("click", ()=>introEnde(true));
 addEventListener("resize", introGroesse);
 introGroesse();
 if(introErzwungen || !introSchon) introStart();
