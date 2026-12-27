@@ -341,6 +341,15 @@ function himmelStart(ausVideo){
     setTimeout(()=>{ if(himmelAn){ info.classList.add("lang"); zeigeInfo("Jetzt, wo der Advent vorbei ist, werden in den nächsten Wochen und Monaten ab und zu neue Sterne entdeckt.", "", false, 11000); } }, n > gesehen ? 8200 : 6000); }
 }
 function ohneVideo(){ document.getElementById("schwarz").classList.add("an"); setTimeout(()=>himmelStart(false), 750); }
+/* Musik im Raum: startet mit dem ersten Tippen, macht Platz für den Himmel und für Lieder auf der Sternkarte */
+let raumQ = null, raumG = null;
+function raumAn(){ if(!actx || !puffer.raum || himmelAn || intro.classList.contains("an")) return; const t = actx.currentTime;
+  if(!raumQ){ raumQ = actx.createBufferSource(); raumG = actx.createGain(); raumQ.buffer = puffer.raum; raumQ.loop = true; raumQ.loopStart = .06; raumQ.loopEnd = puffer.raum.duration - .06;
+    raumG.gain.setValueAtTime(0, t); raumQ.connect(raumG).connect(haupt); raumQ.start(t, .06); }
+  const ziel = !skAudio.paused ? 0 : TOENE.raum.laut; raumG.gain.cancelScheduledValues(t); raumG.gain.setValueAtTime(raumG.gain.value, t); raumG.gain.linearRampToValueAtTime(ziel, t + (ziel ? 3 : .8)); }
+function raumAus(dauer){ if(!raumQ) return; const t = actx.currentTime, q = raumQ; raumG.gain.cancelScheduledValues(t); raumG.gain.setValueAtTime(raumG.gain.value, t); raumG.gain.linearRampToValueAtTime(0, t + dauer / 1000); try{ q.stop(t + dauer / 1000 + .1); }catch(e){} raumQ = null; }
+function raumStarten(){ if(intro.classList.contains("an")) return; tonFreischalten(); tonBereit("raum").then(raumAn); }
+for(const ev of ["pointerdown", "touchend", "click"]) document.addEventListener(ev, () => { if(!raumQ && !himmelAn) raumStarten(); }, true);
 /* leise Hintergrundmusik im Himmel; wird leiser, sobald ein Lied läuft */
 let musikQ = null, musikG = null;
 function musikAn(){ if(!actx || !puffer.musik || !himmelAn) return; const t = actx.currentTime;
@@ -352,11 +361,11 @@ async function tonBereit(k){ // einzelnen Ton laden, falls er nicht schon vom In
   if(!actx || puffer[k]) return; try{ const b = TOENE[k].roh ? TOENE[k].roh.slice(0) : await (await fetch(TOENE[k].src)).arrayBuffer(); puffer[k] = await new Promise((ok, nein) => { const p = actx.decodeAudioData(b, ok, nein); if(p && p.then) p.then(ok, nein); }); }catch(e){} }
 function insTeleskop(){
   if(!HIMMEL){ toast("Einen Moment, die Sterne laden noch …"); return; }
-  tonFreischalten(); tonBereit("klick").then(() => spielen("klick", 0)); tonBereit("glanz"); tonBereit("musik").then(musikAn);   // das Tippen aufs Teleskop schaltet den Ton frei
+  tonFreischalten(); raumAus(1500); tonBereit("klick").then(() => spielen("klick", 0)); tonBereit("glanz"); tonBereit("musik").then(musikAn);   // das Tippen aufs Teleskop schaltet den Ton frei
   document.getElementById("hinweis").classList.add("weg");
   ohneVideo();
 }
-function rausAusTeleskop(){ musikAus(); himmelEl.classList.remove("an"); himmelAn = false; raum.style.transform = ""; info.classList.remove("an"); }
+function rausAusTeleskop(){ musikAus(); setTimeout(raumAn, 50); himmelEl.classList.remove("an"); himmelAn = false; raum.style.transform = ""; info.classList.remove("an"); }
 document.getElementById("teleskop").addEventListener("click", insTeleskop);
 document.getElementById("zurueck").addEventListener("click", rausAusTeleskop);
 /* Ziehen, zoomen, Stern antippen */
@@ -458,6 +467,7 @@ function skSpielen(i){ skWahl = i;
   const l = LIEDER[i]; if(l.song){ skAudio.src = "songs/" + l.song + ".mp3"; skAudio.play().catch(()=>{}); skLaeuft = i; } else { skLaeuft = -1; toast("Für diesen Stern gibt es noch kein Lied zum Abspielen"); }
   skMarkieren(); const li = skListe.querySelector(`li[data-i="${i}"]`); li && li.scrollIntoView({block: "nearest", behavior: "smooth"}); }
 skAudio.addEventListener("ended", () => { skLaeuft = -1; skMarkieren(); });
+["play", "pause", "ended"].forEach(ev => skAudio.addEventListener(ev, () => { if(raumQ) raumAn(); }));
 skc.addEventListener("click", e => { if(!skc._P2) return; const r = skc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = -1, bd = 1e9;
   for(let i = 0; i < anzahl(); i++){ const q = stern(HIMMEL.order[i][1]); if(!q) continue; const [a, b] = skc._P2(q[0], q[1]), dd = Math.hypot(a - x, b - y); if(dd < bd){ bd = dd; best = i; } }
   if(best >= 0 && bd < 28) skSpielen(best); });
@@ -480,7 +490,7 @@ const introErzwungen = new URLSearchParams(location.search).has("intro");
 let introSchon = false; try{ introSchon = !!localStorage.getItem("stw-intro"); }catch(e){}
 let I = null;
 /* Töne fürs Intro. bei: Zeitpunkt in ms ab Start, so dass der lauteste Moment zum Bild passt */
-const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .16}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .3}, aufheben: {src: "sounds/aufheben-3eea520a.mp3", laut: .85}, flug: {src: "sounds/flug-3e404fd9.mp3", laut: .8}, klick: {src: "sounds/klick-ae67f5d8.mp3", laut: .9}, musik: {src: "sounds/musik-82ad21a2.mp3", laut: .5}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
+const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .16}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .3}, aufheben: {src: "sounds/aufheben-3eea520a.mp3", laut: .85}, flug: {src: "sounds/flug-3e404fd9.mp3", laut: .8}, raum: {src: "sounds/raum-5140b411.mp3", laut: .5}, klick: {src: "sounds/klick-ae67f5d8.mp3", laut: .9}, musik: {src: "sounds/musik-82ad21a2.mp3", laut: .5}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
 fetch(TOENE.klick.src).then(r => r.arrayBuffer()).then(b => { TOENE.klick.roh = b; }).catch(()=>{});   // Klick vorab holen
 let actx = null, haupt = null; const puffer = {}; const LAUTSTAERKE = .4; // Gesamtlautstärke aller Intro Töne
 function toeneLaden(){ for(const k in TOENE) fetch(TOENE[k].src).then(r => r.arrayBuffer()).then(b => { TOENE[k].roh = b; }).catch(()=>{}); }
@@ -680,7 +690,7 @@ function introEnde(sofort){
     else { // ganz klein geworden: ein letztes kurzes Funkeln, dann ist er Teil des Himmels
       const q = Math.min(1, (now - t0 - 4400) / 700), z = Math.sin(q * Math.PI);
       if(q < 1) kugelLicht(fx, ziel[0], ziel[1], .5 + 1.2 * z, .6 * z);
-      if(q >= 1 && !fl.length){ fx.clearRect(0, 0, innerWidth, innerHeight); text("Und weg ist er. Wahnsinn!"); setTimeout(()=>{ text(""); const h = document.getElementById("hinweis"); h.textContent = "Schau mal durchs Teleskop ✨"; h.classList.remove("weg"); setTimeout(()=>h.classList.add("weg"), 8000); }, 4500); return; } }
+      if(q >= 1 && !fl.length){ fx.clearRect(0, 0, innerWidth, innerHeight); text("Und weg ist er. Wahnsinn!"); tonBereit("raum").then(raumAn); setTimeout(()=>{ text(""); const h = document.getElementById("hinweis"); h.textContent = "Schau mal durchs Teleskop ✨"; h.classList.remove("weg"); setTimeout(()=>h.classList.add("weg"), 8000); }, 4500); return; } }
     requestAnimationFrame(fliege); })(t0);
 }
 addEventListener("resize", introGroesse);
