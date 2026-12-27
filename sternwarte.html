@@ -456,7 +456,7 @@ function introRahmen(now){
     let [x, y] = bahn(e, [tx, ty], F.schwebe, (F.glas[3] - F.glas[1]) * .5);
     if(p >= 1) y += Math.sin(t / 700) * 9;
     stern = [...P(x, y), (7 + 15 * e) * k];
-    if(p >= 1 && I.phase === "warten"){ I.phase = "da"; text("Was ist das denn? ✨ Tipp den Stern an"); }
+    if(p >= 1 && I.phase === "warten"){ I.phase = "da"; text("Nanu? Eine Sternschnuppe?"); }
   }
   if(I.phase === "sprung"){ // Lichtgeschwindigkeit: alles wird in den Stern gezogen
     ix.fillStyle = `rgba(6,8,20,${Math.min(.85, sp * 1.4)})`; ix.fillRect(0, 0, W, H);
