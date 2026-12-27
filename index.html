@@ -623,6 +623,19 @@ nForm.addEventListener("submit", async e => { e.preventDefault();
   }catch(err){ toast("Hat nicht geklappt, bitte nochmal versuchen"); }
   nKnopf.disabled = false; nKnopf.textContent = "Wunsch abschicken"; });
 
+/* Schreibgeräusch: jeder Tastendruck öffnet die Feder kurz; schnelles Tippen klingt wie durchgehendes Schreiben, Pausen sind still */
+let federQ = null, federG = null, federBis = 0, federT = 0;
+function federSchreiben(){ if(!actx || !puffer.feder) return; const t = actx.currentTime;
+  if(!federQ){ federQ = actx.createBufferSource(); federG = actx.createGain(); federQ.buffer = puffer.feder; federQ.loop = true; federQ.playbackRate.value = .94 + Math.random() * .12;
+    federG.gain.setValueAtTime(0, t); federG.gain.linearRampToValueAtTime(TOENE.feder.laut, t + .03); federQ.connect(federG).connect(haupt); federQ.start(t, Math.random() * (puffer.feder.duration - .5)); }
+  federBis = t + .18; clearTimeout(federT);
+  federT = setTimeout(function stopp(){ if(!federQ) return; const n = actx.currentTime; if(n < federBis - .01){ federT = setTimeout(stopp, (federBis - n) * 1000); return; }
+    const q = federQ; federG.gain.cancelScheduledValues(n); federG.gain.setValueAtTime(federG.gain.value, n); federG.gain.linearRampToValueAtTime(0, n + .07); try{ q.stop(n + .1); }catch(e){} federQ = null; }, 180); }
+for(const feld of [nWunsch, nName]){
+  feld.addEventListener("focus", () => { tonFreischalten(); tonBereit("feder"); });
+  feld.addEventListener("input", e => { if(e.inputType && e.inputType.startsWith("delete")) return; federSchreiben(); });
+}
+
 /* ===== Download und Spotify, wie im Adventskalender ===== */
 const istIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 SK.querySelector(".anl").innerHTML = istIOS ? `<ol>
@@ -696,7 +709,7 @@ const introErzwungen = new URLSearchParams(location.search).has("intro");
 let introSchon = false; try{ introSchon = !!localStorage.getItem("stw-intro"); }catch(e){}
 let I = null;
 /* Töne fürs Intro. bei: Zeitpunkt in ms ab Start, so dass der lauteste Moment zum Bild passt */
-const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .16}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .3}, aufheben: {src: "sounds/aufheben-3eea520a.mp3", laut: .85}, flug: {src: "sounds/flug-3e404fd9.mp3", laut: .8}, raum: {src: ["sounds/raum-vega-28ddc33a.mp3", "sounds/raum-still-c67726d0.mp3"], laut: .5}, klick: {src: "sounds/klick-ae67f5d8.mp3", laut: .9}, musik: {src: "sounds/musik-c20d06d6.mp3", laut: .5}, grillen: {src: "sounds/grillen-6fcb41e6.mp3", laut: .3, himmel: .34}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
+const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .16}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .3}, aufheben: {src: "sounds/aufheben-3eea520a.mp3", laut: .85}, flug: {src: "sounds/flug-3e404fd9.mp3", laut: .8}, raum: {src: ["sounds/raum-vega-28ddc33a.mp3", "sounds/raum-still-c67726d0.mp3"], laut: .5}, klick: {src: "sounds/klick-ae67f5d8.mp3", laut: .9}, musik: {src: "sounds/musik-c20d06d6.mp3", laut: .5}, grillen: {src: "sounds/grillen-6fcb41e6.mp3", laut: .3, himmel: .34}, feder: {src: "sounds/feder-8ff442e6.mp3", laut: .55}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
 fetch(TOENE.klick.src).then(r => r.arrayBuffer()).then(b => { TOENE.klick.roh = b; }).catch(()=>{});   // Klick vorab holen
 let actx = null, haupt = null; const puffer = {}; const LAUTSTAERKE = .4; // Gesamtlautstärke aller Intro Töne
 function toeneLaden(){ for(const k in TOENE) if(!Array.isArray(TOENE[k].src)) fetch(TOENE[k].src).then(r => r.arrayBuffer()).then(b => { TOENE[k].roh = b; }).catch(()=>{}); }
