@@ -35,10 +35,13 @@ body.nacht #lichter{opacity:0}
 .knopf{position:fixed;z-index:6;border:0;border-radius:999px;padding:9px 16px;background:rgba(30,20,26,.62);color:var(--creme);font-family:var(--hand);font-size:1.05rem;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #zurueck{left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));display:none}
 #himmel.an ~ #zurueck{display:block}
-#sterninfo{position:fixed;left:50%;width:min(92vw,560px);transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;text-shadow:0 1px 8px #000;transition:opacity .8s;opacity:0;z-index:6}
-#sterninfo.an{opacity:1}
-#sterninfo b{display:block;font-family:var(--titel);font-weight:400;font-size:1.7rem}
-#sterninfo span{font-size:1rem;opacity:.8}
+#sterninfo{position:fixed;left:50%;width:min(90vw,760px);transform:translateX(-50%);bottom:calc(9vh + env(safe-area-inset-bottom));text-align:center;pointer-events:none;z-index:6;
+  font-family:"Cormorant",Georgia,serif;font-style:italic;font-weight:500;color:#fff6e4;text-shadow:0 0 18px rgba(200,215,255,.45),0 0 3px rgba(10,12,30,.9),0 2px 14px rgba(0,0,0,.7)}
+#sterninfo b,#sterninfo span{display:block;opacity:0;filter:blur(6px);transform:translateY(.35em);transition:opacity 1s ease,filter 1s ease,transform 1s cubic-bezier(.2,.7,.2,1)}
+#sterninfo b{font-weight:500;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.2}
+#sterninfo span{margin-top:.45em;font-size:clamp(1.05rem,3vw,1.35rem);letter-spacing:.04em;color:rgba(255,246,228,.82);transition-delay:.35s}
+#sterninfo span:empty{display:none}
+#sterninfo.an b,#sterninfo.an span{opacity:1;filter:none;transform:none}
 /* Karte zum Song */
 #karte{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,4,12,.55);z-index:10;padding:20px}
 #karte.an{display:flex}
@@ -281,7 +284,7 @@ function himmelStart(ausVideo){
   if(n > gesehen){ const i = n - 1, s = stern(HIMMEL.order[i][1]); sternFokus(i);
     setTimeout(()=>{ sternschnuppe = {i, x0: s[0] - .35, y0: s[1] - .4, x1: s[0], y1: s[1], t0: performance.now()}; setTimeout(()=>zeigeInfo("Ein neuer Stern entdeckt!", (LIEDER[i].titel || "") + " · tipp ihn an zum Anhören"), 1700); }, 1300);
     if(!demo) try{ localStorage.setItem("stw-gesehen", n); }catch(e){} }
-  else if(n === 0) setTimeout(()=>zeigeInfo("Noch kein Stern entdeckt", "Mit jedem neuen Lied wird hier ein neuer Stern entdeckt", true), 1200);
+  else if(n === 0) setTimeout(()=>zeigeInfo("Noch kein Stern entdeckt", "", true), 1200);
   else setTimeout(()=>zeigeInfo(n + (n === 1 ? " Stern entdeckt" : " Sterne entdeckt"), "Tipp einen an, um sein Lied zu hören"), 1200);
 }
 function ohneVideo(){ document.getElementById("schwarz").classList.add("an"); setTimeout(()=>himmelStart(false), 750); }
