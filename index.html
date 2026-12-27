@@ -340,6 +340,12 @@ function zeichne(t){
     if(prog > .2) for(const seg of HIMMEL.lines[g]) for(const q of seg){ if(nahe(q)) continue; const [a, b] = P(q[0], q[1]), al = Math.min(1, (prog - .2) * 2) * .8;
       const gl = x.createRadialGradient(a, b, 0, a, b, 5 * k); gl.addColorStop(0, `rgba(255,248,235,${al})`); gl.addColorStop(.35, `rgba(240,215,230,${al * .35})`); gl.addColorStop(1, "rgba(240,215,230,0)"); x.fillStyle = gl; x.beginPath(); x.arc(a, b, 5 * k, 0, 6.283); x.fill(); }
     x.globalCompositeOperation = "source-over"; }
+  // Vorschau: das noch unfertige Sternbild des Sterns unter der Maus (oder des angetippten) als feine gestrichelte Linie
+  { const ziel = vorschau.g && !gruppeFertig(vorschau.g) ? 1 : 0; vorschau.al += (ziel - vorschau.al) * .12;
+    if(vorschau.al > .01 && vorschau.zeig && HIMMEL.lines[vorschau.zeig]){ x.save(); x.setLineDash([3, 6]); x.lineCap = "round"; x.lineWidth = 1.1;
+      x.strokeStyle = `rgba(235,230,255,${.6 * vorschau.al})`; x.lineWidth = 1.3;
+      for(const seg of HIMMEL.lines[vorschau.zeig]){ x.beginPath(); seg.forEach((q, j) => { const [a, b] = P(q[0], q[1]); j ? x.lineTo(a, b) : x.moveTo(a, b); }); x.stroke(); }
+      x.restore(); } }
   x.globalCompositeOperation = "lighter";
   HIMMEL.order.forEach(([nm, id], i) => { const s = stern(id); if(!s) return; const [a, b] = P(s[0], s[1]);
     const an = i < n && !(sternschnuppe && sternschnuppe.i === i), r = Math.max(1.9, 4.2 - s[2] * .7) * k;
@@ -442,7 +448,13 @@ const BAYER = {Betelgeuse: "α Orionis", Rigel: "β Orionis", Bellatrix: "γ Ori
   Aldebaran: "α Tauri", Elnath: "β Tauri", Ain: "ε Tauri", Alcyone: "η Tauri", Capella: "α Aurigae", Menkalinan: "β Aurigae", Hassaleh: "ι Aurigae",
   Pollux: "β Geminorum", Castor: "α Geminorum", Alhena: "γ Geminorum", Mirfak: "α Persei", Algol: "β Persei", Hamal: "α Arietis", Sheratan: "β Arietis",
   Mirach: "β Andromedae", Almach: "γ Andromedae", Alpheratz: "α Andromedae", Procyon: "α Canis Minoris"};
-function oeffne(i){ const l = LIEDER[i]; wahl = i;
+const vorschau = {g: null, zeig: null, al: 0};
+function gruppeVon(i){ const nm = HIMMEL.order[i][0]; for(const g in HIMMEL.groups) if(HIMMEL.groups[g].includes(nm)) return g; return null; }
+function vorschauSetzen(g){ vorschau.g = g; if(g) vorschau.zeig = g; }
+function naechsterStern(cx, cy){ let best = -1, bd = 1e9; HIMMEL.order.forEach(([nm, id], i) => { const s = stern(id); if(!s) return; const [a, b] = P(s[0], s[1]), d = Math.hypot(a - cx, b - cy); if(d < bd){ bd = d; best = i; } }); return bd < 28 ? best : -1; }
+c.addEventListener("pointermove", e => { if(e.pointerType !== "mouse" || pts.size || karte.classList.contains("an")) return; const i = naechsterStern(e.clientX, e.clientY); vorschauSetzen(i >= 0 ? gruppeVon(i) : null); c.style.cursor = i >= 0 && i < anzahl() ? "pointer" : ""; });
+c.addEventListener("pointerleave", () => { if(!karte.classList.contains("an")) vorschauSetzen(null); });
+function oeffne(i){ const l = LIEDER[i]; wahl = i; vorschauSetzen(gruppeVon(i));
   const inh = karte.querySelector(".inhalt"); inh.classList.toggle("eigen", !!l.karte); inh.style.backgroundImage = l.karte ? `url(bilder/obs/${l.karte}.webp)` : "";
   karte.querySelector(".stern").textContent = "Stern " + (i + 1) + " · " + HIMMEL.order[i][0];
   karte.querySelector("h2").textContent = l.titel || "";
@@ -453,7 +465,7 @@ function oeffne(i){ const l = LIEDER[i]; wahl = i;
   karte.querySelector(".vidknopf").classList.toggle("weg", !l.video); karte.dataset.video = l.video || "";
   spielerZeigen();
   karte.classList.add("an"); }
-function zu(){ karte.classList.remove("an"); au.pause(); wahl = -1; }
+function zu(){ karte.classList.remove("an"); au.pause(); wahl = -1; vorschauSetzen(null); }
 /* eigener Spieler im Stil der Karte */
 const kSp = karte.querySelector(".spieler"), kKnopf = kSp.querySelector(".knopfs"), kBalken = kSp.querySelector(".balken"), kFuell = kSp.querySelector("b"), kZeit = kSp.querySelector(".zeit");
 const mmss = t => isFinite(t) ? Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0") : "0:00";
