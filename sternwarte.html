@@ -243,7 +243,7 @@ function sternFokus(i){ const s = stern(HIMMEL.order[i][1]); if(!s) return; cons
 function insTeleskop(){
   if(!HIMMEL){ toast("Einen Moment, die Sterne laden noch …"); return; }
   document.getElementById("hinweis").classList.add("weg");
-  raum.style.transform = "scale(7)"; document.getElementById("schwarz").classList.add("an");
+  document.getElementById("schwarz").classList.add("an");
   setTimeout(()=>{
     himmelAn = true; himmelGroesse(); himmelEl.classList.add("an"); document.getElementById("schwarz").classList.remove("an");
     const rand = himmelEl.querySelector(".rand"), t0 = performance.now();
@@ -255,7 +255,7 @@ function insTeleskop(){
       if(!demo) try{ localStorage.setItem("stw-gesehen", n); }catch(e){} }
     else if(n === 0) setTimeout(()=>zeigeInfo("Noch leuchtet hier nichts", "Bald fällt der erste Stern"), 1200);
     else setTimeout(()=>zeigeInfo(n + (n === 1 ? " Stern leuchtet" : " Sterne leuchten"), "Tipp einen an"), 1200);
-  }, 1150);
+  }, 750);
 }
 function rausAusTeleskop(){ himmelEl.classList.remove("an"); himmelAn = false; raum.style.transform = ""; info.classList.remove("an"); }
 document.getElementById("teleskop").addEventListener("click", insTeleskop);
