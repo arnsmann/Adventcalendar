@@ -20,14 +20,13 @@ body.nacht #raum .dunkel{opacity:1}
 body.nacht #lichter{opacity:0}
 .ziel{position:absolute;cursor:pointer;border-radius:30px}
 .ziel:focus-visible{outline:2px dashed rgba(255,244,226,.6)}
-/* Schneekugel auf dem Baumstumpf */
-#kugel{position:absolute;cursor:pointer;transform:translate(-50%,-100%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));transition:transform .3s}
-#kugel:hover{transform:translate(-50%,-100%) scale(1.06)}
-#kugel .glas{position:absolute;left:0;top:0;width:100%;aspect-ratio:1}
-#kugel .glas::before{content:"";position:absolute;inset:3%;border-radius:50%;background:url(bilder/flurb-5d118dcd.webp) 62% 55%/260% auto}
-#kugel .glas::after{content:"";position:absolute;inset:0;background:url(bilder/kugel-glas-8f9b01ed.webp) center/100% 100%}
-#kugel .fuss{position:absolute;left:17%;right:17%;top:78%;height:22%;border-radius:20% 20% 45% 45%/40% 40% 60% 60%;background:linear-gradient(#8a5634,#5a3420 60%,#3e2416);box-shadow:inset 0 2px 0 rgba(255,220,170,.3),0 3px 4px rgba(0,0,0,.35)}
-body.nacht #kugel{filter:drop-shadow(0 4px 6px rgba(0,0,0,.45)) brightness(.55) saturate(.7)}
+/* Schneekugel auf dem Schreibtisch */
+#kugel{position:absolute;cursor:pointer;transform:translate(-50%,-100%);transform-origin:50% 100%;transition:transform .3s,filter 1.6s}
+#kugel img{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 2px rgba(40,20,10,.45));user-select:none;-webkit-user-drag:none}
+#kugel::after{content:"";position:absolute;left:8%;right:8%;bottom:-3%;height:9%;border-radius:50%;background:rgba(40,22,12,.35);filter:blur(2px);z-index:-1}
+#kugel::before{content:"";position:absolute;inset:-22px}
+#kugel:hover{transform:translate(-50%,-100%) scale(1.08)}
+body.nacht #kugel{filter:brightness(.6) saturate(.75)}
 /* Hinweis */
 .hinweis{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));padding:9px 16px;border-radius:999px;background:rgba(30,20,26,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:1.05rem;white-space:nowrap;pointer-events:none;transition:opacity .8s;z-index:5}
 .hinweis.weg{opacity:0}
@@ -65,7 +64,7 @@ body.nacht #kugel{filter:drop-shadow(0 4px 6px rgba(0,0,0,.45)) brightness(.55) 
   <canvas id="lichter"></canvas>
   <div class="ziel" id="teleskop" role="button" tabindex="0" aria-label="Durch das Teleskop schauen"></div>
   <div class="ziel" id="lampe" role="button" tabindex="0" aria-label="Licht an oder aus"></div>
-  <div id="kugel" role="button" tabindex="0" aria-label="Zurück in den Adventskalender"><div class="glas"></div><div class="fuss"></div></div>
+  <div id="kugel" role="button" tabindex="0" aria-label="Zurück in den Adventskalender"><img src="bilder/obs/schneekugel-83e30d14.webp" alt=""></div>
 </div>
 <div class="hinweis" id="hinweis">Schau mal durchs Teleskop ✨</div>
 <div id="schwarz"></div>
@@ -78,10 +77,10 @@ body.nacht #kugel{filter:drop-shadow(0 4px 6px rgba(0,0,0,.45)) brightness(.55) 
 /* Bilder und Stellen im Bild (in Bildpixeln), quer und hochkant */
 const RAUM = {
   quer: {hell:"bilder/obs/hell-822b94bc.webp", dunkel:"bilder/obs/dunkel-6d6cc729.webp", w:2576, h:1449, fokus:[1290, 760],
-    teleskop:[1400, 340, 2060, 900], okular:[1445, 790], lampe:[520, 820, 930, 1100], kugel:[1452, 1112, 58],
+    teleskop:[1400, 340, 2060, 900], okular:[1445, 790], lampe:[520, 820, 930, 1100], kugel:[918, 956, 66],
     lichter:[[140,690,90],[915,740,70],[1290,750,70],[1580,830,70],[2232,715,80],[205,820,55],[625,845,70],[1270,955,110]]},
   hoch: {hell:"bilder/obs/hell-h-2b7e838d.webp", dunkel:"bilder/obs/dunkel-h-3b6adb80.webp", w:1449, h:2576, fokus:[760, 1650],
-    teleskop:[780, 1100, 1340, 1660], okular:[795, 1600], lampe:[210, 1640, 530, 1990], kugel:[945, 2045, 60],
+    teleskop:[780, 1100, 1340, 1660], okular:[795, 1600], lampe:[210, 1640, 530, 1990], kugel:[518, 1789, 72],
     lichter:[[485,1515,60],[730,1530,60],[1380,1490,60],[925,1715,55],[20,1660,45],[290,1710,55],[728,1825,90]]}
 };
 const raum = document.getElementById("raum"), hell = raum.querySelector(".hell"), dunkel = raum.querySelector(".dunkel");
@@ -98,8 +97,8 @@ function aufbauen(){
   for(const img of [hell, dunkel]){ img.style.objectPosition = `${-abb.ox}px ${-abb.oy}px`; img.style.objectFit = "none"; img.style.width = R.w + "px"; img.style.height = R.h + "px"; img.style.transformOrigin = "0 0"; img.style.transform = `translate(${abb.ox}px,${abb.oy}px) scale(${abb.s})`; img.style.objectPosition = "0 0"; }
   const box = (el, r) => { const [a, b] = abb.px(r[0], r[1]), [c, d] = abb.px(r[2], r[3]); Object.assign(el.style, {left: a + "px", top: b + "px", width: (c - a) + "px", height: (d - b) + "px"}); };
   box(document.getElementById("teleskop"), R.teleskop); box(document.getElementById("lampe"), R.lampe);
-  const k = document.getElementById("kugel"), [kx, ky] = abb.px(R.kugel[0], R.kugel[1]), kd = R.kugel[2] * 2 * abb.s;
-  Object.assign(k.style, {left: kx + "px", top: ky + "px", width: kd + "px", height: kd * 1.1 + "px"});
+  const k = document.getElementById("kugel"), [kx, ky] = abb.px(R.kugel[0], R.kugel[1]), kh = R.kugel[2] * abb.s;
+  Object.assign(k.style, {left: kx + "px", top: ky + "px", width: kh * 314 / 320 + "px"});
   const [ex, ey] = abb.px(R.okular[0], R.okular[1]); raum.style.transformOrigin = `${ex}px ${ey}px`;
   lichterGroesse();
 }
