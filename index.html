@@ -343,7 +343,7 @@ function himmelStart(ausVideo){
   let gesehen = 0; try{ gesehen = +localStorage.getItem("stw-gesehen") || 0; }catch(e){}
   const n = anzahl();
   if(n > gesehen){ const i = n - 1, s = stern(HIMMEL.order[i][1]); sternFokus(i);
-    setTimeout(()=>{ sternschnuppe = {i, x0: s[0] - .35, y0: s[1] - .4, x1: s[0], y1: s[1], t0: performance.now()}; setTimeout(()=>zeigeInfo("Ein neuer Stern entdeckt!", (LIEDER[i].titel || "") + " · tipp ihn an zum Anhören"), 1700); }, 1300);
+    setTimeout(()=>{ sternschnuppe = {i, x0: s[0] - .35, y0: s[1] - .4, x1: s[0], y1: s[1], t0: performance.now()}; spielen("glanz", 1500 - 150); setTimeout(()=>zeigeInfo("Ein neuer Stern entdeckt!", (LIEDER[i].titel || "") + " · tipp ihn an zum Anhören"), 1700); }, 1300);
     if(!demo) try{ localStorage.setItem("stw-gesehen", n); }catch(e){} }
   else if(n === 0) setTimeout(()=>zeigeInfo("Noch kein Stern entdeckt", "", true), 1200);
   else setTimeout(()=>zeigeInfo(n + (n === 1 ? " Stern entdeckt" : " Sterne entdeckt"), "Tipp einen an, um sein Lied zu hören"), 1200);
@@ -353,8 +353,11 @@ function himmelStart(ausVideo){
     setTimeout(()=>{ if(himmelAn){ info.classList.add("lang"); zeigeInfo("Jetzt, wo der Advent vorbei ist, werden in den nächsten Wochen und Monaten ab und zu neue Sterne entdeckt.", "", false, 11000); } }, n > gesehen ? 8200 : 6000); }
 }
 function ohneVideo(){ document.getElementById("schwarz").classList.add("an"); setTimeout(()=>himmelStart(false), 750); }
+async function tonBereit(k){ // einzelnen Ton laden, falls er nicht schon vom Intro da ist
+  if(!actx || puffer[k]) return; try{ const b = await (await fetch(TOENE[k].src)).arrayBuffer(); puffer[k] = await new Promise((ok, nein) => { const p = actx.decodeAudioData(b, ok, nein); if(p && p.then) p.then(ok, nein); }); }catch(e){} }
 function insTeleskop(){
   if(!HIMMEL){ toast("Einen Moment, die Sterne laden noch …"); return; }
+  tonFreischalten(); tonBereit("glanz");   // das Tippen aufs Teleskop schaltet den Ton frei
   document.getElementById("hinweis").classList.add("weg");
   ohneVideo();
 }
