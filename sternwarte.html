@@ -74,9 +74,9 @@ body.nacht #lichter{opacity:0}
 #sk{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,6,14,.6);opacity:0;pointer-events:none;transition:opacity .5s}
 #sk.an{opacity:1;pointer-events:auto}
 #sk .blatt{position:relative;display:flex;gap:22px;width:min(980px,100%);max-height:100%;padding:24px;border-radius:14px;color:#eef3ff;
-  background:radial-gradient(ellipse at 30% 20%,#2f4f86 0,#20375f 45%,#172846 100%);box-shadow:0 24px 70px rgba(0,0,0,.55),inset 0 0 0 1px rgba(230,240,255,.18),inset 0 0 60px rgba(0,0,0,.35);transform:scale(.96);transition:transform .5s}
+  background:radial-gradient(ellipse at 50% 45%,rgba(8,16,40,.05) 0,rgba(8,16,40,.35) 100%),url(bilder/obs/karte-46552252.webp) center/cover #1d3a66;box-shadow:0 24px 70px rgba(0,0,0,.55),inset 0 0 0 1px rgba(230,240,255,.18),inset 0 0 60px rgba(0,0,0,.35);transform:scale(.96);transition:transform .5s}
 #sk.an .blatt{transform:none}
-#sk .blatt::before{content:"";position:absolute;inset:8px;border:1px solid rgba(230,240,255,.22);border-radius:9px;pointer-events:none}
+#sk .blatt::before{content:"";position:absolute;inset:8px;border:1px solid rgba(230,240,255,.16);border-radius:9px;pointer-events:none}
 #sk .karte{flex:1.15;min-width:0;display:flex;flex-direction:column}
 #sk canvas{width:100%;aspect-ratio:1;display:block}
 #sk h2{margin:0 0 4px;font-family:"Cormorant",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.1;letter-spacing:.01em}
@@ -368,10 +368,11 @@ function skZeichnen(t){
   const m = .13, sc = Math.min(w, h) * (1 - 2 * m) / span;
   const cx = w / 2 - (x0 + x1) / 2 * sc, cy = h / 2 - (y0 + y1) / 2 * sc, P2 = (x, y) => [cx + x * sc, cy + y * sc];
   // Kartengitter wie auf dem Plan an der Wand
-  skx.strokeStyle = "rgba(230,240,255,.16)"; skx.lineWidth = 1;
+  skx.strokeStyle = "rgba(225,238,255,.2)"; skx.lineWidth = 1; skx.setLineDash([3, 4]);
   for(let r = 1; r <= 4; r++){ skx.beginPath(); skx.arc(w / 2, h / 2, Math.min(w, h) * .12 * r, 0, 6.283); skx.stroke(); }
   for(let k = 0; k < 12; k++){ const a = k / 12 * 6.283; skx.beginPath(); skx.moveTo(w / 2, h / 2); skx.lineTo(w / 2 + Math.cos(a) * Math.min(w, h) * .49, h / 2 + Math.sin(a) * Math.min(w, h) * .49); skx.stroke(); }
-  skx.beginPath(); skx.arc(w / 2, h / 2, Math.min(w, h) * .49, 0, 6.283); skx.strokeStyle = "rgba(230,240,255,.35)"; skx.lineWidth = 1.5; skx.stroke();
+  skx.setLineDash([]); skx.beginPath(); skx.arc(w / 2, h / 2, Math.min(w, h) * .49, 0, 6.283); skx.strokeStyle = "rgba(230,240,255,.42)"; skx.lineWidth = 1.5; skx.stroke();
+  skx.beginPath(); skx.arc(w / 2, h / 2, Math.min(w, h) * .475, 0, 6.283); skx.lineWidth = .8; skx.strokeStyle = "rgba(230,240,255,.25)"; skx.stroke();
   const n = anzahl();
   skx.save(); skx.beginPath(); skx.arc(w / 2, h / 2, Math.min(w, h) * .49, 0, 6.283); skx.clip();
   // Linien fertiger Sternbilder, mit Namen
