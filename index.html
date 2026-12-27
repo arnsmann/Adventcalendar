@@ -24,6 +24,7 @@ body.nacht #raum .dunkel{opacity:1}
 #lichter{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;transition:opacity 1.6s}
 body.nacht #lichter{opacity:0}
 .ziel{position:absolute;cursor:pointer;border-radius:30px}
+.ziel.laterne{z-index:2;border-radius:50%}
 .ziel:focus-visible{outline:2px dashed rgba(255,244,226,.6)}
 /* Schneekugel: ist ins Raumbild gemalt, hier nur die Tippfläche darüber */
 #kugel{position:absolute;cursor:pointer;transform:translate(-50%,-100%);border-radius:40%}
@@ -191,7 +192,7 @@ function aufbauen(){
   const k = document.getElementById("kugel"), [kx, ky] = abb.px(R.kugel[0], R.kugel[1]), kh = R.kugel[2] * abb.s;
   Object.assign(k.style, {left: kx + "px", top: ky + "px", width: kh * .8 + "px", height: kh + "px"});
   const [ex, ey] = abb.px(R.okular[0], R.okular[1]); raum.style.transformOrigin = `${ex}px ${ey}px`;
-  lichterGroesse();
+  lichterGroesse(); if(typeof LAMPEN !== "undefined") lampenSetzen();
 }
 /* Flackernde Lampen */
 const lc = document.getElementById("lichter"), lx = lc.getContext("2d");
@@ -219,7 +220,14 @@ let handLicht = null;
 function nachtPruefen(){ const h = new Date().getHours(); const nacht = handLicht === null ? (h >= 23 || h < 7) : !handLicht; document.body.classList.toggle("nacht", nacht); }
 nachtPruefen(); setInterval(nachtPruefen, 60000);
 if(innerWidth < innerHeight) document.getElementById("hinweis").textContent = "Wisch durch den Raum ✨ oder dreh das Handy";
-document.getElementById("lampe").addEventListener("click", ()=>{ handLicht = document.body.classList.contains("nacht"); nachtPruefen(); });
+function lichtUmschalten(){ handLicht = document.body.classList.contains("nacht"); nachtPruefen(); try{ if(actx && puffer.klick){ const q = actx.createBufferSource(), g = actx.createGain(); g.gain.value = .5; q.buffer = puffer.klick; q.playbackRate.value = .85; q.connect(g).connect(haupt); q.start(); } }catch(e){} }
+document.getElementById("lampe").addEventListener("click", () => { tonFreischalten(); tonBereit("klick").then(lichtUmschalten); });
+/* Laternen und die Kerze am Klavier: jede schaltet das Licht im Raum */
+var LAMPEN = [0, 1, 2, 3, 4, 5].map(i => { const d = document.createElement("div"); d.className = "ziel laterne"; d.setAttribute("role", "button"); d.setAttribute("aria-label", "Licht an oder aus");
+  d.addEventListener("click", e => { e.stopPropagation(); tonFreischalten(); tonBereit("klick").then(lichtUmschalten); }); raum.appendChild(d); return {d, i}; });
+function lampenSetzen(){ for(const {d, i} of LAMPEN){ const [x, y, r] = R.lichter[i], [a, b] = abb.px(x, y), w = Math.max(44, r * 1.2 * abb.s);
+  Object.assign(d.style, {left: a - w / 2 + "px", top: b - w * .6 + "px", width: w + "px", height: w * 1.2 + "px"}); } }
+lampenSetzen();
 function toast(t){ const el = document.getElementById("toast"); el.textContent = t; el.classList.add("an"); clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("an"), 2600); }
 /* Schneekugel: zurück in den Adventskalender (der wird erst jetzt geladen) */
 document.getElementById("kugel").addEventListener("click", ()=>{
