@@ -322,7 +322,7 @@ const introErzwungen = new URLSearchParams(location.search).has("intro");
 let introSchon = false; try{ introSchon = !!localStorage.getItem("stw-intro"); }catch(e){}
 let I = null;
 /* Töne fürs Intro. bei: Zeitpunkt in ms ab Start, so dass der lauteste Moment zum Bild passt */
-const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .55}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .6}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
+const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, regen: {src: "sounds/regen-6702aa88.mp3", laut: .55}, glanz: {src: "sounds/glanz-1871d024.mp3", laut: .9}, summen: {src: "sounds/summen-d969c0f4.mp3", laut: .6}, aufheben: {src: "sounds/aufheben-3eea520a.mp3", laut: .85}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
 let actx = null, haupt = null; const puffer = {}; const LAUTSTAERKE = .4; // Gesamtlautstärke aller Intro Töne
 function toeneLaden(){ for(const k in TOENE) fetch(TOENE[k].src).then(r => r.arrayBuffer()).then(b => { TOENE[k].roh = b; }).catch(()=>{}); }
 function spielen(k, spaeter){ if(!actx || !puffer[k]) return; const q = actx.createBufferSource(), g = actx.createGain(); g.gain.value = TOENE[k].laut; q.buffer = puffer[k]; q.connect(g).connect(haupt); q.start(actx.currentTime + (spaeter || 0) / 1000); }
@@ -480,7 +480,7 @@ for(const ev of ["touchend", "click"]) ic.addEventListener(ev, () => { if(actx &
 ic.addEventListener("pointerdown", () => {
   if(I && I.phase === "start"){ I.phase = "warten"; text(""); tonFreischalten(); I.t0 = performance.now(); toeneStart(I.t0); return; }
   if(!I || I.phase !== "da") return;
-  I.phase = "tragen"; I.tTragen = performance.now(); I.von = I.stern.slice(); spielen("sprung", 3200 + 2700 - 1900); schleifenAus(3200, 2600); text("Ein echter Stern … der gehört doch in den Himmel.");
+  I.phase = "tragen"; I.tTragen = performance.now(); I.von = I.stern.slice(); spielen("aufheben", 0); spielen("sprung", 3200 + 2700 - 1900); schleifenAus(3200, 2600); text("Ein echter Stern … der gehört doch in den Himmel.");
   setTimeout(()=>{ if(I && I.phase === "tragen"){ I.phase = "sprung"; I.tSprung = performance.now(); text(""); } }, 3200);
 });
 function introEnde(sofort){
