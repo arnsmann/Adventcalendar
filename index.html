@@ -253,6 +253,12 @@ function flackern(t){
     const [a, b] = abb.px(x, y), rr = r * abb.s * 1.6;
     const g = lx.createRadialGradient(a, b, 0, a, b, rr); g.addColorStop(0, `rgba(255,190,110,${.22 * f})`); g.addColorStop(1, "rgba(255,170,90,0)");
     lx.fillStyle = g; lx.beginPath(); lx.arc(a, b, rr, 0, 6.283); lx.fill(); });
+  // ab und zu ein kleines Funkeln auf Notizbuch, Sternkarte und Schneekugel, damit man sie entdeckt
+  if(!document.body.classList.contains("nacht") && R.notizbuch) [[(R.notizbuch[0] + R.notizbuch[2]) / 2 + 20, R.notizbuch[1] + 55, 0], [(R.sternkarte[0] + R.sternkarte[2]) / 2 + 25, R.sternkarte[1] + 40, 5.1], [R.kugel[0] + 14, R.kugel[1] - R.kugel[2] * .75, 10.3]].forEach(([x, y, off]) => {
+    const per = 15.5, p = ((t / 1000 + off) % per) / 1.3; if(p >= 1) return;
+    const [a, b] = abb.px(x, y), z = Math.sin(p * Math.PI), r = Math.max(5, 15 * abb.s) * (.4 + .6 * z);
+    const g = lx.createRadialGradient(a, b, 0, a, b, r * 1.6); g.addColorStop(0, `rgba(255,250,225,${.85 * z})`); g.addColorStop(1, "rgba(255,240,200,0)"); lx.fillStyle = g; lx.beginPath(); lx.arc(a, b, r * 1.6, 0, 6.283); lx.fill();
+    lx.strokeStyle = `rgba(255,252,235,${.9 * z})`; lx.lineWidth = 1.2; lx.lineCap = "round"; lx.beginPath(); lx.moveTo(a - r * 1.9, b); lx.lineTo(a + r * 1.9, b); lx.moveTo(a, b - r * 1.9); lx.lineTo(a, b + r * 1.9); lx.stroke(); });
   requestAnimationFrame(flackern);
 }
 /* Wischen: auf dem Handy hochkant ist der Raum breiter als der Bildschirm */
@@ -285,7 +291,7 @@ document.getElementById("kugel").addEventListener("click", ()=>{
   setTimeout(()=>{ location.href = "kalender.html"; }, 1100);
 });
 /* Lieder und Himmel */
-let LIEDER = [], HIMMEL = null;
+let LIEDER = [], HIMMEL = null, deko = null;
 const demo = +(new URLSearchParams(location.search).get("demo") || 0);
 Promise.all([fetch("sternwarte/lieder.json", {cache: "no-store"}).then(r => r.json()).catch(()=>[]), fetch("sternwarte/himmel.json").then(r => r.json())]).then(([l, h]) => {
   LIEDER = l; HIMMEL = h;
@@ -391,6 +397,10 @@ function zeichne(t){
   const v = HIMMEL.planets.Venus, [va, vb] = P(v[0], v[1]); punkt(va, vb, 2.6 * k, .95, t * .6, 9, true);
   x.globalCompositeOperation = "source-over";
   mond(HIMMEL.planets.Mond[0], HIMMEL.planets.Mond[1]);
+  if(!sternschnuppe && !deko && Math.random() < 1 / (60 * 24)){ const rx = Math.random() < .5 ? 1 : -1; deko = {x: W * (.2 + Math.random() * .6), y: H * (.08 + Math.random() * .3), dx: rx * (.6 + Math.random() * .3), dy: .5 + Math.random() * .3, L: Math.min(W, H) * (.25 + Math.random() * .15), t0: t}; }
+  if(deko){ const p = (t - deko.t0) / 950; if(p >= 1) deko = null; else { const e = p, hx = deko.x + deko.dx * deko.L * e, hy = deko.y + deko.dy * deko.L * e, al = Math.sin(p * Math.PI);
+      const g = x.createLinearGradient(hx - deko.dx * deko.L * .35, hy - deko.dy * deko.L * .35, hx, hy); g.addColorStop(0, "rgba(255,250,240,0)"); g.addColorStop(1, `rgba(255,250,240,${.8 * al})`);
+      x.strokeStyle = g; x.lineWidth = 1.6; x.lineCap = "round"; x.beginPath(); x.moveTo(hx - deko.dx * deko.L * .35, hy - deko.dy * deko.L * .35); x.lineTo(hx, hy); x.stroke(); } }
   if(sternschnuppe){ const s = sternschnuppe, p = Math.min(1, (t - s.t0) / 1500), e = 1 - Math.pow(1 - p, 3);
     const [ax, ay] = P(s.x0, s.y0), [bx, by] = P(s.x1, s.y1), hx = ax + (bx - ax) * e, hy = ay + (by - ay) * e, tx = hx - (bx - ax) * .3, ty = hy - (by - ay) * .3;
     const g = x.createLinearGradient(tx, ty, hx, hy); g.addColorStop(0, "rgba(255,250,240,0)"); g.addColorStop(1, "rgba(255,250,240,.95)"); x.strokeStyle = g; x.lineWidth = 2.5; x.lineCap = "round"; x.beginPath(); x.moveTo(tx, ty); x.lineTo(hx, hy); x.stroke();
