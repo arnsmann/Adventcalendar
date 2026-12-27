@@ -49,6 +49,8 @@ body.nacht #lichter{opacity:0}
 #karte .zu{position:absolute;z-index:2;right:10px;top:8px;border:0;background:none;color:var(--creme);font-size:1.5rem;cursor:pointer;padding:6px}
 #toast{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;transition:.4s;padding:9px 16px;border-radius:999px;background:rgba(30,20,26,.75);font-size:1.05rem;z-index:12;pointer-events:none;white-space:nowrap}
 #toast.an{opacity:1;transform:translate(-50%,0)}
+#film{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#0b0d22;z-index:7;opacity:0;pointer-events:none;transition:opacity .6s}
+#film.an{opacity:1;pointer-events:auto;transition:opacity .15s}
 #schwarz{position:fixed;inset:0;background:#050409;opacity:0;pointer-events:none;transition:opacity .7s;z-index:4}
 #schwarz.an{opacity:1}
 </style>
@@ -64,6 +66,7 @@ body.nacht #lichter{opacity:0}
 </div>
 <div class="hinweis" id="hinweis">Schau mal durchs Teleskop ✨</div>
 <div id="schwarz"></div>
+<video id="film" src="video/teleskop-3b2c0cfd.mp4" muted playsinline preload="auto"></video>
 <div id="himmel"><canvas id="c"></canvas><div class="rand"></div></div>
 <button class="knopf" id="zurueck">← Sternwarte</button>
 <div id="sterninfo"><b></b><span></span></div>
@@ -236,27 +239,38 @@ function zeigeInfo(b, s){ info.querySelector("b").textContent = b; info.querySel
 function sternFokus(i){ const s = stern(HIMMEL.order[i][1]); if(!s) return; const a = {...view}, t0 = performance.now();
   (function f(t){ const p = Math.min(1, (t - t0) / 1200), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; view.cx = a.cx + (s[0] - a.cx) * e; view.cy = a.cy + (s[1] - a.cy) * e; begrenzen(); if(p < 1) requestAnimationFrame(f); })(t0); }
 /* Teleskop: in den Himmel zoomen */
+/* Teleskop: Übergangsvideo, danach übernimmt der echte Himmel */
+const film = document.getElementById("film");
+let filmLaeuft = false;
+function himmelStart(ausVideo){
+  himmelAn = true; himmelGroesse();
+  const rand = himmelEl.querySelector(".rand");
+  // nach dem Video ist der Blick schon offen, ohne Video öffnet er sich rund von der Mitte
+  rand.style.setProperty("--r", ausVideo ? "80vmax" : "0vmax");
+  himmelEl.style.transition = "none"; himmelEl.classList.add("an"); void himmelEl.offsetWidth; himmelEl.style.transition = "";
+  const sw = document.getElementById("schwarz"); sw.style.transition = "none"; sw.classList.remove("an"); void sw.offsetWidth; sw.style.transition = "";
+  if(!ausVideo){ const t0 = performance.now(); (function auf(t){ const p = Math.min(1, (t - t0) / 1500); rand.style.setProperty("--r", (p * p * 80) + "vmax"); if(p < 1) requestAnimationFrame(auf); })(t0); }
+  let gesehen = 0; try{ gesehen = +localStorage.getItem("stw-gesehen") || 0; }catch(e){}
+  const n = anzahl();
+  if(n > gesehen){ const i = n - 1, s = stern(HIMMEL.order[i][1]); sternFokus(i);
+    setTimeout(()=>{ sternschnuppe = {i, x0: s[0] - .35, y0: s[1] - .4, x1: s[0], y1: s[1], t0: performance.now()}; setTimeout(()=>zeigeInfo("Ein neuer Stern!", (LIEDER[i].titel || "") + " · tippen zum Anhören"), 1700); }, 1300);
+    if(!demo) try{ localStorage.setItem("stw-gesehen", n); }catch(e){} }
+  else if(n === 0) setTimeout(()=>zeigeInfo("Noch leuchtet hier nichts", "Bald fällt der erste Stern"), 1200);
+  else setTimeout(()=>zeigeInfo(n + (n === 1 ? " Stern leuchtet" : " Sterne leuchten"), "Tipp einen an"), 1200);
+}
+function ohneVideo(){ document.getElementById("schwarz").classList.add("an"); setTimeout(()=>himmelStart(false), 750); }
 function insTeleskop(){
   if(!HIMMEL){ toast("Einen Moment, die Sterne laden noch …"); return; }
+  if(filmLaeuft) return;
   document.getElementById("hinweis").classList.add("weg");
-  document.getElementById("schwarz").classList.add("an");
-  setTimeout(()=>{
-    himmelAn = true; himmelGroesse();
-    // Himmel sofort deckend einblenden (der Rand ist noch ganz zu, also bleibt es schwarz), erst dann das Schwarz wegnehmen
-    const rand = himmelEl.querySelector(".rand"); rand.style.setProperty("--r", "0vmax");
-    himmelEl.style.transition = "none"; himmelEl.classList.add("an"); void himmelEl.offsetWidth; himmelEl.style.transition = "";
-    document.getElementById("schwarz").style.transition = "none"; document.getElementById("schwarz").classList.remove("an"); void himmelEl.offsetWidth; document.getElementById("schwarz").style.transition = "";
-    const t0 = performance.now();
-    (function auf(t){ const p = Math.min(1, (t - t0) / 1500); rand.style.setProperty("--r", (p * p * 80) + "vmax"); if(p < 1) requestAnimationFrame(auf); })(t0);
-    let gesehen = 0; try{ gesehen = +localStorage.getItem("stw-gesehen") || 0; }catch(e){}
-    const n = anzahl();
-    if(n > gesehen){ const i = n - 1, s = stern(HIMMEL.order[i][1]); sternFokus(i);
-      setTimeout(()=>{ sternschnuppe = {i, x0: s[0] - .35, y0: s[1] - .4, x1: s[0], y1: s[1], t0: performance.now()}; setTimeout(()=>zeigeInfo("Ein neuer Stern!", (LIEDER[i].titel || "") + " · tippen zum Anhören"), 1700); }, 1300);
-      if(!demo) try{ localStorage.setItem("stw-gesehen", n); }catch(e){} }
-    else if(n === 0) setTimeout(()=>zeigeInfo("Noch leuchtet hier nichts", "Bald fällt der erste Stern"), 1200);
-    else setTimeout(()=>zeigeInfo(n + (n === 1 ? " Stern leuchtet" : " Sterne leuchten"), "Tipp einen an"), 1200);
-  }, 750);
+  filmLaeuft = true; film.currentTime = 0;
+  const fertig = () => { if(!filmLaeuft) return; filmLaeuft = false;
+    himmelStart(true); film.classList.remove("an"); };
+  film.onended = fertig;
+  film.play().then(()=>{ film.classList.add("an"); }).catch(()=>{ filmLaeuft = false; ohneVideo(); });
 }
+// Tippen während des Videos: direkt zum Himmel springen
+film.addEventListener("click", ()=>{ if(filmLaeuft){ film.pause(); film.onended(); } });
 function rausAusTeleskop(){ himmelEl.classList.remove("an"); himmelAn = false; raum.style.transform = ""; info.classList.remove("an"); }
 document.getElementById("teleskop").addEventListener("click", insTeleskop);
 document.getElementById("zurueck").addEventListener("click", rausAusTeleskop);
