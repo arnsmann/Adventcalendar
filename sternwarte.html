@@ -314,9 +314,10 @@ const introErzwungen = new URLSearchParams(location.search).has("intro");
 let introSchon = false; try{ introSchon = !!localStorage.getItem("stw-intro"); }catch(e){}
 let I = null;
 /* Töne fürs Intro. bei: Zeitpunkt in ms ab Start, so dass der lauteste Moment zum Bild passt */
-const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}};
+const TOENE = {woosh: {src: "sounds/woosh-b724e8db.mp3", bei: 4600 - 1400, laut: .9}, glas: {src: "sounds/glas-7b05134c.mp3", bei: 4600, laut: .8}, sprung: {src: "sounds/sprung-dc7ddd8a.mp3", laut: .85}};
 let actx = null; const puffer = {};
 function toeneLaden(){ for(const k in TOENE) fetch(TOENE[k].src).then(r => r.arrayBuffer()).then(b => { TOENE[k].roh = b; }).catch(()=>{}); }
+function spielen(k, spaeter){ if(!actx || !puffer[k]) return; const q = actx.createBufferSource(), g = actx.createGain(); g.gain.value = TOENE[k].laut; q.buffer = puffer[k]; q.connect(g).connect(actx.destination); q.start(actx.currentTime + (spaeter || 0) / 1000); }
 async function toeneStart(){
   try{ actx = new (window.AudioContext || window.webkitAudioContext)(); await actx.resume(); }catch(e){ actx = null; return; }
   for(const k in TOENE){ const t = TOENE[k]; if(!t.roh) continue;
@@ -454,7 +455,7 @@ function introRahmen(now){
 ic.addEventListener("pointerdown", () => {
   if(I && I.phase === "start"){ I.phase = "warten"; text(""); toeneStart().finally(()=>{ I.t0 = performance.now(); }); return; }
   if(!I || I.phase !== "da") return;
-  I.phase = "tragen"; I.tTragen = performance.now(); I.von = I.stern.slice(); text("Ein echter Stern … der gehört doch in den Himmel.");
+  I.phase = "tragen"; I.tTragen = performance.now(); I.von = I.stern.slice(); spielen("sprung", 3200 + 2700 - 1900); text("Ein echter Stern … der gehört doch in den Himmel.");
   setTimeout(()=>{ if(I && I.phase === "tragen"){ I.phase = "sprung"; I.tSprung = performance.now(); text(""); } }, 3200);
 });
 function introEnde(sofort){
