@@ -147,6 +147,26 @@ body.nacht #lichter{opacity:0}
 #film.an{display:flex}
 #film video{width:min(1100px,100%);max-height:100%;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#000}
 #film .zu{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));border:0;background:none;color:#f3dca8;font-size:1.6rem;cursor:pointer;padding:10px;z-index:2}
+/* Notizbuch für Liedwünsche */
+#notiz{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,6,4,.55);opacity:0;pointer-events:none;transition:opacity .45s}
+#notiz.an{opacity:1;pointer-events:auto}
+#notiz .seite{position:relative;width:min(460px,100%);padding:34px 30px 26px 54px;border-radius:6px 14px 14px 6px;color:#3a2a1c;
+  background:repeating-linear-gradient(180deg,transparent 0,transparent 31px,rgba(80,110,160,.22) 31px,rgba(80,110,160,.22) 32px),linear-gradient(90deg,transparent 40px,rgba(190,70,60,.35) 40px,rgba(190,70,60,.35) 41.5px,transparent 41.5px),radial-gradient(ellipse at 30% 20%,#fbf3e2,#f1e2c4 70%,#e6d2ab);
+  background-position:0 22px,0 0,0 0;box-shadow:0 22px 60px rgba(0,0,0,.5),inset 0 0 40px rgba(140,100,50,.18);transform:rotate(-1deg) scale(.97);transition:transform .45s}
+#notiz.an .seite{transform:rotate(-1deg)}
+#notiz h2{margin:0 0 2px;font-family:"Cormorant",Georgia,serif;font-style:italic;font-weight:600;font-size:2rem;line-height:1.1;color:#2e2014}
+#notiz p.unter{margin:0 0 14px;font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:1.1rem;line-height:1.3;color:#6a5440}
+#notiz label{display:block;font-family:"Cormorant",Georgia,serif;font-size:.95rem;letter-spacing:.12em;text-transform:uppercase;color:#7a6048;margin:10px 0 2px}
+#notiz textarea,#notiz input{width:100%;border:0;background:transparent;font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:1.35rem;line-height:32px;color:#24324e;outline:none;resize:none;padding:0}
+#notiz textarea{height:128px}
+#notiz input{height:32px;border-bottom:1px dashed rgba(120,90,60,.35)}
+#notiz textarea::placeholder,#notiz input::placeholder{color:rgba(60,70,100,.38)}
+#notiz .senden{margin-top:18px;padding:9px 20px;border-radius:999px;border:1.5px solid #8a6a3e;background:rgba(138,106,62,.1);color:#4a3520;font-family:"Cormorant",Georgia,serif;font-size:1.15rem;cursor:pointer}
+#notiz .senden:disabled{opacity:.55;cursor:default}
+#notiz .danke{display:none;padding:30px 0 20px;text-align:center;font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:1.6rem;line-height:1.35;color:#2e2014}
+#notiz.fertig form{display:none}
+#notiz.fertig .danke{display:block}
+#notiz .zu{position:absolute;right:8px;top:4px;border:0;background:none;color:#6a5440;font-size:1.4rem;cursor:pointer;padding:8px}
 #schwarz{position:fixed;inset:0;background:#050409;opacity:0;pointer-events:none;transition:opacity .7s;z-index:4}
 #schwarz.an{opacity:1}
 </style>
@@ -158,6 +178,7 @@ body.nacht #lichter{opacity:0}
   <canvas id="lichter"></canvas>
   <div class="ziel" id="teleskop" role="button" tabindex="0" aria-label="Durch das Teleskop schauen"></div>
   <div class="ziel" id="lampe" role="button" tabindex="0" aria-label="Licht an oder aus"></div>
+  <div class="ziel" id="notizziel" role="button" tabindex="0" aria-label="Notizbuch für Liedwünsche"></div>
   <div class="ziel" id="kartenziel" role="button" tabindex="0" aria-label="Sternkarte mit allen Liedern"></div>
   <div id="kugel" role="button" tabindex="0" aria-label="Zurück in den Adventskalender"></div>
 </div>
@@ -169,6 +190,13 @@ body.nacht #lichter{opacity:0}
 <div id="karte" role="dialog" aria-modal="true"><div class="inhalt"><button class="zu" aria-label="Schließen">✕</button><div class="stern"></div><h2></h2><div class="bayer"></div><div class="notiz"></div><audio preload="none"></audio><div class="spieler"><button class="knopfs" aria-label="Abspielen"></button><div class="balken"><i><b></b></i></div><span class="zeit">0:00</span></div><button class="vidknopf" type="button"><span aria-hidden="true">▶</span> Video ansehen</button></div></div>
 <div id="film" role="dialog" aria-modal="true" aria-label="Video"><button class="zu" aria-label="Schließen">✕</button><video controls playsinline preload="none"></video></div>
 <div id="toast"></div>
+<div id="notiz" role="dialog" aria-modal="true" aria-label="Liedwunsch"><div class="seite"><button class="zu" type="button" aria-label="Schließen">✕</button>
+  <form autocomplete="off"><h2>Liedwunsch</h2><p class="unter">Welches Lied soll als nächster Stern entdeckt werden?</p>
+  <label for="nw">Dein Wunsch</label><textarea id="nw" maxlength="400" required placeholder="Titel, Interpret, gerne auch warum …"></textarea>
+  <label for="nn">Name (freiwillig)</label><input id="nn" maxlength="40" placeholder="">
+  <button class="senden" type="submit">Wunsch abschicken</button></form>
+  <div class="danke">Danke! ✨<br>Dein Wunsch ist angekommen.</div></div></div>
+
 <div id="sk" role="dialog" aria-modal="true" aria-label="Sternkarte"><div class="blatt"><button class="zu" aria-label="Schließen">✕</button>
   <div class="karte"><h2>Sternkarte</h2><div class="zahl"></div><canvas></canvas></div>
   <div class="liste"><ol></ol><audio preload="none"></audio><details class="sp"><summary><span class="ico" aria-hidden="true">♫</span><span>Songs in dein Spotify holen</span><span class="pf" aria-hidden="true">›</span></summary><button type="button" class="alle">↓ Alle Songs laden</button><div class="anl"></div></details></div></div></div>
@@ -181,7 +209,7 @@ body.nacht #lichter{opacity:0}
 /* Bilder und Stellen im Bild (in Bildpixeln), quer und hochkant */
 const RAUM = {
   quer: {hell:"bilder/obs/hell-d54d9ff4.webp", dunkel:"bilder/obs/dunkel-72011b4b.webp", w:2576, h:1449, fokus:[1290, 760], fokusHoch: 1720,
-    teleskop:[1400, 340, 2060, 900], okular:[1445, 790], lampe:[520, 880, 700, 1010], sternkarte:[612, 738, 752, 885], kugel:[707, 1116, 60], schlitz:[1914, 290],
+    teleskop:[1400, 340, 2060, 900], okular:[1445, 790], lampe:[520, 880, 650, 1010], notizbuch:[655, 890, 890, 1000], sternkarte:[612, 738, 752, 885], kugel:[707, 1116, 60], schlitz:[1914, 290],
     lichter:[[140,690,90],[915,740,70],[1290,750,70],[1580,830,70],[2232,715,80],[205,820,55],[625,845,70],[1270,955,110]]},
 };
 const raum = document.getElementById("raum"), hell = raum.querySelector(".hell"), dunkel = raum.querySelector(".dunkel");
@@ -200,7 +228,7 @@ function aufbauen(){
   abb = abbildung();
   for(const img of [hell, dunkel]){ img.style.objectPosition = `${-abb.ox}px ${-abb.oy}px`; img.style.objectFit = "none"; img.style.width = R.w + "px"; img.style.height = R.h + "px"; img.style.transformOrigin = "0 0"; img.style.transform = `translate(${abb.ox}px,${abb.oy}px) scale(${abb.s})`; img.style.objectPosition = "0 0"; }
   const box = (el, r) => { const [a, b] = abb.px(r[0], r[1]), [c, d] = abb.px(r[2], r[3]); Object.assign(el.style, {left: a + "px", top: b + "px", width: (c - a) + "px", height: (d - b) + "px"}); };
-  box(document.getElementById("teleskop"), R.teleskop); box(document.getElementById("lampe"), R.lampe); box(document.getElementById("kartenziel"), R.sternkarte);
+  box(document.getElementById("teleskop"), R.teleskop); box(document.getElementById("lampe"), R.lampe); box(document.getElementById("kartenziel"), R.sternkarte); box(document.getElementById("notizziel"), R.notizbuch);
   const k = document.getElementById("kugel"), [kx, ky] = abb.px(R.kugel[0], R.kugel[1]), kh = R.kugel[2] * abb.s;
   Object.assign(k.style, {left: kx + "px", top: ky + "px", width: kh * .8 + "px", height: kh + "px"});
   const [ex, ey] = abb.px(R.okular[0], R.okular[1]); raum.style.transformOrigin = `${ex}px ${ey}px`;
@@ -564,6 +592,27 @@ film.querySelector(".zu").addEventListener("click", filmZu);
 film.addEventListener("click", e => { if(e.target === film) filmZu(); });
 addEventListener("keydown", e => { if(e.key === "Escape" && film.classList.contains("an")){ e.stopImmediatePropagation(); filmZu(); } }, true);
 ["play", "pause", "ended"].forEach(ev => filmV.addEventListener(ev, () => stimmung(filmV.paused ? 2.5 : .8)));
+
+/* ===== Notizbuch: Liedwünsche gehen still an ein Google Formular, nur der Besitzer kann sie lesen ===== */
+const NOTIZ = document.getElementById("notiz"), nForm = NOTIZ.querySelector("form"), nWunsch = document.getElementById("nw"), nName = document.getElementById("nn"), nKnopf = NOTIZ.querySelector(".senden");
+const FORMULAR = "https://docs.google.com/forms/d/e/1FAIpQLScKbY7yG0v2kUbKPEZtXhPWrmU1ZKYoVJlaQ5CjqvSPgO9WHA/formResponse";
+function notizAuf(){ NOTIZ.classList.remove("fertig"); NOTIZ.classList.add("an"); document.getElementById("hinweis").classList.add("weg"); setTimeout(() => nWunsch.focus({preventScroll: true}), 350); }
+function notizZu(){ NOTIZ.classList.remove("an"); nWunsch.blur(); nName.blur(); }
+document.getElementById("notizziel").addEventListener("click", notizAuf);
+NOTIZ.querySelector(".zu").addEventListener("click", notizZu);
+NOTIZ.addEventListener("click", e => { if(e.target === NOTIZ) notizZu(); });
+addEventListener("keydown", e => { if(e.key === "Escape" && NOTIZ.classList.contains("an")) notizZu(); });
+nForm.addEventListener("submit", async e => { e.preventDefault();
+  const w = nWunsch.value.trim(); if(!w) return;
+  let zuletzt = 0; try{ zuletzt = +localStorage.getItem("stw-wunsch") || 0; }catch(err){}
+  if(Date.now() - zuletzt < 20000){ toast("Kurz warten, dann geht der nächste Wunsch ✨"); return; }
+  nKnopf.disabled = true; nKnopf.textContent = "Wird geschickt …";
+  const daten = new URLSearchParams(); daten.append("entry.929751724", w.slice(0, 400)); if(nName.value.trim()) daten.append("entry.1327104214", nName.value.trim().slice(0, 40));
+  try{ await fetch(FORMULAR, {method: "POST", mode: "no-cors", body: daten});   // Antwort ist absichtlich nicht lesbar, ankommen tut es trotzdem
+    try{ localStorage.setItem("stw-wunsch", Date.now()); }catch(err){}
+    nWunsch.value = ""; NOTIZ.classList.add("fertig"); setTimeout(notizZu, 3200);
+  }catch(err){ toast("Hat nicht geklappt, bitte nochmal versuchen"); }
+  nKnopf.disabled = false; nKnopf.textContent = "Wunsch abschicken"; });
 
 /* ===== Download und Spotify, wie im Adventskalender ===== */
 const istIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
