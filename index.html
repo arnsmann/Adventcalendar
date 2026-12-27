@@ -138,7 +138,7 @@ body.nacht #lichter{opacity:0}
 <div id="himmel"><canvas id="c"></canvas><div class="rand"></div></div>
 <button class="knopf" id="zurueck">← Sternwarte</button>
 <div id="sterninfo"><b></b><span></span></div>
-<div id="karte" role="dialog" aria-modal="true"><div class="inhalt"><button class="zu" aria-label="Schließen">✕</button><div class="stern"></div><h2></h2><div class="notiz"></div><audio preload="none"></audio><div class="spieler"><button class="knopfs" aria-label="Abspielen">▶</button><div class="balken"><i><b></b></i></div><span class="zeit">0:00</span></div></div></div>
+<div id="karte" role="dialog" aria-modal="true"><div class="inhalt"><button class="zu" aria-label="Schließen">✕</button><div class="stern"></div><h2></h2><div class="notiz"></div><audio preload="none"></audio><div class="spieler"><button class="knopfs" aria-label="Abspielen"></button><div class="balken"><i><b></b></i></div><span class="zeit">0:00</span></div></div></div>
 <div id="toast"></div>
 <div id="sk" role="dialog" aria-modal="true" aria-label="Sternkarte"><div class="blatt"><button class="zu" aria-label="Schließen">✕</button>
   <div class="karte"><h2>Sternkarte</h2><div class="zahl"></div><canvas></canvas></div>
@@ -388,7 +388,7 @@ function zu(){ karte.classList.remove("an"); au.pause(); wahl = -1; }
 const kSp = karte.querySelector(".spieler"), kKnopf = kSp.querySelector(".knopfs"), kBalken = kSp.querySelector(".balken"), kFuell = kSp.querySelector("b"), kZeit = kSp.querySelector(".zeit");
 const mmss = t => isFinite(t) ? Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0") : "0:00";
 function spielerZeigen(){ const d = au.duration, t = au.currentTime || 0; kFuell.style.width = (d ? t / d * 100 : 0) + "%";
-  kZeit.textContent = d ? mmss(t) + " / " + mmss(d) : mmss(t); kKnopf.textContent = au.paused ? "▶" : "❚❚"; kKnopf.setAttribute("aria-label", au.paused ? "Abspielen" : "Pause"); }
+  kZeit.textContent = d ? mmss(t) + " / " + mmss(d) : mmss(t); kKnopf.innerHTML = au.paused ? ICON_PLAY : ICON_PAUSE; kKnopf.setAttribute("aria-label", au.paused ? "Abspielen" : "Pause"); }
 ["timeupdate", "play", "pause", "loadedmetadata", "ended"].forEach(ev => au.addEventListener(ev, spielerZeigen));
 kKnopf.addEventListener("click", () => { au.paused ? au.play().catch(()=>{}) : au.pause(); });
 function springen(e){ const r = kBalken.getBoundingClientRect(), p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); if(au.duration) au.currentTime = p * au.duration; spielerZeigen(); }
@@ -397,6 +397,8 @@ karte.querySelector(".zu").addEventListener("click", zu);
 karte.addEventListener("click", e => { if(e.target === karte) zu(); });
 addEventListener("keydown", e => { if(e.key === "Escape"){ if(karte.classList.contains("an")) zu(); else if(himmelAn) rausAusTeleskop(); } });
 setTimeout(()=>{ if(!intro.classList.contains("an")) document.getElementById("hinweis").classList.add("weg"); }, 7000);
+const ICON_PLAY = '<svg viewBox="0 0 24 24" width="46%" height="46%" aria-hidden="true"><path d="M8.5 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.7 4.5a.8.8 0 0 0-1.2.7z" fill="currentColor"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24" width="42%" height="42%" aria-hidden="true"><rect x="5.5" y="4.5" width="4.6" height="15" rx="1.2" fill="currentColor"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1.2" fill="currentColor"/></svg>';
 /* ===== Sternkarte: Klick auf die Karte über dem Schreibtisch ===== */
 const SK = document.getElementById("sk"), skc = SK.querySelector("canvas"), skx = skc.getContext("2d"), skListe = SK.querySelector("ol"), skAudio = SK.querySelector("audio");
 const BILD_NAMEN = {Ori: "Orion", Tau: "Stier", Aur: "Fuhrmann", Gem: "Zwillinge", Per: "Perseus", Ari: "Widder", And: "Andromeda", CMi: "Kleiner Hund"};
@@ -445,11 +447,11 @@ function skListeBauen(){
   SK.querySelector(".leer")?.remove();
   if(!n){ const p = document.createElement("div"); p.className = "leer"; p.textContent = "Noch kein Stern entdeckt"; skListe.before(p); return; }
   for(let i = 0; i < n; i++){ const l = LIEDER[i], li = document.createElement("li"); li.dataset.i = i;
-    li.innerHTML = `<span class="nr">${i + 1}</span><span class="t"><b></b><small></small></span><span class="spiel">▶</span>`;
+    li.innerHTML = `<span class="nr">${i + 1}</span><span class="t"><b></b><small></small></span><span class="spiel"></span>`;
     li.querySelector("b").textContent = l.titel || ""; li.querySelector("small").textContent = HIMMEL.order[i][0];
     li.addEventListener("click", () => skSpielen(i)); skListe.appendChild(li); }
 }
-function skMarkieren(){ skListe.querySelectorAll("li").forEach(li => { const i = +li.dataset.i; li.classList.toggle("wahl", i === skWahl); li.classList.toggle("laeuft", i === skLaeuft); li.querySelector(".spiel").textContent = i === skLaeuft ? "❚❚" : "▶"; }); }
+function skMarkieren(){ skListe.querySelectorAll("li").forEach(li => { const i = +li.dataset.i; li.classList.toggle("wahl", i === skWahl); li.classList.toggle("laeuft", i === skLaeuft); li.querySelector(".spiel").innerHTML = i === skLaeuft ? ICON_PAUSE : ICON_PLAY; }); }
 function skSpielen(i){ skWahl = i;
   if(skLaeuft === i){ skAudio.pause(); skLaeuft = -1; skMarkieren(); return; }
   const l = LIEDER[i]; if(l.song){ skAudio.src = "songs/" + l.song + ".mp3"; skAudio.play().catch(()=>{}); skLaeuft = i; } else { skLaeuft = -1; toast("Für diesen Stern gibt es noch kein Lied zum Abspielen"); }
