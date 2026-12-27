@@ -389,9 +389,10 @@ function kugelLicht(c, x, y, r, puls){ // der kleine Stern: weißer Kern, golden
   // feine Strahlen, wie bei einer sehr hellen Lampe
   c.strokeStyle = `rgba(255,250,235,${.35 * puls})`; c.lineWidth = Math.max(1, r * .12);
   for(let i = 0; i < 4; i++){ const a = i * Math.PI / 4 + .2, L = r * (i % 2 ? 4 : 6.5) * puls; c.beginPath(); c.moveTo(x - Math.cos(a) * L, y - Math.sin(a) * L); c.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); c.stroke(); }
+  // Kern: reines Weiß, nach außen weich, ebenfalls aufaddiert, damit die Mitte immer der hellste Punkt ist
+  g = c.createRadialGradient(x, y, 0, x, y, r * 1.6); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.45, "rgba(255,255,255,1)"); g.addColorStop(.7, "rgba(255,252,240,.6)"); g.addColorStop(1, "rgba(255,248,230,0)");
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 1.6, 0, 6.283); c.fill(); c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 1.6, 0, 6.283); c.fill();
   c.globalCompositeOperation = "source-over";
-  g = c.createRadialGradient(x - r * .25, y - r * .25, 0, x, y, r); g.addColorStop(0, "#ffffff"); g.addColorStop(.7, "#fffbef"); g.addColorStop(1, "rgba(255,246,225,.9)");
-  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
 }
 function funkenMalen(c, liste, dt){ c.globalCompositeOperation = "lighter";
   for(const f of liste){ f.x += f.vx * dt; f.y += f.vy * dt; f.l -= dt; const a = Math.max(0, f.l / f.L);
@@ -475,7 +476,7 @@ function introRahmen(now){
     let [x, y] = bahn(e, [tx, ty], F.schwebe, (F.glas[3] - F.glas[1]) * .5);
     if(p >= 1) y += Math.sin(t / 700) * 9;
     stern = [...P(x, y), (7 + 15 * e) * k];
-    if(p >= 1 && I.phase === "warten"){ I.phase = "da"; text("Nanu? Eine Sternschnuppe?"); }
+    if(p >= 1 && I.phase === "warten"){ I.phase = "da"; text("Nanu, ein Stern?"); }
   }
   if(I.phase === "sprung"){ // Lichtgeschwindigkeit: alles wird in den Stern gezogen
     ix.fillStyle = `rgba(6,8,20,${Math.min(.85, sp * 1.4)})`; ix.fillRect(0, 0, W, H);
