@@ -366,7 +366,7 @@ function funkenMalen(c, liste, dt){ c.globalCompositeOperation = "lighter";
     const g = c.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 3); g.addColorStop(0, `rgba(255,248,225,${a})`); g.addColorStop(1, "rgba(255,230,180,0)"); c.fillStyle = g; c.beginPath(); c.arc(f.x, f.y, f.r * 3, 0, 6.283); c.fill(); }
   c.globalCompositeOperation = "source-over"; for(let i = liste.length - 1; i >= 0; i--) if(liste[i].l <= 0) liste.splice(i, 1); }
 function text(t){ itext.classList.remove("an"); clearTimeout(itext._t); itext._t = setTimeout(()=>{ itext.textContent = t; if(t) itext.classList.add("an"); }, t ? 350 : 0); }
-const T_STERN = 1800, T_KRACH = 4600, T_PAUSE = 900, T_DA = 8600;
+const T_STERN = 1800, T_KRACH = 4600, T_PAUSE = 0, T_DA = 7800;
 let iLetzt = 0;
 function introRahmen(now){
   if(!I || !intro.classList.contains("an")) return;
@@ -419,7 +419,7 @@ function introRahmen(now){
   // 3. der Stern schwebt herein und bleibt über der Treppe
   let stern = null;
   if(t >= T_KRACH && I.phase !== "sprung" && I.phase !== "tragen"){
-    const p = Math.max(0, Math.min(1, (t - T_KRACH - T_PAUSE) / (T_DA - T_KRACH - T_PAUSE))), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    const p = Math.max(0, Math.min(1, (t - T_KRACH - T_PAUSE) / (T_DA - T_KRACH - T_PAUSE))), e = 1 - Math.pow(1 - p, 3);
     let [x, y] = bahn(e, [tx, ty], F.schwebe, (F.glas[3] - F.glas[1]) * .5);
     if(p >= 1) y += Math.sin(t / 700) * 9;
     stern = [...P(x, y), (7 + 15 * e) * k];
