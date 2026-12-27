@@ -49,8 +49,6 @@ body.nacht #lichter{opacity:0}
 #karte .zu{position:absolute;z-index:2;right:10px;top:8px;border:0;background:none;color:var(--creme);font-size:1.5rem;cursor:pointer;padding:6px}
 #toast{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;transition:.4s;padding:9px 16px;border-radius:999px;background:rgba(30,20,26,.75);font-size:1.05rem;z-index:12;pointer-events:none;white-space:nowrap}
 #toast.an{opacity:1;transform:translate(-50%,0)}
-#film{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#0b0d22;z-index:7;opacity:0;pointer-events:none;transition:opacity .6s}
-#film.an{opacity:1;pointer-events:auto;transition:opacity .15s}
 /* Intro: der Stern kracht ins Treppenhaus */
 #intro{position:fixed;inset:0;z-index:20;background:#1a1210;display:none;touch-action:none}
 #intro.an{display:block}
@@ -76,7 +74,6 @@ body.nacht #lichter{opacity:0}
 </div>
 <div class="hinweis" id="hinweis">Schau mal durchs Teleskop ✨</div>
 <div id="schwarz"></div>
-<video id="film" src="video/teleskop-3b2c0cfd.mp4" muted playsinline preload="auto"></video>
 <div id="himmel"><canvas id="c"></canvas><div class="rand"></div></div>
 <button class="knopf" id="zurueck">← Sternwarte</button>
 <div id="sterninfo"><b></b><span></span></div>
@@ -255,8 +252,6 @@ function sternFokus(i){ const s = stern(HIMMEL.order[i][1]); if(!s) return; cons
   (function f(t){ const p = Math.min(1, (t - t0) / 1200), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; view.cx = a.cx + (s[0] - a.cx) * e; view.cy = a.cy + (s[1] - a.cy) * e; begrenzen(); if(p < 1) requestAnimationFrame(f); })(t0); }
 /* Teleskop: in den Himmel zoomen */
 /* Teleskop: Übergangsvideo, danach übernimmt der echte Himmel */
-const film = document.getElementById("film");
-let filmLaeuft = false;
 function himmelStart(ausVideo){
   himmelAn = true; himmelGroesse();
   const rand = himmelEl.querySelector(".rand");
@@ -276,16 +271,9 @@ function himmelStart(ausVideo){
 function ohneVideo(){ document.getElementById("schwarz").classList.add("an"); setTimeout(()=>himmelStart(false), 750); }
 function insTeleskop(){
   if(!HIMMEL){ toast("Einen Moment, die Sterne laden noch …"); return; }
-  if(filmLaeuft) return;
   document.getElementById("hinweis").classList.add("weg");
-  filmLaeuft = true; film.currentTime = 0;
-  const fertig = () => { if(!filmLaeuft) return; filmLaeuft = false;
-    himmelStart(true); film.classList.remove("an"); };
-  film.onended = fertig;
-  film.play().then(()=>{ film.classList.add("an"); }).catch(()=>{ filmLaeuft = false; ohneVideo(); });
+  ohneVideo();
 }
-// Tippen während des Videos: direkt zum Himmel springen
-film.addEventListener("click", ()=>{ if(filmLaeuft){ film.pause(); film.onended(); } });
 function rausAusTeleskop(){ himmelEl.classList.remove("an"); himmelAn = false; raum.style.transform = ""; info.classList.remove("an"); }
 document.getElementById("teleskop").addEventListener("click", insTeleskop);
 document.getElementById("zurueck").addEventListener("click", rausAusTeleskop);
@@ -317,8 +305,8 @@ addEventListener("keydown", e => { if(e.key === "Escape"){ if(karte.classList.co
 setTimeout(()=>{ if(!intro.classList.contains("an")) document.getElementById("hinweis").classList.add("weg"); }, 7000);
 /* ===== Intro: ein Stern kracht durchs Fenster im Treppenhaus, man trägt ihn nach oben ===== */
 const FLUR = {
-  quer: {bild:"bilder/obs/flur-d3179614.webp", w:2576, h:1438, fokus:[1300, 700], glas:[1476, 429, 1650, 688], maske:"bilder/obs/glas-q-8efe9c2e.png", treffer:[1566, 545], schwebe:[1330, 955], oben:[1300, 120]},
-  hoch: {bild:"bilder/obs/flur-h-3d7b3de0.webp", w:1923, h:2576, fokus:[1100, 1750], glas:[1158, 1483, 1330, 1761], maske:"bilder/obs/glas-h-90d01b12.png", treffer:[1250, 1600], schwebe:[1000, 1985], oben:[1320, 420]}
+  quer: {bild:"bilder/obs/flur-d3179614.webp", w:2576, h:1438, fokus:[1300, 700], glas:[1476, 429, 1650, 688], maske:"bilder/obs/glas-q-7be95e4b.png", treffer:[1566, 545], schwebe:[1330, 955], oben:[1300, 120]},
+  hoch: {bild:"bilder/obs/flur-h-3d7b3de0.webp", w:1923, h:2576, fokus:[1100, 1750], glas:[1158, 1483, 1330, 1761], maske:"bilder/obs/glas-h-3c27cc1a.png", treffer:[1250, 1600], schwebe:[1000, 1985], oben:[1320, 420]}
 };
 const intro = document.getElementById("intro"), ic = document.getElementById("ic"), ix = ic.getContext("2d"), itext = document.getElementById("introtext"), weiss = document.getElementById("weiss");
 const flug = document.getElementById("flug"), fx = flug.getContext("2d");
@@ -334,11 +322,11 @@ function blick(F, zoom, mitte){ // Bildausschnitt wie object-fit:cover, um einen
   let ox = W / 2 - mitte[0] * s, oy = H / 2 - mitte[1] * s; ox = Math.min(0, Math.max(W - bw, ox)); oy = Math.min(0, Math.max(H - bh, oy)); return {s, ox, oy}; }
 function risseBauen(){ const F = I.F, r = zufall(42), [tx, ty] = F.treffer, gw = F.glas[2] - F.glas[0];
   I.risse = []; const n = 12;
-  for(let k = 0; k < n; k++){ let w = k / n * 6.283 + (r() - .5) * .4, x = tx, y = ty; const pts = [[x, y]], L = gw * (.45 + r() * .5);
+  for(let k = 0; k < n; k++){ let w = k / n * 6.283 + (r() - .5) * .4, x = tx + Math.cos(w) * gw * .17, y = ty + Math.sin(w) * gw * .17; const pts = [[x, y]], L = gw * (.4 + r() * .45);
     for(let j = 0; j < 6; j++){ w += (r() - .5) * .5; x += Math.cos(w) * L / 6; y += Math.sin(w) * L / 6; pts.push([x, y]); }
     I.risse.push(pts); }
-  I.ringe = [gw * .12, gw * .26].map(rad => I.risse.map(p => { const a = Math.atan2(p[1][1] - ty, p[1][0] - tx), q = rad * (.8 + r() * .4); return [tx + Math.cos(a) * q, ty + Math.sin(a) * q]; }));
-  I.loch = Array.from({length: 9}, (_, k) => { const a = k / 9 * 6.283, q = gw * (.05 + r() * .04); return [tx + Math.cos(a) * q, ty + Math.sin(a) * q]; });
+  I.ringe = [gw * .3, gw * .44].map(rad => I.risse.map(p => { const a = Math.atan2(p[1][1] - ty, p[1][0] - tx), q = rad * (.8 + r() * .4); return [tx + Math.cos(a) * q, ty + Math.sin(a) * q]; }));
+  I.loch = Array.from({length: 18}, (_, k) => { const a = k / 18 * 6.283, q = gw * (k % 2 ? .13 + r() * .06 : .2 + r() * .09); return [tx + Math.cos(a) * q, ty + Math.sin(a) * q]; });
 }
 function introStart(){
   I = {F: null, img: new Image(), t0: 0, phase: "warten", funken: [], scherben: [], tipp: 0};
@@ -402,11 +390,20 @@ function introRahmen(now){
     const r = I.rc.getContext("2d"); r.setTransform(1, 0, 0, 1, 0, 0); r.globalCompositeOperation = "source-over"; r.clearRect(0, 0, I.rc.width, I.rc.height);
     r.setTransform(sc, 0, 0, sc, -gx0 * sc, -gy0 * sc); r.lineJoin = "round"; r.lineCap = "round";
     const strich = (pts, f) => { r.beginPath(); const n = Math.max(2, Math.ceil(pts.length * f)); pts.slice(0, n).forEach((q, i) => i ? r.lineTo(q[0], q[1]) : r.moveTo(q[0], q[1])); };
-    r.fillStyle = "rgba(12,16,26,.5)"; r.beginPath(); I.loch.forEach((q, i) => i ? r.lineTo(q[0], q[1]) : r.moveTo(q[0], q[1])); r.closePath(); r.fill();
+    // Glas sichtbar machen: leichter Schimmer mit Spiegelstreifen, im Loch fehlt er
+    const pf = Math.min(1, (t - T_KRACH) / 120);
+    r.fillStyle = `rgba(215,232,255,${.16 * pf})`; r.fillRect(gx0, gy0, gw, gh);
+    r.save(); r.beginPath(); r.rect(gx0, gy0, gw, gh); r.clip(); r.fillStyle = `rgba(255,255,255,${.14 * pf})`;
+    for(const [o, b2] of [[.1, .08], [.32, .04], [.62, .06]]){ r.beginPath(); r.moveTo(gx0 + gw * o, gy0); r.lineTo(gx0 + gw * (o + b2), gy0); r.lineTo(gx0 + gw * (o + b2) - gh * .5, gy0 + gh); r.lineTo(gx0 + gw * o - gh * .5, gy0 + gh); r.closePath(); r.fill(); }
+    r.restore();
+    const lochPfad = () => { r.beginPath(); I.loch.forEach((q, i) => { const f = .3 + .7 * p, x = tx + (q[0] - tx) * f, y = ty + (q[1] - ty) * f; i ? r.lineTo(x, y) : r.moveTo(x, y); }); r.closePath(); };
+    r.globalCompositeOperation = "destination-out"; lochPfad(); r.fill(); r.globalCompositeOperation = "source-over";
+    // ein Hauch Nacht im Loch, damit es tiefer wirkt
+    r.fillStyle = "rgba(10,14,28,.18)"; lochPfad(); r.fill();
     r.strokeStyle = "rgba(20,24,34,.45)"; r.lineWidth = 3.2; I.risse.forEach(pts => { strich(pts, p); r.stroke(); });
     r.strokeStyle = "rgba(245,250,255,.9)"; r.lineWidth = 1.6; I.risse.forEach(pts => { strich(pts, p); r.stroke(); });
     if(p >= 1) I.ringe.forEach(ring => { r.beginPath(); ring.forEach((q, i) => i ? r.lineTo(q[0], q[1]) : r.moveTo(q[0], q[1])); r.closePath(); r.stroke(); });
-    r.beginPath(); I.loch.forEach((q, i) => i ? r.lineTo(q[0], q[1]) : r.moveTo(q[0], q[1])); r.closePath(); r.stroke();
+    r.strokeStyle = "rgba(20,24,34,.55)"; r.lineWidth = 3.4; lochPfad(); r.stroke(); r.strokeStyle = "rgba(250,253,255,.95)"; r.lineWidth = 1.8; lochPfad(); r.stroke();
     if(I.maske.complete && I.maske.naturalWidth){ r.setTransform(1, 0, 0, 1, 0, 0); r.globalCompositeOperation = "destination-in"; r.drawImage(I.maske, 0, 0, I.rc.width, I.rc.height);
       const [A, B] = P(gx0, gy0); ix.drawImage(I.rc, A, B, gw * k, gh * k); }
     const b = Math.max(0, 1 - (t - T_KRACH) / 900);
