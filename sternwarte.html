@@ -241,8 +241,12 @@ function insTeleskop(){
   document.getElementById("hinweis").classList.add("weg");
   document.getElementById("schwarz").classList.add("an");
   setTimeout(()=>{
-    himmelAn = true; himmelGroesse(); himmelEl.classList.add("an"); document.getElementById("schwarz").classList.remove("an");
-    const rand = himmelEl.querySelector(".rand"), t0 = performance.now();
+    himmelAn = true; himmelGroesse();
+    // Himmel sofort deckend einblenden (der Rand ist noch ganz zu, also bleibt es schwarz), erst dann das Schwarz wegnehmen
+    const rand = himmelEl.querySelector(".rand"); rand.style.setProperty("--r", "0vmax");
+    himmelEl.style.transition = "none"; himmelEl.classList.add("an"); void himmelEl.offsetWidth; himmelEl.style.transition = "";
+    document.getElementById("schwarz").style.transition = "none"; document.getElementById("schwarz").classList.remove("an"); void himmelEl.offsetWidth; document.getElementById("schwarz").style.transition = "";
+    const t0 = performance.now();
     (function auf(t){ const p = Math.min(1, (t - t0) / 1500); rand.style.setProperty("--r", (p * p * 80) + "vmax"); if(p < 1) requestAnimationFrame(auf); })(t0);
     let gesehen = 0; try{ gesehen = +localStorage.getItem("stw-gesehen") || 0; }catch(e){}
     const n = anzahl();
