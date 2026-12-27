@@ -150,7 +150,7 @@ body.nacht #lichter{opacity:0}
 /* Notizbuch für Liedwünsche */
 #notiz{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,6,4,.55);opacity:0;pointer-events:none;transition:opacity .45s}
 #notiz.an{opacity:1;pointer-events:auto}
-#notiz .seite{position:relative;width:min(92vw,68vh,540px);aspect-ratio:3/4;container-type:size;background:url(bilder/obs/notiz-5f66e63e.webp) center/100% 100% no-repeat;border-radius:4px 12px 12px 4px;
+#notiz .seite{position:relative;width:min(92vw,68vh,540px);aspect-ratio:3/4;container-type:size;background:url(bilder/obs/notiz-dcc7b3f2.webp) center/100% 100% no-repeat;border-radius:4px 12px 12px 4px;
   box-shadow:0 24px 60px rgba(0,0,0,.55);transform:rotate(-1deg) scale(.97);transition:transform .45s;color:#3a2a1c;
   --L:3.302cqh; --y0:10.33cqh; --x:17.5cqw; --r:10cqw}
 #notiz.an .seite{transform:rotate(-1deg)}
@@ -166,9 +166,12 @@ body.nacht #lichter{opacity:0}
 #notiz textarea{top:calc(var(--y0) + 7 * var(--L) - .835 * var(--L));height:calc(5 * var(--L));overflow:hidden}
 #notiz input{top:calc(var(--y0) + 14 * var(--L) - .835 * var(--L));height:var(--L)}
 #notiz textarea::placeholder,#notiz input::placeholder{color:rgba(60,70,100,.35)}
-#notiz .senden{top:calc(var(--y0) + 16.4 * var(--L));right:auto;padding:0 1.3em;height:calc(1.35 * var(--L));border-radius:999px;border:1.5px solid #8a6a3e;background:rgba(255,248,232,.55);color:#4a3520;font-family:"Cormorant",Georgia,serif;font-size:calc(.62 * var(--L));cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.6) inset}
-#notiz .senden:hover{background:rgba(255,248,232,.85)}
-#notiz .senden:disabled{opacity:.55;cursor:default}
+#notiz .senden{left:39.583cqw;right:auto;top:80.252cqh;width:25.694cqw;height:18.924cqh;padding:0;border:0;border-radius:50%;background:url(bilder/obs/siegel-2a70230c.webp) center/100% 100% no-repeat;font-size:0;color:transparent;cursor:pointer;
+  transition:transform .18s ease,filter .25s ease;filter:drop-shadow(0 0 0 rgba(0,0,0,0))}
+#notiz .senden:hover{transform:scale(1.05) rotate(-2deg);filter:drop-shadow(0 4px 6px rgba(60,30,10,.35)) brightness(1.06)}
+#notiz .senden:active{transform:scale(.92);filter:drop-shadow(0 1px 1px rgba(60,30,10,.4)) brightness(.95)}
+#notiz .senden:disabled{cursor:default;animation:siegelPuls 1s ease-in-out infinite}
+@keyframes siegelPuls{50%{transform:scale(.96);filter:brightness(.9)}}
 #notiz .danke{display:none;position:absolute;left:var(--x);right:var(--r);top:calc(var(--y0) + 7 * var(--L) - .835 * var(--L));text-align:center;font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:calc(.95 * var(--L));line-height:var(--L);color:#2e2014}
 #notiz.fertig form{display:none}
 #notiz.fertig .danke{display:block}
