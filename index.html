@@ -29,6 +29,20 @@ body.nacht #lichter{opacity:0}
 .ziel{position:absolute;cursor:pointer;border-radius:30px}
 .ziel.laterne{z-index:2;border-radius:50%}
 .ziel:focus-visible{outline:2px dashed rgba(255,244,226,.6)}
+/* Schloss vor der Schneekugel */
+#schloss{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(8,6,20,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .35s}
+#schloss.an{opacity:1;pointer-events:auto}
+#schloss form{position:relative;width:min(88vw,380px);padding:26px 26px 22px;border-radius:18px;text-align:center;background:linear-gradient(160deg,rgba(34,28,62,.96),rgba(18,14,38,.97));border:1px solid rgba(226,196,138,.45);box-shadow:0 18px 60px rgba(0,0,0,.6),inset 0 0 30px rgba(226,196,138,.06);transform:translateY(10px) scale(.97);transition:transform .35s}
+#schloss.an form{transform:none}
+#schloss h3{margin:0 0 4px;font-family:"Cormorant",Georgia,serif;font-style:italic;font-weight:500;font-size:1.75rem;color:#fff6e4}
+#schloss p{margin:0 0 16px;font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:1.15rem;color:rgba(255,246,228,.7)}
+#schloss input{box-sizing:border-box;width:100%;padding:11px 14px;border-radius:10px;border:1px solid rgba(226,196,138,.4);background:rgba(255,255,255,.06);color:#fff6e4;font:500 1.15rem "Cormorant",Georgia,serif;text-align:center;outline:none}
+#schloss input:focus{border-color:#e2c48a;box-shadow:0 0 0 3px rgba(226,196,138,.15)}
+#schloss button[type=submit]{margin-top:14px;padding:9px 26px;border-radius:999px;border:1px solid #e2c48a;background:rgba(226,196,138,.14);color:#f3dcae;font:600 1.1rem "Cormorant",Georgia,serif;letter-spacing:.08em;cursor:pointer}
+#schloss .zu{position:absolute;top:8px;right:12px;border:0;background:none;color:rgba(255,246,228,.6);font-size:1.6rem;cursor:pointer}
+#schloss .falsch{min-height:1.3em;margin:10px 0 0;font-size:1.05rem;color:#f0b8a8}
+#schloss form.wackeln{animation:wackeln .4s}
+@keyframes wackeln{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 /* Schneekugel: ist ins Raumbild gemalt, hier nur die Tippfläche darüber */
 #kugel{position:absolute;cursor:pointer;transform:translate(-50%,-100%);border-radius:40%}
 #kugel::before{content:"";position:absolute;inset:-22px}
@@ -189,6 +203,14 @@ body.nacht #lichter{opacity:0}
   <div class="ziel" id="lampe" role="button" tabindex="0" aria-label="Licht an oder aus"></div>
   <div class="ziel" id="notizziel" role="button" tabindex="0" aria-label="Notizbuch für Liedwünsche"></div>
   <div class="ziel" id="kartenziel" role="button" tabindex="0" aria-label="Sternkarte mit allen Liedern"></div>
+  <div id="schloss" aria-hidden="true"><form autocomplete="off">
+    <button type="button" class="zu" aria-label="Schließen">×</button>
+    <h3>Die Schneekugel ist verschlossen</h3>
+    <p>Wer den Satz kennt, darf hinein.</p>
+    <input type="text" name="satz" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Passwort">
+    <div class="falsch"></div>
+    <button type="submit">Öffnen</button>
+  </form></div>
   <div id="kugel" role="button" tabindex="0" aria-label="Zurück in den Adventskalender"></div>
 </div>
 <div class="hinweis" id="hinweis">Schau mal durchs Teleskop ✨</div>
@@ -285,11 +307,43 @@ function lampenSetzen(){ for(const {d, i} of LAMPEN){ const [x, y, r] = R.lichte
 lampenSetzen();
 function toast(t){ const el = document.getElementById("toast"); el.textContent = t; el.classList.add("an"); clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("an"), 2600); }
 /* Schneekugel: zurück in den Adventskalender (der wird erst jetzt geladen) */
+/* Schloss: nur wer den Kalender schon kennt (gespeicherte Kalenderdaten) oder den Satz weiß, kommt hinein.
+   Gespeichert ist nur ein Fingerabdruck (SHA-256) des Satzes, nicht der Satz selbst. */
+const SCHLOSS = "24faeed40fefe676856ebae425571521a370a1010229d091b22ee942419ba8a9";
+function kalenderOffen(){
+  try{ return localStorage.getItem("stw-kugel") === "offen" || ["advent-geoeffnet","advent-seen","advent-willkommen","advent-rueckblick"].some(k => localStorage.getItem(k) !== null); }catch(e){ return false; }
+}
+async function satzPruefen(t){
+  t = t.toLowerCase().replace(/traveller/g, "traveler").replace(/[^a-z]/g, "");
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("") === SCHLOSS;
+}
+const schloss = document.getElementById("schloss"), schlossForm = schloss.querySelector("form");
+function schlossZu(){ schloss.classList.remove("an"); schloss.setAttribute("aria-hidden", "true"); }
+schloss.querySelector(".zu").addEventListener("click", schlossZu);
+schloss.addEventListener("click", e => { if(e.target === schloss) schlossZu(); });
+schlossForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  if(await satzPruefen(schlossForm.satz.value)){
+    try{ localStorage.setItem("stw-kugel", "offen"); }catch(e){}
+    schlossZu(); try{ spielen("glanz"); }catch(e){}
+    setTimeout(kugelOeffnen, 350);
+  } else {
+    schlossForm.querySelector(".falsch").textContent = "Hmm, das war es nicht.";
+    schlossForm.classList.remove("wackeln"); void schlossForm.offsetWidth; schlossForm.classList.add("wackeln");
+  }
+});
 document.getElementById("kugel").addEventListener("click", ()=>{
+  if(kalenderOffen()) return kugelOeffnen();
+  schlossForm.satz.value = ""; schlossForm.querySelector(".falsch").textContent = "";
+  schloss.classList.add("an"); schloss.setAttribute("aria-hidden", "false");
+  setTimeout(() => schlossForm.satz.focus(), 300);
+});
+function kugelOeffnen(){
   const k = document.getElementById("kugel").getBoundingClientRect(); raum.style.transformOrigin = `${k.left + k.width / 2}px ${k.top + k.height / 2}px`;
   raum.style.transform = "scale(6)"; document.getElementById("schwarz").classList.add("an");
   setTimeout(()=>{ location.href = "kalender.html"; }, 1100);
-});
+}
 /* Lieder und Himmel */
 let LIEDER = [], HIMMEL = null, deko = null;
 const demo = +(new URLSearchParams(location.search).get("demo") || 0);

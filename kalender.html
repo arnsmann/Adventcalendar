@@ -2,6 +2,9 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<script>/* verschlossen: wer den Kalender nicht kennt und den Satz nicht weiß, landet in der Sternwarte */
+try{ if(!(localStorage.getItem("stw-kugel")==="offen" || ["advent-geoeffnet","advent-seen","advent-willkommen","advent-rueckblick"].some(function(x){return localStorage.getItem(x)!==null}))) location.replace("./"); }catch(e){}</script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
