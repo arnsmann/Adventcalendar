@@ -29,18 +29,18 @@ body.nacht #lichter{opacity:0}
 .ziel{position:absolute;cursor:pointer;border-radius:30px}
 .ziel.laterne{z-index:2;border-radius:50%}
 .ziel:focus-visible{outline:2px dashed rgba(255,244,226,.6)}
-/* Schloss vor der Schneekugel */
-#schloss{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(8,6,20,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .35s}
+/* Schloss vor der Schneekugel: Gemini Karte, echtes Eingabefeld und Knopf liegen genau über dem gemalten Schild und Knopf */
+#schloss{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:rgba(8,6,20,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .35s}
 #schloss.an{opacity:1;pointer-events:auto}
-#schloss form{position:relative;width:min(88vw,380px);padding:26px 26px 22px;border-radius:18px;text-align:center;background:linear-gradient(160deg,rgba(34,28,62,.96),rgba(18,14,38,.97));border:1px solid rgba(226,196,138,.45);box-shadow:0 18px 60px rgba(0,0,0,.6),inset 0 0 30px rgba(226,196,138,.06);transform:translateY(10px) scale(.97);transition:transform .35s}
+#schloss form{position:relative;width:min(88vw,420px,calc(82vh * 1108 / 1590));aspect-ratio:1108/1590;background:url("bilder/obs/schloss-399bd090.webp") center/100% 100% no-repeat;filter:drop-shadow(0 18px 50px rgba(0,0,0,.65));transform:translateY(10px) scale(.97);transition:transform .35s;container-type:size}
 #schloss.an form{transform:none}
-#schloss h3{margin:0 0 4px;font-family:"Cormorant",Georgia,serif;font-style:italic;font-weight:500;font-size:1.75rem;color:#fff6e4}
-#schloss p{margin:0 0 16px;font-family:"Cormorant",Georgia,serif;font-style:italic;font-size:1.15rem;color:rgba(255,246,228,.7)}
-#schloss input{box-sizing:border-box;width:100%;padding:11px 14px;border-radius:10px;border:1px solid rgba(226,196,138,.4);background:rgba(255,255,255,.06);color:#fff6e4;font:500 1.15rem "Cormorant",Georgia,serif;text-align:center;outline:none}
-#schloss input:focus{border-color:#e2c48a;box-shadow:0 0 0 3px rgba(226,196,138,.15)}
-#schloss button[type=submit]{margin-top:14px;padding:9px 26px;border-radius:999px;border:1px solid #e2c48a;background:rgba(226,196,138,.14);color:#f3dcae;font:600 1.1rem "Cormorant",Georgia,serif;letter-spacing:.08em;cursor:pointer}
-#schloss .zu{position:absolute;top:8px;right:12px;border:0;background:none;color:rgba(255,246,228,.6);font-size:1.6rem;cursor:pointer}
-#schloss .falsch{min-height:1.3em;margin:10px 0 0;font-size:1.05rem;color:#f0b8a8}
+#schloss .versteckt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#schloss input{position:absolute;left:15.6%;width:68.8%;top:64.6%;height:8.8%;box-sizing:border-box;margin:0;padding:0 4%;border:0;border-radius:6px;background:transparent;color:#f3e6c8;font:italic 500 max(16px,5.2cqw) "Cormorant",Georgia,serif;text-align:center;outline:none;caret-color:#e2c48a}
+#schloss input:focus{background:rgba(226,196,138,.06);box-shadow:0 0 18px rgba(226,196,138,.12) inset}
+#schloss button[type=submit]{position:absolute;left:30%;width:40%;top:80.9%;height:8.1%;border:0;border-radius:999px;background:transparent;color:transparent;cursor:pointer;transition:background .2s}
+#schloss button[type=submit]:hover,#schloss button[type=submit]:active{background:rgba(226,196,138,.12)}
+#schloss .zu{position:absolute;top:-44px;right:0;width:40px;height:40px;border:0;background:none;color:rgba(255,246,228,.75);font-size:2rem;line-height:1;cursor:pointer}
+#schloss .falsch{position:absolute;left:10%;right:10%;top:75.2%;margin:0;text-align:center;font:italic 500 max(14px,4.4cqw) "Cormorant",Georgia,serif;color:#f0b8a8}
 #schloss form.wackeln{animation:wackeln .4s}
 @keyframes wackeln{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 /* Schneekugel: ist ins Raumbild gemalt, hier nur die Tippfläche darüber */
@@ -203,17 +203,16 @@ body.nacht #lichter{opacity:0}
   <div class="ziel" id="lampe" role="button" tabindex="0" aria-label="Licht an oder aus"></div>
   <div class="ziel" id="notizziel" role="button" tabindex="0" aria-label="Notizbuch für Liedwünsche"></div>
   <div class="ziel" id="kartenziel" role="button" tabindex="0" aria-label="Sternkarte mit allen Liedern"></div>
-  <div id="schloss" aria-hidden="true"><form autocomplete="off">
-    <button type="button" class="zu" aria-label="Schließen">×</button>
-    <h3>Die Schneekugel ist verschlossen</h3>
-    <p>Wer den Satz kennt, darf hinein.</p>
-    <input type="text" name="satz" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Passwort">
-    <div class="falsch"></div>
-    <button type="submit">Öffnen</button>
-  </form></div>
   <div id="kugel" role="button" tabindex="0" aria-label="Zurück in den Adventskalender"></div>
 </div>
 <div class="hinweis" id="hinweis">Schau mal durchs Teleskop ✨</div>
+<div id="schloss" aria-hidden="true"><form autocomplete="off">
+    <button type="button" class="zu" aria-label="Schließen">×</button>
+    <h3 class="versteckt">Die Schneekugel ist verschlossen</h3>
+    <input type="text" name="satz" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Passwort">
+    <div class="falsch"></div>
+    <button type="submit" aria-label="Öffnen">Öffnen</button>
+  </form></div>
 <div id="schwarz"></div>
 <div id="himmel"><canvas id="c"></canvas><div class="rand"></div></div>
 <button class="knopf" id="zurueck">← Sternwarte</button>
