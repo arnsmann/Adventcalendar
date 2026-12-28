@@ -18,7 +18,7 @@ if(/^#(rueckblick|vorschau|willkommen)/.test(location.hash) || /(schrift|nacht|n
 @font-face{font-family:"Cormorant";src:url("schrift/cormorant-500i.woff2") format("woff2");font-style:italic;font-weight:500;font-display:swap}
 :root{--titel:"Cormorant",Georgia,serif;--hand:"Cormorant",Georgia,serif;--creme:#fff4e2;--rosa:#f6c3cc}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#120c14;color:var(--creme);overflow:hidden;font-family:var(--hand);font-weight:500;font-size:17px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{overscroll-behavior:none;position:fixed;inset:0;width:100%;margin:0;height:100%;background:#120c14;color:var(--creme);overflow:hidden;font-family:var(--hand);font-weight:500;font-size:17px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 /* Raum */
 #raum{position:fixed;inset:0;overflow:hidden;transition:transform 1.3s cubic-bezier(.6,0,.4,1),opacity .6s 0s}
 #raum .bild{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.6s;user-select:none;-webkit-user-drag:none}
@@ -42,7 +42,7 @@ body.nacht #lichter{opacity:0}
 /* Himmel */
 #himmel{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity 1s;background:#0b0d22}
 #himmel.an{opacity:1;pointer-events:auto}
-#himmel canvas{display:block;position:absolute;inset:0}
+#himmel canvas{display:block;position:absolute;inset:0;touch-action:none}
 #himmel .rand{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0,transparent var(--r,0vmax),rgba(5,4,10,.92) calc(var(--r,0vmax) + 6vmax),#050409 calc(var(--r,0vmax) + 14vmax));transition:--r 1.4s}
 .knopf{position:fixed;z-index:6;border:0;border-radius:999px;padding:9px 16px;background:rgba(30,20,26,.62);color:var(--creme);font-family:var(--hand);font-size:1.05rem;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #zurueck{left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));display:none}
@@ -267,7 +267,7 @@ raum.addEventListener("pointerdown", e => { wisch = {x: e.clientX, s: schieben, 
 addEventListener("pointermove", e => { if(!wisch || e.pointerId !== wisch.id) return; const d = e.clientX - wisch.x; wisch.weg = Math.max(wisch.weg, Math.abs(d)); if(wisch.weg > 8){ schieben = wisch.s + d; aufbauen(); } });
 addEventListener("pointerup", () => { if(wisch && wisch.weg > 8){ raum.dataset.gewischt = "1"; setTimeout(()=>{ delete raum.dataset.gewischt; }, 50); } wisch = null; });
 raum.addEventListener("click", e => { if(raum.dataset.gewischt){ e.stopPropagation(); e.preventDefault(); } }, true);
-raum.style.touchAction = "pan-y";
+raum.style.touchAction = "none";   // nur seitlich wischen, kein Hochziehen der ganzen Seite auf dem iPhone
 addEventListener("resize", ()=>{ aufbauen(); if(himmelAn) himmelGroesse(); });
 aufbauen(); requestAnimationFrame(flackern);
 /* Nacht: Licht aus von 23 bis 7 Uhr, die Schreibtischlampe schaltet von Hand */
