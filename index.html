@@ -440,7 +440,7 @@ function zeichne(t){
   { const ziel = vorschau.g && !gruppeFertig(vorschau.g) ? 1 : 0; vorschau.al += (ziel - vorschau.al) * .12;
     if(vorschau.al > .01 && vorschau.zeig && HIMMEL.lines[vorschau.zeig]){ x.save(); x.setLineDash([3, 6]); x.lineCap = "round"; x.lineWidth = 1.1;
       x.strokeStyle = `rgba(235,230,255,${.6 * vorschau.al})`; x.lineWidth = 1.3;
-      for(const seg of HIMMEL.lines[vorschau.zeig]){ x.beginPath(); seg.forEach((q, j) => { const [a, b] = P(q[0], q[1]); j ? x.lineTo(a, b) : x.moveTo(a, b); }); x.stroke(); }
+      for(const seg of teilLinien(vorschau.zeig)){ x.beginPath(); seg.forEach((q, j) => { const [a, b] = P(q[0], q[1]); j ? x.lineTo(a, b) : x.moveTo(a, b); }); x.stroke(); }
       x.restore(); } }
   x.globalCompositeOperation = "lighter";
   HIMMEL.order.forEach(([nm, id], i) => { const s = stern(id); if(!s) return; const [a, b] = P(s[0], s[1]);
@@ -549,6 +549,34 @@ const BAYER = {Betelgeuse: "α Orionis", Rigel: "β Orionis", Bellatrix: "γ Ori
   Pollux: "β Geminorum", Castor: "α Geminorum", Alhena: "γ Geminorum", Mirfak: "α Persei", Algol: "β Persei", Hamal: "α Arietis", Sheratan: "β Arietis",
   Mirach: "β Andromedae", Almach: "γ Andromedae", Alpheratz: "α Andromedae", Procyon: "α Canis Minoris"};
 const vorschau = {g: null, zeig: null, al: 0};
+/* Vorschau verrät nicht das ganze Sternbild: nur Linien zwischen den schon entdeckten Sternen der Gruppe.
+   Verbunden wird wie ein kürzester Baum (Prim). Wo das echte Sternbild zwei entdeckte Sterne direkt verbindet
+   (ohne über einen noch unentdeckten Liedstern zu laufen), nehmen wir diesen echten Weg, sonst eine gerade Linie. */
+const teilCache = {};
+function teilLinien(g){
+  const n = anzahl(), key = g + ":" + n; if(teilCache[key]) return teilCache[key];
+  const k = q => q[0].toFixed(4) + "," + q[1].toFixed(4), pos = {}, nb = {};
+  for(const seg of HIMMEL.lines[g] || []) for(let j = 1; j < seg.length; j++){ const a = k(seg[j - 1]), b = k(seg[j]); pos[a] = seg[j - 1]; pos[b] = seg[j];
+    (nb[a] = nb[a] || new Set()).add(b); (nb[b] = nb[b] || new Set()).add(a); }
+  const xy = id => { const s = HIMMEL.stars.find(t => t[4] === id); return s && [s[0], s[1]]; };
+  const lied = new Set(), D = [];
+  HIMMEL.order.forEach(([nm, id], i) => { if(!HIMMEL.groups[g].includes(nm)) return; const p = xy(id); if(!p) return; lied.add(k(p)); if(i < n) D.push(p); });
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  function echt(p, q){ // kürzester Weg im echten Sternbild, Zwischenpunkte dürfen keine Liedsterne sein
+    const A = k(p), B = k(q); if(!nb[A] || !nb[B]) return null;
+    const d = {[A]: 0}, vor = {}, offen = new Set([A]);
+    while(offen.size){ let u = null; for(const v of offen) if(u === null || d[v] < d[u]) u = v; offen.delete(u);
+      if(u === B) break; if(u !== A && lied.has(u)) continue;
+      for(const v of nb[u]){ const w = d[u] + dist(pos[u], pos[v]); if(d[v] === undefined || w < d[v]){ d[v] = w; vor[v] = u; offen.add(v); } } }
+    if(d[B] === undefined) return null; const weg = [B]; while(weg[0] !== A) weg.unshift(vor[weg[0]]); return {w: d[B], weg: weg.map(v => pos[v])};
+  }
+  const out = []; if(D.length > 1){ const drin = [0];
+    while(drin.length < D.length){ let best = null;
+      for(const i of drin) for(let j = 0; j < D.length; j++){ if(drin.includes(j)) continue; const e = echt(D[i], D[j]), w = e ? e.w : dist(D[i], D[j]);
+        if(!best || w < best.w) best = {w, j, weg: e ? e.weg : [D[i], D[j]]}; }
+      drin.push(best.j); out.push(best.weg); } }
+  return teilCache[key] = out;
+}
 function gruppeVon(i){ const nm = HIMMEL.order[i][0]; for(const g in HIMMEL.groups) if(HIMMEL.groups[g].includes(nm)) return g; return null; }
 function vorschauSetzen(g){ vorschau.g = g; if(g) vorschau.zeig = g; }
 function naechsterStern(cx, cy){ let best = -1, bd = 1e9; HIMMEL.order.forEach(([nm, id], i) => { const s = stern(id); if(!s) return; const [a, b] = P(s[0], s[1]), d = Math.hypot(a - cx, b - cy); if(d < bd){ bd = d; best = i; } }); return bd < 28 ? best : -1; }
